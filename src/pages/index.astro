@@ -9,14 +9,18 @@ import Nucleo from '../components/sections/Nucleo.astro';
 import Proyectos from '../components/sections/Proyectos.astro';
 import Contacto from '../components/sections/Contacto.astro';
 import Footer from '../components/sections/Footer.astro';
+import Loader from '../components/react/Loader';
+import DepthGauge from '../components/react/DepthGauge';
 import Scene3D from '../components/react/Scene3D';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
 ---
 <Layout>
   <a class="skip" href="#interfaz">Saltar al contenido</a>
+  <Loader client:load />
   <Scene3D client:only="react" />
   <Nav />
+  <DepthGauge client:load />
   <main>
     <Hero />
     <Interfaz />
