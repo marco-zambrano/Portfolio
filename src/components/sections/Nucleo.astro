@@ -1,6 +1,7 @@
 ---
 import { nucleo } from '../../data/profile';
 import Chips from './Chips.astro';
+import AgentTerminal from '../react/AgentTerminal';
 ---
 <section id="nucleo" data-name="Núcleo" data-cam="-118,-130,44,235,#1c0905,0.014">
   <div class="wrap"><div class="col">
@@ -8,6 +9,7 @@ import Chips from './Chips.astro';
     <h2 data-reveal>Agentes</h2>
     <p class="lede" data-reveal>{nucleo.lede}</p>
     <Chips items={nucleo.chips} />
-    <slot />
+    <div data-reveal><AgentTerminal client:visible /></div>
+    <p class="note">Agente de demostración: responde con los datos de este portafolio, sin conexión a un modelo.</p>
   </div></div>
 </section>
