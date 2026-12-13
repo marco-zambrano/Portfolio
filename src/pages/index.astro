@@ -1,8 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Nav from '../components/sections/Nav.astro';
+import Hero from '../components/sections/Hero.astro';
+import Interfaz from '../components/sections/Interfaz.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import Infra from '../components/sections/Infra.astro';
+import Nucleo from '../components/sections/Nucleo.astro';
+import Proyectos from '../components/sections/Proyectos.astro';
+import Contacto from '../components/sections/Contacto.astro';
+import Footer from '../components/sections/Footer.astro';
 ---
 <Layout>
+  <a class="skip" href="#interfaz">Saltar al contenido</a>
+  <Nav />
   <main>
-    <h1>Marco Zambrano</h1>
+    <Hero />
+    <Interfaz />
+    <Marquee />
+    <Infra />
+    <Nucleo />
+    <Proyectos />
+    <Contacto />
   </main>
+  <Footer />
 </Layout>

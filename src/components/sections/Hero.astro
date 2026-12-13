@@ -1,0 +1,18 @@
+---
+import { profile } from '../../data/profile';
+---
+<!-- data-cam: camY, lookY, radio, ángulo (grados), color de fondo, densidad de niebla -->
+<header class="hero" id="top" data-cam="24,-2,38,20,#e8e0d0,0.010">
+  <div class="wrap" style="width:100%">
+    <p class="kicker">{profile.status}</p>
+    <h1 aria-label={`${profile.firstName} ${profile.lastName}`}>
+      <span class="ln"><span>{profile.firstName}</span></span><span class="ln"><span>{profile.lastName}</span></span>
+    </h1>
+    <p class="lede">{profile.intro}</p>
+    <div class="cta">
+      <a class="btn primary" href="#interfaz">Iniciar el descenso ↓</a>
+      <a class="btn" href="#muestras">Ver proyectos</a>
+    </div>
+    <p class="hint"><i></i>Haz scroll para perforar el stack</p>
+  </div>
+</header>

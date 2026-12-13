@@ -1,0 +1,10 @@
+---
+import { marquee } from '../../data/profile';
+---
+<div class="band" aria-hidden="true">
+  {marquee.map((row, i) => (
+    <div class="row" data-dir={i % 2 === 0 ? '-1' : '1'}>
+      {row.map((word) => <span>{word}</span>)}
+    </div>
+  ))}
+</div>

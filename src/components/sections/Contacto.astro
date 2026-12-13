@@ -1,0 +1,18 @@
+---
+import { contacto, profile } from '../../data/profile';
+---
+<section id="contacto" data-name="Núcleo alcanzado" data-cam="-168,-131,38,360,#0d0504,0.012">
+  <div class="wrap">
+    <p class="tag" data-reveal style="justify-content:center">Profundidad máxima alcanzada</p>
+    <h2 data-reveal>Llegaste al <em>núcleo</em>.<br />Hablemos.</h2>
+    <p class="lede" data-reveal>{contacto.lede}</p>
+    <div class="links" data-reveal>
+      <slot />
+      <a class="btn" href={profile.github} rel="noopener">GitHub</a>
+      <a class="btn" href={profile.linkedin ?? '#contacto'} id="li" data-pending={profile.linkedin ? undefined : ''}>LinkedIn</a>
+      <a class="btn" href={profile.cv ?? '#contacto'} id="cv" data-pending={profile.cv ? undefined : ''}>Descargar CV</a>
+    </div>
+    <p class="mailrow" data-reveal><span id="mail">{profile.email}</span></p>
+    <p class="ph" style="max-width:520px;margin:12px auto 0">{contacto.pending}</p>
+  </div>
+</section>

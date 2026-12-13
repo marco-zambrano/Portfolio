@@ -1,0 +1,15 @@
+---
+import { interfaz } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="interfaz" data-name="Interfaz" data-cam="-33,-41,31,70,#2b2420,0.020">
+  <div class="wrap"><div class="col">
+    <p class="tag" data-reveal>Estrato I · interfaz</p>
+    <h2 data-reveal>Interfaz</h2>
+    <p class="lede" data-reveal>{interfaz.lede}</p>
+    <Chips items={interfaz.chips} />
+    <ul class="facts">
+      {interfaz.facts.map((f) => <li data-reveal><strong>{f.title}</strong><span>{f.text}</span></li>)}
+    </ul>
+  </div></div>
+</section>

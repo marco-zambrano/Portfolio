@@ -1,0 +1,13 @@
+---
+import { nucleo } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="nucleo" data-name="Núcleo" data-cam="-118,-130,44,235,#1c0905,0.014">
+  <div class="wrap"><div class="col">
+    <p class="tag" data-reveal>Estrato III · núcleo</p>
+    <h2 data-reveal>Agentes</h2>
+    <p class="lede" data-reveal>{nucleo.lede}</p>
+    <Chips items={nucleo.chips} />
+    <slot />
+  </div></div>
+</section>

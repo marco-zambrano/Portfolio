@@ -1,0 +1,9 @@
+---
+import { nav, profile } from '../../data/profile';
+---
+<nav class="nav" aria-label="Principal">
+  <a class="logo" href="#top" aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
+  <ul>
+    {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+  </ul>
+</nav>

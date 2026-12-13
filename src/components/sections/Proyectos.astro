@@ -1,0 +1,38 @@
+---
+import { featuredProject as p, projectSlots } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="muestras" data-name="Proyectos" data-cam="-146,-151,24,300,#140806,0.020">
+  <div class="wrap">
+    <p class="tag" data-reveal>Muestras extraídas · proyectos</p>
+    <h2 data-reveal>Proyectos</h2>
+    <article class="proj" data-reveal>
+      <div>
+        <p class="no">{p.label}</p>
+        <h3>{p.name}</h3>
+        {p.paragraphs.map((html) => <p set:html={html} />)}
+        <div class="arch" aria-label="Arquitectura">
+          {p.architecture.flow.map((step, i) => (
+            <Fragment>{i > 0 && '→'}<span>{step}</span></Fragment>
+          ))}+<span>{p.architecture.storage}</span>
+        </div>
+        <Chips items={p.stack} reveal={false} />
+        <p class="ph"><b>Pendiente:</b> {p.pending}</p>
+      </div>
+      <dl class="stats">
+        {p.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+      </dl>
+    </article>
+    <div class="more">
+      {projectSlots.map((slot) => (
+        <div class="slot" data-reveal>
+          <div>
+            <p class="no" style="font:600 14px var(--f-m);color:var(--ember);margin:0 0 8px">{slot.label}</p>
+            <h3>{slot.title}</h3>
+            <p>{slot.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

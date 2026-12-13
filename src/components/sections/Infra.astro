@@ -1,0 +1,15 @@
+---
+import { infra } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="infra" data-name="Infraestructura" data-cam="-76,-86,42,150,#15171a,0.017">
+  <div class="wrap">
+    <div class="col">
+      <p class="tag" data-reveal>Estrato II · infraestructura</p>
+      <h2 data-reveal>Infra&shy;estructura</h2>
+      <p class="lede" data-reveal>{infra.lede}</p>
+      <Chips items={infra.chips} />
+    </div>
+    <slot />
+  </div>
+</section>
