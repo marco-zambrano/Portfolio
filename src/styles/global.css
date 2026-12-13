@@ -129,9 +129,15 @@ p{margin:0 0 1em}
 .ph{border:1.5px dashed rgba(255,176,112,.55);border-radius:10px;padding:10px 12px;color:var(--ember);font-size:14px;margin-top:16px}
 .ph b{font-weight:600}
 .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
-.slot{padding:24px;border-radius:18px;border:1.5px dashed rgba(239,231,218,.25);background:rgba(20,10,7,.5);min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.slot{padding:24px;border-radius:18px;border:1.5px dashed rgba(239,231,218,.25);background:rgba(20,10,7,.5);min-height:170px}
 .slot h3{font-size:24px}
 .slot p{color:var(--mute);font-size:15px;margin:8px 0 0}
+.more .no{font:600 14px var(--f-m);color:var(--ember);margin:0 0 8px}
+.mini{padding:clamp(20px,2.6vw,30px);border-radius:18px;background:rgba(24,10,7,.72);border:1px solid rgba(255,176,112,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mini h3{font-size:clamp(26px,2.8vw,36px);margin:0 0 12px}
+.mini>p{font-size:16px}
+.mini .chips{margin-top:16px}
+.mini .chips li{font-size:14px;padding:6px 11px}
 
 /* contact */
 #contacto{display:flex;flex-direction:column;justify-content:center;text-align:center}

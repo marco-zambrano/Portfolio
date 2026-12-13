@@ -75,9 +75,28 @@ export const featuredProject = {
   pending: 'enlace al repositorio o demo, capturas y tu rol exacto en el equipo.',
 };
 
-export const projectSlots = [
-  { label: 'Muestra 002', title: 'Próximo proyecto', text: 'Espacio listo para otro proyecto: nombre, problema, stack y enlace.' },
-  { label: 'Muestra 003', title: 'Próximo proyecto', text: 'Ideal para un agente o bot que hayas construido.' },
+/** Proyectos secundarios. Con placeholder: true se muestran como espacio libre. */
+export type MoreProject = {
+  label: string;
+  name: string;
+  kind?: string;
+  summary: string;
+  stack?: string[];
+  pending?: string;
+  placeholder?: boolean;
+};
+
+export const moreProjects: MoreProject[] = [
+  {
+    label: 'Muestra 002',
+    kind: 'frontend + Supabase',
+    name: 'Financer',
+    summary:
+      'Ledger financiero personal instalable como PWA: cuentas, ingresos, gastos, transferencias y metas de ahorro. Supabase Auth con Row Level Security, escrituras centralizadas en una Edge Function que valida la sesión y caché local para seguir viendo los datos sin conexión.',
+    stack: ['React 19', 'Vite', 'React Query', 'Zustand', 'Tailwind CSS 4', 'Supabase', 'Recharts', 'Vercel'],
+    pending: 'enlace a la demo y al repositorio.',
+  },
+  { label: 'Muestra 003', name: 'Próximo proyecto', summary: 'Ideal para un agente o bot que hayas construido.', placeholder: true },
 ];
 
 export const contacto = {
