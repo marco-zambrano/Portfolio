@@ -1,6 +1,7 @@
 ---
 import { infra } from '../../data/profile';
 import Chips from './Chips.astro';
+import Pipeline from '../react/Pipeline';
 ---
 <section id="infra" data-name="Infraestructura" data-cam="-76,-86,42,150,#15171a,0.017">
   <div class="wrap">
@@ -10,6 +11,6 @@ import Chips from './Chips.astro';
       <p class="lede" data-reveal>{infra.lede}</p>
       <Chips items={infra.chips} />
     </div>
-    <slot />
+    <Pipeline client:load steps={infra.pipeline} />
   </div>
 </section>
