@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ensureGsap, prefersReducedMotion } from '../../lib/motion';
+import { ensureGsap } from '../../lib/motion';
 
 /**
  * Animaciones del HTML: entrada del hero, parallax del hero al hacer scroll,
@@ -7,7 +7,6 @@ import { ensureGsap, prefersReducedMotion } from '../../lib/motion';
  */
 export default function ScrollAnimations() {
   useEffect(() => {
-    if (prefersReducedMotion()) return;
     const { gsap, ScrollTrigger } = ensureGsap();
 
     const ctx = gsap.context(() => {

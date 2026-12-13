@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ensureGsap, isSmallScreen, prefersReducedMotion } from '../../lib/motion';
+import { ensureGsap, isSmallScreen } from '../../lib/motion';
 
 type Step = { title: string; text: string };
 
@@ -23,10 +23,6 @@ export default function Pipeline({ steps }: { steps: Step[] }) {
       setActive(n);
     };
 
-    if (prefersReducedMotion()) {
-      set(1);
-      return;
-    }
     const { ScrollTrigger } = ensureGsap();
     const st = ScrollTrigger.create({
       trigger: root.current,

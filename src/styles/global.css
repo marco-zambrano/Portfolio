@@ -151,10 +151,9 @@ footer{padding:28px clamp(16px,6vw,96px);display:flex;flex-wrap:wrap;justify-con
 
 [data-reveal]{will-change:transform,opacity}
 
-/* static fallback: reduced motion or no WebGL */
+/* fallback estático: solo si el navegador no puede crear un contexto WebGL */
 html.static #gl{display:none}
 html.static body{background:linear-gradient(180deg,var(--sand) 0,var(--sand) 100vh,var(--umber) 130vh,var(--shale) 50%,var(--deep) 75%,#0b0403 100%)}
-html.static .band .row{transform:none!important}
 
 @media (max-width:900px){
   .nav ul{display:none}
@@ -167,6 +166,4 @@ html.static .band .row{transform:none!important}
   .pipe li::before{top:12px}
   section:not(.hero):not(.band)::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,6,4,.55),rgba(12,6,4,.15));pointer-events:none;z-index:-1}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-}
+

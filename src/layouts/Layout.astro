@@ -35,10 +35,6 @@ const {
       href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
       rel="stylesheet"
     />
-    <!-- Con movimiento reducido se usa la versión estática desde el primer pintado -->
-    <script is:inline>
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('static');
-    </script>
   </head>
   <body>
     <slot />

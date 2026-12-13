@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { agentKB, agentSuggestions, type AgentEntry } from '../../data/profile';
-import { prefersReducedMotion } from '../../lib/motion';
 
 type Line = { id: number; kind: 'u' | 't' | 'a'; text: string };
 
@@ -48,8 +47,7 @@ export default function AgentTerminal() {
   const ask = useCallback(async (q: string) => {
     if (busy.current || !q.trim()) return;
     busy.current = true;
-    const reduce = prefersReducedMotion();
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
     push('u', '› ' + q);
     const key = route(q);
@@ -71,12 +69,10 @@ export default function AgentTerminal() {
     } else remove(thinking);
 
     const out = push('a', '');
-    if (reduce) update(out, r.a);
-    else
-      for (let i = 0; i < r.a.length; i += 2) {
-        update(out, r.a.slice(0, i + 2));
-        await wait(12);
-      }
+    for (let i = 0; i < r.a.length; i += 2) {
+      update(out, r.a.slice(0, i + 2));
+      await wait(12);
+    }
     busy.current = false;
   }, []);
 
