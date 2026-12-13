@@ -66,7 +66,7 @@ p{margin:0 0 1em}
 .hero{color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end}
 .hero .kicker{font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
 .hero .kicker::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--molten);box-shadow:0 0 0 6px rgba(255,90,31,.22)}
-.hero h1{font-size:clamp(38px,9.7vw,165px);font-weight:800;line-height:.86;letter-spacing:-.05em}
+.hero h1{font-size:clamp(38px,9.7vw,146px);font-weight:800;line-height:.86;letter-spacing:-.05em}
 .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}
 .hero h1 .ln>span{display:inline-block}
 .hero .lede{color:var(--ink);margin-top:26px;max-width:44ch}
