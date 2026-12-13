@@ -96,7 +96,15 @@ export const moreProjects: MoreProject[] = [
     stack: ['React 19', 'Vite', 'React Query', 'Zustand', 'Tailwind CSS 4', 'Supabase', 'Recharts', 'Vercel'],
     pending: 'enlace a la demo y al repositorio.',
   },
-  { label: 'Muestra 003', name: 'Próximo proyecto', summary: 'Ideal para un agente o bot que hayas construido.', placeholder: true },
+  {
+    label: 'Muestra 003',
+    kind: 'bot + DevOps',
+    name: 'InfoCaudales',
+    summary:
+      'Bot que monitorea los caudales de seis centrales hidroeléctricas de Ecuador. Cruza datos de CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal por horas, genera tarjetas de reporte con Puppeteer y las publica en X tres veces al día, con un informe semanal de la precisión de sus pronósticos. Cada push corre las pruebas en GitHub Actions y despliega por SSH a un VPS con PM2.',
+    stack: ['Node.js', 'TypeScript', 'Puppeteer', 'SQLite', 'Vitest', 'GitHub Actions', 'PM2', 'API de X'],
+    pending: 'tu rol en el proyecto y el enlace a la cuenta de X.',
+  },
 ];
 
 export const contacto = {
