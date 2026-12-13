@@ -9,6 +9,8 @@ import Nucleo from '../components/sections/Nucleo.astro';
 import Proyectos from '../components/sections/Proyectos.astro';
 import Contacto from '../components/sections/Contacto.astro';
 import Footer from '../components/sections/Footer.astro';
+import SmoothScroll from '../components/react/SmoothScroll';
+import ScrollAnimations from '../components/react/ScrollAnimations';
 ---
 <Layout>
   <a class="skip" href="#interfaz">Saltar al contenido</a>
@@ -23,4 +25,8 @@ import Footer from '../components/sections/Footer.astro';
     <Contacto />
   </main>
   <Footer />
+
+  <!-- Islas de React -->
+  <SmoothScroll client:load />
+  <ScrollAnimations client:load />
 </Layout>
