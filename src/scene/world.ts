@@ -6,6 +6,7 @@ import { createSurface } from './layers/surface';
 import { createShaft } from './layers/shaft';
 import { createStrata } from './layers/strata';
 import { createPanes } from './layers/panes';
+import { createInfra } from './layers/infra';
 
 export interface WorldOptions {
   small: boolean;
@@ -46,6 +47,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     createShaft(ctx),
     createStrata(ctx),
     createPanes(ctx),
+    createInfra(ctx),
   ];
 
   const rig = new CameraRig();
