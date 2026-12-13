@@ -1,29 +1,33 @@
 import { useEffect, useRef } from 'react';
 import { createWorld } from '../../scene/world';
-import { isSmallScreen, prefersReducedMotion, scrollPosition } from '../../lib/motion';
+import { isSmallScreen, scrollPosition } from '../../lib/motion';
 import { markSceneReady } from '../../lib/sceneEvents';
 
 /**
  * Lienzo WebGL fijo detrás de la página. La cámara baja por los estratos según
- * el scroll. Con movimiento reducido o sin WebGL se usa la versión estática.
+ * el scroll. Solo si el navegador no puede crear un contexto WebGL se usa la
+ * versión estática; el motivo queda en <html data-fallback> y en la consola.
  */
 export default function Scene3D() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const fallback = () => {
-      document.documentElement.classList.add('static');
+    const fallback = (reason: string) => {
+      const root = document.documentElement;
+      root.classList.add('static');
+      root.dataset.fallback = reason;
+      console.warn(`[portafolio] Modo estático: ${reason}`);
       markSceneReady();
     };
-    if (prefersReducedMotion() || !canvas.current) {
-      fallback();
+    if (!canvas.current) {
+      fallback('no se encontró el canvas');
       return;
     }
     let world: ReturnType<typeof createWorld>;
     try {
       world = createWorld(canvas.current, { small: isSmallScreen(), getScroll: scrollPosition });
-    } catch {
-      fallback();
+    } catch (err) {
+      fallback(err instanceof Error ? err.message : String(err));
       return;
     }
     return () => world.dispose();

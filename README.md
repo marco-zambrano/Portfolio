@@ -63,7 +63,8 @@ Crea `src/scene/layers/mi-capa.ts` que exporte `createMiCapa(ctx): Layer` y agr�
 
 ## Accesibilidad y rendimiento
 
-- Con `prefers-reduced-motion` o sin WebGL se muestra una versión estática con degradado, sin scroll suave ni 3D.
+- La experiencia (3D, Lenis y GSAP) es la misma en cualquier equipo, sin depender de la preferencia de movimiento reducido del sistema.
+- Si el navegador no puede crear un contexto WebGL (se reintenta con opciones más seguras), se muestra un degradado estático y el motivo queda en `<html data-fallback>` y en la consola.
 - Las capas fuera de cámara no se dibujan; en pantallas pequeñas hay menos geometría y partículas.
 - Contenedores e iconos de nodos usan `InstancedMesh` (una draw call cada uno).
 - Las secciones son HTML estático; solo las islas cargan JavaScript.

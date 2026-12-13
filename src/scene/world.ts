@@ -16,11 +16,32 @@ export interface WorldOptions {
 }
 
 /**
+ * Crea el renderer probando de la configuración más exigente a la más segura:
+ * algunos drivers rechazan antialias o la GPU dedicada pero aceptan el resto.
+ */
+function createRenderer(canvas: HTMLCanvasElement, small: boolean) {
+  const attempts: THREE.WebGLRendererParameters[] = [
+    { antialias: !small, powerPreference: 'high-performance' },
+    { antialias: false, powerPreference: 'default' },
+    { antialias: false, powerPreference: 'low-power', precision: 'mediump' },
+  ];
+  let lastError: unknown;
+  for (const params of attempts) {
+    try {
+      return new THREE.WebGLRenderer({ canvas, ...params });
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('WebGL no disponible');
+}
+
+/**
  * Crea el mundo 3D sobre el canvas fijo del fondo. Lanza un error si no hay
  * WebGL (quien lo llama muestra entonces la versión estática).
  */
 export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: WorldOptions) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
+  const renderer = createRenderer(canvas, small);
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 

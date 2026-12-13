@@ -13,9 +13,6 @@ export function ensureGsap() {
   return { gsap, ScrollTrigger };
 }
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** Mismo punto de corte que el CSS: por debajo se simplifican 3D y pipeline. */
 export const isSmallScreen = () =>
   typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches;
