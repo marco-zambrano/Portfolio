@@ -10,7 +10,8 @@ function route(q: string): string | null {
   if (/limpia|clear/.test(q)) return 'limpiar';
   if (/ayuda|help|comando/.test(q)) return 'ayuda';
   if (/quien|quién|eres|marco|sobre/.test(q)) return 'quien';
-  if (/proyect|ceish|portafolio|trabajos/.test(q)) return 'proyectos';
+  if (/caudal|hidro|infocaudales|bot de x|twitter/.test(q)) return 'bot';
+  if (/proyect|ceish|financer|portafolio|trabajos/.test(q)) return 'proyectos';
   if (/docker|devops|ci|cd|deploy|infra|nginx|pipeline/.test(q)) return 'devops';
   if (/agente|ia|ai|llm|mcp|rag|bot|claude|openai/.test(q)) return 'agentes';
   if (/contact|correo|mail|contrat|trabajo|disponib|linkedin|cv/.test(q)) return 'contacto';
