@@ -5,6 +5,7 @@ import { emitDepth, markSceneReady } from '../lib/sceneEvents';
 import { createSurface } from './layers/surface';
 import { createShaft } from './layers/shaft';
 import { createStrata } from './layers/strata';
+import { createPanes } from './layers/panes';
 
 export interface WorldOptions {
   small: boolean;
@@ -44,6 +45,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     createSurface(ctx),
     createShaft(ctx),
     createStrata(ctx),
+    createPanes(ctx),
   ];
 
   const rig = new CameraRig();
