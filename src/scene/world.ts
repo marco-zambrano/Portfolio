@@ -3,6 +3,8 @@ import { CameraRig } from './rig';
 import type { FrameState, Layer, SceneContext } from './types';
 import { emitDepth, markSceneReady } from '../lib/sceneEvents';
 import { createSurface } from './layers/surface';
+import { createShaft } from './layers/shaft';
+import { createStrata } from './layers/strata';
 
 export interface WorldOptions {
   small: boolean;
@@ -40,6 +42,8 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   // Capas de arriba hacia abajo: superficie → interfaz → infraestructura → núcleo → muestras
   const layers: Layer[] = [
     createSurface(ctx),
+    createShaft(ctx),
+    createStrata(ctx),
   ];
 
   const rig = new CameraRig();
