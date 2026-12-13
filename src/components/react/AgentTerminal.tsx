@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { agentKB, agentSuggestions, type AgentEntry } from '../../data/profile';
 import { prefersReducedMotion } from '../../lib/motion';
 
@@ -79,7 +79,7 @@ export default function AgentTerminal() {
     busy.current = false;
   }, []);
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: { preventDefault(): void }) => {
     e.preventDefault();
     const v = value;
     setValue('');
