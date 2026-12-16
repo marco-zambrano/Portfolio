@@ -14,7 +14,7 @@ export const profile = {
   email: 'tu-correo@dominio.com',
   github: 'https://github.com/marco-zambrano',
   linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
-  cv: null as string | null,
+  cv: '/CV_Marco-Zambrano.pdf' as string | null,
 };
 
 export const nav = [
@@ -173,7 +173,7 @@ export const sobreMi = {
 
 export const contacto = {
   lede: 'Busco un equipo donde construir producto de punta a punta: interfaz, infraestructura y agentes. Respondo rápido.',
-  pending: 'Pendiente: correo público y CV.',
+  pending: 'Pendiente: correo público.',
 };
 
 /** Base de conocimiento del agente simulado de la terminal */
