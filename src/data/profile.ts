@@ -7,18 +7,19 @@ export const profile = {
   firstName: 'Marco',
   lastName: 'Zambrano',
   initials: 'MZ',
-  status: 'Ecuador · disponible para trabajo remoto',
+  status: 'Ecuador · remoto · tiempo completo, medio tiempo o freelance',
   intro:
     'Desarrollador frontend, DevOps y agentes de IA. Construyo productos completos: desde el píxel que ves hasta la infraestructura y los agentes que los mantienen vivos.',
   // Pendiente: reemplazar por datos reales
   email: 'tu-correo@dominio.com',
   github: 'https://github.com/marco-zambrano',
-  linkedin: null as string | null,
+  linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
   cv: null as string | null,
 };
 
 export const nav = [
   { href: '#muestras', label: 'Proyectos' },
+  { href: '#experiencia', label: 'Experiencia' },
   { href: '#interfaz', label: 'Stack' },
   { href: '#nucleo', label: 'Agente' },
   { href: '#contacto', label: 'Contacto' },
@@ -107,9 +108,72 @@ export const moreProjects: MoreProject[] = [
   },
 ];
 
+/** Experiencia: trabajo con clientes reales y hackatones. */
+export type ExperienceItem = {
+  when: string;
+  role: string;
+  org: string;
+  summary: string;
+  points?: string[];
+  stack?: string[];
+  link?: { href: string; label: string };
+  pending?: string;
+  placeholder?: boolean;
+};
+
+export const experiencia = {
+  lede: 'Software en producción para clientes reales: lo que pidieron, lo que construí y lo que cambió para ellos.',
+  items: [
+    {
+      when: 'Freelance',
+      role: 'Desarrollador full stack',
+      org: 'Club Entre Panas',
+      summary: 'Plataforma de atención al cliente que reúne en una sola bandeja las conversaciones de Facebook, WhatsApp e Instagram.',
+      points: [
+        'Integré las APIs de Meta para recibir y responder los tres canales desde una sola interfaz.',
+        'Automaticé las respuestas con IA, lo que redujo la atención manual del equipo.',
+      ],
+      stack: ['APIs de Meta', 'WhatsApp', 'IA conversacional'],
+      pending: 'fechas, stack exacto y, si lo tienes, cuántos mensajes o clientes atiende.',
+    },
+    {
+      when: 'Freelance',
+      role: 'Desarrollador full stack',
+      org: 'RQB-593',
+      summary: 'Sitio de bienes raíces para mostrar y vender terrenos, casas y apartamentos.',
+      points: ['Construí el sitio público y un panel de administración con el que el cliente gestiona todo el contenido sin depender de mí.'],
+      link: { href: 'https://rqb-593.com', label: 'rqb-593.com' },
+      pending: 'fechas y stack del proyecto.',
+    },
+    {
+      when: 'Hackatones',
+      role: 'Participaciones',
+      org: 'Próximamente',
+      summary: 'Espacio para las hackatones: evento, qué construimos en el equipo, mi rol y el resultado.',
+      placeholder: true,
+    },
+  ] as ExperienceItem[],
+};
+
+/** Sobre mí y estudios. */
+export const sobreMi = {
+  paragraphs: [
+    'Soy Marco, ingeniero de software de Manta, Ecuador. Empecé a programar construyendo cosas que otras personas necesitaban usar, y sigo trabajando así: entender el problema, entregar algo que funcione en producción y mejorarlo con lo que enseña el uso real.',
+    'Me muevo cómodo entre capas: diseño la interfaz, levanto la API y la base de datos, empaqueto todo en contenedores y conecto agentes de IA donde ahorran trabajo de verdad. Uso Claude, Codex y Cursor a diario para ir más rápido, pero reviso y entiendo cada línea que se entrega.',
+  ],
+  facts: [
+    { k: 'Base', v: 'Manta, Ecuador (UTC−5)' },
+    { k: 'Modalidad', v: 'Remoto, tiempo completo, medio tiempo o freelance' },
+    { k: 'Idiomas', v: 'Español nativo · inglés avanzado' },
+  ],
+  education: [
+    { when: 'Graduación: ago. 2027', title: 'Ingeniería de Software', place: 'Universidad Laica Eloy Alfaro de Manabí (ULEAM), Manta', note: 'Último semestre' },
+  ],
+};
+
 export const contacto = {
   lede: 'Busco un equipo donde construir producto de punta a punta: interfaz, infraestructura y agentes. Respondo rápido.',
-  pending: 'Pendiente: correo público, enlace de LinkedIn y CV.',
+  pending: 'Pendiente: correo público y CV.',
 };
 
 /** Base de conocimiento del agente simulado de la terminal */
@@ -122,8 +186,10 @@ export const agentKB: Record<string, AgentEntry> = {
   bot: { tool: "abrir_proyecto('infocaudales')", a: 'InfoCaudales consulta CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal de seis centrales, genera tarjetas con Puppeteer y las publica en X por cron. Se prueba con Vitest y se despliega con GitHub Actions por SSH a un VPS con PM2.' },
   devops: { tool: 'inspeccionar_pipeline()', a: 'Cada servicio va en su contenedor. En CEISH, Docker Compose levanta PostgreSQL, MinIO, la API, el frontend servido por Nginx y un servidor de correo de pruebas. Lint, build y pruebas corren antes de cada revisión.' },
   agentes: { tool: "listar_capacidades('agentes')", a: 'Construyo agentes con tool use y MCP, búsqueda con RAG y flujos multiagente. Lo importante: herramientas bien definidas, límites claros y evaluación de resultados.' },
-  contacto: { tool: "abrir_canal('contacto')", a: 'Baja hasta el final de la página: ahí está el correo, GitHub y LinkedIn. Estoy disponible para trabajo remoto.' },
-  ayuda: { tool: null, a: 'Prueba: quien, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
+  experiencia: { tool: 'leer_experiencia()', a: 'Trabajo freelance para clientes reales: para Club Entre Panas hice una plataforma que une los chats de Facebook, WhatsApp e Instagram con respuestas automáticas con IA, y para RQB-593 un sitio de bienes raíces con panel de administración (rqb-593.com).' },
+  estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre y me gradúo en agosto de 2027.' },
+  contacto: { tool: "abrir_canal('contacto')", a: 'Baja hasta el final de la página: ahí están GitHub y LinkedIn. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
+  ayuda: { tool: null, a: 'Prueba: quien, experiencia, estudios, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
 };
 
-export const agentSuggestions = ['¿Quién eres?', '¿Qué stack usas?', 'Proyectos', '¿Cómo despliegas?', 'Agentes'];
+export const agentSuggestions = ['¿Quién eres?', 'Experiencia', '¿Qué stack usas?', 'Proyectos', '¿Cómo despliegas?', 'Agentes'];

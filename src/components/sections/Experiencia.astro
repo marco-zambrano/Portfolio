@@ -1,0 +1,27 @@
+---
+import { experiencia } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="experiencia" data-name="Experiencia" data-cam="-27,-32,30,58,#2d241f,0.019">
+  <div class="wrap">
+    <p class="tag" data-reveal>Registro de perforación · experiencia</p>
+    <h2 data-reveal>Experiencia</h2>
+    <p class="lede" data-reveal>{experiencia.lede}</p>
+    <ol class="xp">
+      {experiencia.items.map((it) => (
+        <li class={it.placeholder ? 'xp-item slot' : 'xp-item'} data-reveal>
+          <p class="no">{it.when}</p>
+          <div>
+            <h3>{it.org}</h3>
+            <p class="role">{it.role}</p>
+            <p>{it.summary}</p>
+            {it.points && <ul class="pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>}
+            {it.stack && <Chips items={it.stack} reveal={false} />}
+            {it.link && <a class="xlink" href={it.link.href} rel="noopener" target="_blank">{it.link.label} ↗</a>}
+            {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -8,6 +8,8 @@ function route(q: string): string | null {
   q = q.toLowerCase();
   if (/limpia|clear/.test(q)) return 'limpiar';
   if (/ayuda|help|comando/.test(q)) return 'ayuda';
+  if (/experien|freelance|cliente|entre panas|rqb|hackat/.test(q)) return 'experiencia';
+  if (/estudi|universidad|uleam|carrera|gradu|título|titulo/.test(q)) return 'estudios';
   if (/quien|quién|eres|marco|sobre/.test(q)) return 'quien';
   if (/caudal|hidro|infocaudales|bot de x|twitter/.test(q)) return 'bot';
   if (/proyect|ceish|financer|portafolio|trabajos/.test(q)) return 'proyectos';
