@@ -2,7 +2,7 @@
 
 Portafolio de una sola página construido con **Astro** e islas de **React**. Al hacer scroll, la cámara 3D perfora los estratos del stack:
 
-**Superficie** (mapa topográfico) → **Interfaz** (frontend) → **Infraestructura** (DevOps) → **Núcleo** (agentes de IA) → **Proyectos** → **Contacto**
+**Superficie** (mapa topográfico) → **Proyectos** (muestras extraídas) → **Interfaz** (frontend) → **Infraestructura** (DevOps) → **Núcleo** (agentes de IA) → **Contacto**
 
 ## Stack
 

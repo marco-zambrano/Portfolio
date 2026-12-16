@@ -18,8 +18,8 @@ export const profile = {
 };
 
 export const nav = [
-  { href: '#interfaz', label: 'Stack' },
   { href: '#muestras', label: 'Proyectos' },
+  { href: '#interfaz', label: 'Stack' },
   { href: '#nucleo', label: 'Agente' },
   { href: '#contacto', label: 'Contacto' },
 ];

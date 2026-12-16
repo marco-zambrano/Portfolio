@@ -22,10 +22,10 @@ function sampleTexture() {
   return t;
 }
 
-/** Sección Proyectos: muestras de perforación (cilindros estratificados) flotando. */
+/** Sección Proyectos: muestras de perforación (cilindros estratificados) flotando justo bajo la superficie. */
 export function createSamples(ctx: SceneContext): Layer {
   const group = new THREE.Group();
-  group.position.y = -151;
+  group.position.y = -21;
   ctx.scene.add(group);
   const map = sampleTexture();
   [0, 1, 2].forEach((i) => {
@@ -38,7 +38,7 @@ export function createSamples(ctx: SceneContext): Layer {
 
   return {
     update({ T, cy }) {
-      group.visible = cy < -125 && cy > -160;
+      group.visible = cy < 12 && cy > -42;
       if (!group.visible) return;
       group.rotation.y = T * 0.12;
       group.children.forEach((m, i) => {

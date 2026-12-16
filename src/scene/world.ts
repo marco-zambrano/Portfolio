@@ -64,7 +64,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   sun.position.set(20, 40, 15);
   scene.add(sun);
 
-  // Capas de arriba hacia abajo: superficie → interfaz → infraestructura → núcleo → muestras
+  // Capas: superficie → muestras (proyectos, bajo la superficie) → interfaz → infraestructura → núcleo
   const layers: Layer[] = [
     createSurface(ctx),
     createShaft(ctx),
