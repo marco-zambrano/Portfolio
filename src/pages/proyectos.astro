@@ -1,0 +1,42 @@
+---
+import Page from '../layouts/Page.astro';
+import ProjectCard from '../components/ui/ProjectCard.astro';
+import { projectCats, projects } from '../data/profile';
+
+const count = (id: string) => projects.filter((p) => p.cats.includes(id as never)).length;
+---
+<Page title="Proyectos — Marco Zambrano" description="Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones." current="/proyectos" portal>
+  <header class="page-head">
+    <a class="back" href="/#muestras">← Inicio</a>
+    <p class="idx">Proyectos · {projects.length}</p>
+    <h1>Todo lo que he construido</h1>
+    <p class="lede">Plataformas institucionales, sitios para clientes y prototipos de hackatón. Abre cualquiera para ver qué problema resuelve y cómo está hecho.</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtrar proyectos">
+    <button type="button" data-filter="all" aria-pressed="true">Todos <span>{projects.length}</span></button>
+    {projectCats.map((c) => <button type="button" data-filter={c.id} aria-pressed="false">{c.label} <span>{count(c.id)}</span></button>)}
+  </div>
+
+  <div class="pj-list">
+    {projects.map((p, i) => <ProjectCard p={p} i={i} variant="row" />)}
+  </div>
+
+  <aside class="page-end">
+    <p>¿Tienes algo parecido en mente?</p>
+    <a class="btn primary" href="/#contacto">Hablemos <span aria-hidden="true">→</span></a>
+  </aside>
+</Page>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.pj-list .pj');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      items.forEach((it) => (it.hidden = f !== 'all' && !it.dataset.cats!.split(' ').includes(f)));
+      window.dispatchEvent(new Event('resize'));
+    }),
+  );
+</script>

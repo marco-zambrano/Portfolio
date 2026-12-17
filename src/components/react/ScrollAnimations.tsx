@@ -10,20 +10,23 @@ export default function ScrollAnimations() {
     const { gsap, ScrollTrigger } = ensureGsap();
 
     const ctx = gsap.context(() => {
+      if (document.querySelector('.hero')) heroIntro();
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+        if (el.closest('.hero')) return;
+        gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
+      });
+    });
+
+    function heroIntro() {
       gsap.from('.hero h1 .ln>span', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.12, delay: 0.35 });
-      gsap.from('.hero .kicker,.hero .lede,.hero .cta,.hero .hint', {
+      gsap.from('.hero .kicker,.hero .lede,.hero .cta,.hero .hero-mail,.hero .hint', {
         y: 24, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08, delay: 0.7,
       });
       gsap.to('.hero .wrap', {
         yPercent: -18, opacity: 0, ease: 'none',
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
       });
-
-      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-        if (el.closest('.hero')) return;
-        gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
-      });
-    });
+    }
 
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => ctx.revert();

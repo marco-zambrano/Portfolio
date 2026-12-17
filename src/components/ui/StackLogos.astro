@@ -1,0 +1,16 @@
+---
+import Logo from './Logo.astro';
+
+/** Fila de logos del stack de un proyecto; el nombre queda para lectores de pantalla y como tooltip. */
+interface Props {
+  items: string[];
+  max?: number;
+}
+const { items, max = items.length } = Astro.props;
+const shown = items.slice(0, max);
+const rest = items.length - shown.length;
+---
+<ul class="stack-logos" aria-label="Stack">
+  {shown.map((n) => <li title={n}><Logo name={n} /><span class="sr">{n}</span></li>)}
+  {rest > 0 && <li class="more" title={items.slice(max).join(', ')}>+{rest}</li>}
+</ul>

@@ -1,0 +1,27 @@
+---
+import { skillsHome } from '../../data/profile';
+import Logo from '../ui/Logo.astro';
+---
+<section id="habilidades" data-name="Habilidades">
+  <div class="wrap">
+    <header class="sec-head row">
+      <div>
+        <p class="idx" data-reveal>03 — Habilidades</p>
+        <h2 data-reveal>Habilidades</h2>
+      </div>
+      <a class="btn" href="/habilidades" data-reveal>Ver todas las habilidades <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="skills">
+      {skillsHome.map((g, i) => (
+        <div class="sk-col" data-reveal>
+          <p class="sk-no">{String(i + 1).padStart(2, '0')}</p>
+          <h3>{g.title}</h3>
+          <p class="sk-lede">{g.lede}</p>
+          <ul class="sk-list">
+            {g.items.map((n) => <li><Logo name={n} /><span>{n}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

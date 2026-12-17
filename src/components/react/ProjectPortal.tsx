@@ -91,7 +91,7 @@ export default function ProjectPortal() {
   if (!open) return null;
   return (
     <div id="portal" className={visible ? 'show' : undefined} role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="portal-panel">
+      <div className="portal-panel" data-lenis-prevent>
         <button ref={closeRef} className="portal-close" type="button" onClick={close} aria-label="Cerrar y volver">
           ← Volver
         </button>

@@ -1,0 +1,17 @@
+---
+import { logoFor } from '../../data/logos';
+
+/** Logo de una habilidad en tinta; al pasar el mouse toma el color de la marca. */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const l = logoFor(name);
+---
+{l.kind === 'mono' ? (
+  <span class="lg lg-mono" aria-hidden="true">{l.text}</span>
+) : (
+  <svg class="lg" viewBox="0 0 24 24" aria-hidden="true" style={`--brand:${l.hex}`}>
+    {l.kind === 'path' ? <path d={l.d} /> : <Fragment set:html={l.body} />}
+  </svg>
+)}

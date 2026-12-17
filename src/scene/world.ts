@@ -80,12 +80,13 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   const measure = () => {
     depth.measure();
     const H = innerHeight;
-    const st = top('stack');
-    const sm = top('sobre-mi');
-    shots.out0 = st - 1.3 * H;
-    shots.out1 = st - 0.35 * H;
-    shots.in0 = sm - 1.3 * H;
-    shots.in1 = sm - 0.35 * H;
+    // Fuera del pozo durante habilidades y experiencia; vuelve a entrar en agentes
+    const st = top('habilidades');
+    const sm = top('agente');
+    shots.out0 = st - 0.95 * H;
+    shots.out1 = st - 0.2 * H;
+    shots.in0 = sm - 0.95 * H;
+    shots.in1 = sm - 0.2 * H;
     const bs = LAYERS.map((_, i) => (i === 0 ? -1e5 : sAt(depth.startOf(i)) + 4));
     bs.forEach((b, i) => (u.uB.value[i] = b));
     const p = new THREE.Vector3();
