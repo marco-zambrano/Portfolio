@@ -8,8 +8,6 @@ Portafolio de una sola página construido con **Astro** e islas de **React**. La
 
 ![Hero con mapa topográfico y cámara 3D](screenshots/hero.png)
 
-![Sección de experiencia, a 240 m de profundidad](screenshots/experiencia.png)
-
 ## Stack
 
 | Capa | Herramientas |
