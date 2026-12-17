@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { CONCEPT } from '../scene/concept';
 
 interface Props {
   title?: string;
@@ -19,7 +20,7 @@ const {
 } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-concept={CONCEPT.id}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

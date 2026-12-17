@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import { ensureGsap, setLenis } from '../../lib/motion';
+import { emitTravel } from '../../lib/sceneEvents';
 
 /**
  * Scroll suave con Lenis sincronizado con GSAP ScrollTrigger,
@@ -28,6 +29,9 @@ export default function SmoothScroll() {
       const el = document.querySelector<HTMLElement>(id);
       if (!el) return;
       e.preventDefault();
+      const target = id === '#top' ? 0 : el.getBoundingClientRect().top + lenis.scroll - 72;
+      // La escena se entera del viaje para mostrar el descenso (o el ascenso) acelerado
+      emitTravel({ to: id.slice(1), duration: 2.2, from: lenis.scroll, target });
       lenis.scrollTo(el, { duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
       if (id !== '#top') {
         el.setAttribute('tabindex', '-1');

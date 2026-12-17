@@ -6,7 +6,7 @@ import Chips from './Chips.astro';
   <div class="wrap">
     <p class="idx" data-reveal>01 · Proyectos</p>
     <h2 data-reveal>Proyectos</h2>
-    <article class="proj" data-reveal>
+    <article class="proj" data-reveal data-portal="0" tabindex="0" role="button" aria-label={`Abrir ${p.name}`}>
       <div>
         <p class="no">{p.label}</p>
         <h3>{p.name}</h3>
@@ -19,18 +19,26 @@ import Chips from './Chips.astro';
         <Chips items={p.stack} reveal={false} />
         <p class="ph"><b>Pendiente:</b> {p.pending}</p>
       </div>
+      <p class="explore" data-portal-hint>Explorar ↘</p>
       <dl class="stats">
         {p.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
       </dl>
     </article>
     <div class="more">
-      {moreProjects.map((m) => (
-        <article class={m.placeholder ? 'slot' : 'mini'} data-reveal>
+      {moreProjects.map((m, i) => (
+        <article
+          class={m.placeholder ? 'slot' : 'mini'}
+          data-reveal
+          data-portal={m.placeholder ? undefined : String(i + 1)}
+          tabindex={m.placeholder ? undefined : 0}
+          role={m.placeholder ? undefined : 'button'}
+        >
           <p class="no">{m.kind ? `${m.label} · ${m.kind}` : m.label}</p>
           <h3>{m.name}</h3>
           <p>{m.summary}</p>
           {m.stack && <Chips items={m.stack} reveal={false} />}
           {m.pending && <p class="ph"><b>Pendiente:</b> {m.pending}</p>}
+          {!m.placeholder && <p class="explore" data-portal-hint>Explorar ↘</p>}
         </article>
       ))}
     </div>
