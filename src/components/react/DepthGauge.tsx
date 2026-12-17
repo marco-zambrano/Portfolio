@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { DepthDetail } from '../../lib/sceneEvents';
 
-/** Profundidad del recorrido completo en metros (cámara a -166 × 9). */
+/** Profundidad del recorrido completo en metros (página completa). */
 const MAX_DEPTH = 1490;
 
 /**

@@ -2,10 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/sections/Nav.astro';
 import Hero from '../components/sections/Hero.astro';
-import Interfaz from '../components/sections/Interfaz.astro';
-import Marquee from '../components/sections/Marquee.astro';
-import Infra from '../components/sections/Infra.astro';
-import Nucleo from '../components/sections/Nucleo.astro';
+import Stack from '../components/sections/Stack.astro';
+import Agente from '../components/sections/Agente.astro';
 import Proyectos from '../components/sections/Proyectos.astro';
 import Experiencia from '../components/sections/Experiencia.astro';
 import SobreMi from '../components/sections/SobreMi.astro';
@@ -14,6 +12,7 @@ import Footer from '../components/sections/Footer.astro';
 import Loader from '../components/react/Loader';
 import DepthGauge from '../components/react/DepthGauge';
 import Scene3D from '../components/react/Scene3D';
+import Atmosphere from '../components/react/Atmosphere';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
 ---
@@ -23,14 +22,13 @@ import ScrollAnimations from '../components/react/ScrollAnimations';
   <Scene3D client:only="react" />
   <Nav />
   <DepthGauge client:load />
+  <Atmosphere client:load />
   <main>
     <Hero />
     <Proyectos />
     <Experiencia />
-    <Interfaz />
-    <Marquee />
-    <Infra />
-    <Nucleo />
+    <Stack />
+    <Agente />
     <SobreMi />
     <Contacto />
   </main>

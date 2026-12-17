@@ -3,7 +3,7 @@ import { ensureGsap } from '../../lib/motion';
 
 /**
  * Animaciones del HTML: entrada del hero, parallax del hero al hacer scroll,
- * aparición de cada [data-reveal] y la marquesina que avanza con el scroll.
+ * y aparición de cada [data-reveal].
  */
 export default function ScrollAnimations() {
   useEffect(() => {
@@ -21,16 +21,7 @@ export default function ScrollAnimations() {
 
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         if (el.closest('.hero')) return;
-        gsap.from(el, { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
-      });
-
-      gsap.utils.toArray<HTMLElement>('.band .row').forEach((row) => {
-        const dir = Number(row.dataset.dir);
-        gsap.fromTo(
-          row,
-          { xPercent: dir > 0 ? -30 : 0 },
-          { xPercent: dir > 0 ? 0 : -30, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true } },
-        );
+        gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
       });
     });
 

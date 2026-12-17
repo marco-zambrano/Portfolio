@@ -1,0 +1,25 @@
+---
+import { interfaz, infra } from '../../data/profile';
+import Chips from './Chips.astro';
+---
+<section id="stack" data-name="Stack">
+  <div class="wrap">
+    <p class="idx" data-reveal>03 · Stack</p>
+    <h2 data-reveal>Stack</h2>
+    <div class="cols">
+      <div data-reveal>
+        <h3>Interfaz</h3>
+        <p>{interfaz.lede}</p>
+        <Chips items={interfaz.chips} reveal={false} />
+      </div>
+      <div data-reveal>
+        <h3>Infraestructura</h3>
+        <p>{infra.lede}</p>
+        <Chips items={infra.chips} reveal={false} />
+      </div>
+    </div>
+    <ol class="steps" data-reveal aria-label="Cómo entrego">
+      {infra.pipeline.map((s) => <li><strong>{s.title}</strong><span>{s.text}</span></li>)}
+    </ol>
+  </div>
+</section>

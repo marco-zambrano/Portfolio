@@ -20,6 +20,8 @@ export interface FrameState {
   cy: number;
   /** Posición del scroll en píxeles. */
   scroll: number;
+  /** Velocidad del scroll (px/s, suavizada). */
+  velocity: number;
   camera: THREE.PerspectiveCamera;
   /** Puntero en coordenadas normalizadas (-1..1). */
   pointer: THREE.Vector2;
