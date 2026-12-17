@@ -62,8 +62,8 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
       float aline(float v,float w){return 1.-smoothstep(w*.5,w*.5+1.,abs(v)/fwidth(v));}
       void main(){
         float x=vP.x,y=vP.y;
-        float h=terrain(vec2(x,0.),uT);
-        if(y>h)discard;
+        // El terreno nunca baja de -15: más abajo no hace falta calcular el borde
+        if(y>-15.){if(y>terrain(vec2(x,0.),uT))discard;}
 
         vec3 base=texture2D(uGrad,vec2(clamp((uTop-y)/(uTop-uBottom),0.,1.),.5)).rgb;
         // Trazos: oscuros sobre roca clara, claros sobre roca oscura
@@ -75,13 +75,15 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
         // Estrato actual y su textura
         int layer=0;
         for(int i=0;i<MAXB;i++){if(i>=uBoundN)break;
-          float by=uBounds[i]+sin(x*.06+float(i)*1.7)*1.6+(fbm(vec2(x*.05,float(i)*3.1))-.5)*3.;
+          float fi=float(i);
+          // Ondulación con senos (barato) en vez de ruido fractal
+          float by=uBounds[i]+sin(x*.06+fi*1.7)*1.6+sin(x*.11+fi*4.1)*.9+sin(x*.23+fi*2.3)*.45;
           if(y<by)layer=i+1;
           float d=y-by;
           col=mix(col,uAcc,aline(d,1.6)*.75);
           col=mix(col,uAcc,aline(d+1.1,.8)*.35);
         }
-        float w=fbm(vec2(x*.03,y*.02+float(layer)))*4.;
+        float w=vn(vec2(x*.03,y*.02+float(layer)))*4.;
         int pat=layer-3*(layer/3);
         if(pat==0){float k=(y+w)*.55;col=mix(col,ink,aline(fract(k)-.5,.9)*.16*k0);}
         else if(pat==1){vec2 g=vec2(x,y+w)/2.2;vec2 c=fract(g)-.5;float hsh=fract(sin(dot(floor(g),vec2(12.9898,78.233)))*43758.5);
@@ -103,7 +105,7 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
         col+=uEmb*exp(-tip*tip/1.2)*.6;
 
         // Núcleo: magma con ruido en movimiento
-        if(dc<0.){float n=fbm(vec2(x*.05,y*.05)+vec2(uT*.05,-uT*.08));
+        if(dc<0.){vec2 q=vec2(x*.05,y*.05)+vec2(uT*.05,-uT*.08);float n=vn(q)*.65+vn(q*2.1+7.)*.35;
           vec3 m=mix(uAcc*.8,uEmb,smoothstep(.45,.75,n));m=mix(m,vec3(1.,.85,.6),smoothstep(-6.,-60.,dc)*.4);
           col=mix(m,uAcc,smoothstep(-3.,0.,dc)*.6);}
         gl_FragColor=vec4(col,1.);

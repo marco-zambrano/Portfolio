@@ -162,7 +162,6 @@ p{margin:0 0 1em}
 .mailrow{margin-top:18px;font:15px var(--f-m);color:var(--mute)}
 footer{padding:28px clamp(16px,6vw,96px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 
-[data-reveal]{will-change:transform,opacity}
 
 /* fallback estático: solo si el navegador no puede crear un contexto WebGL */
 html.static #gl{display:none}

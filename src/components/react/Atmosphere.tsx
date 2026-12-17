@@ -20,17 +20,30 @@ export default function Atmosphere() {
     let lastName = '';
     let raf = 0;
 
+    let lastScroll = -1;
+    let lastTone = '';
+
     const loop = () => {
       raf = requestAnimationFrame(loop);
-      const p = pageProgress(scrollPosition());
+      const scroll = scrollPosition();
+      // Sin scroll no cambia nada: no se toca el DOM
+      if (scroll === lastScroll) return;
+      lastScroll = scroll;
+      const p = pageProgress(scroll);
       const rgb = backgroundAt(p);
       const key = rgb.join(',');
       if (key !== lastKey) {
         lastKey = key;
         const css = `rgb(${key})`;
-        document.body.style.backgroundColor = css;
-        root.dataset.tone = isDark(rgb) ? 'dark' : 'light';
+        // Con WebGL el lienzo ya pinta el fondo; cambiar el del body en cada
+        // fotograma obligaría a repintar toda la página
+        if (root.classList.contains('static')) document.body.style.backgroundColor = css;
         meta?.setAttribute('content', css);
+        const tone = isDark(rgb) ? 'dark' : 'light';
+        if (tone !== lastTone) {
+          lastTone = tone;
+          root.dataset.tone = tone;
+        }
       }
 
       const mid = innerHeight / 2;

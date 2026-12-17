@@ -59,7 +59,12 @@ type Shot = { y: number; ly: number; r: number; a: number; t: number };
  */
 export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: WorldOptions) {
   const renderer = createRenderer(canvas, small);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  // La portada se dibuja a resolución completa; dentro del corte (que cubre toda
+  // la pantalla con un shader por píxel) basta con un poco menos
+  const DPR_TOP = Math.min(devicePixelRatio, small ? 1.5 : 2);
+  const DPR_DEEP = Math.min(devicePixelRatio, small ? 1 : 1.5);
+  let dpr = DPR_TOP;
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -174,6 +179,15 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     // La superficie se corta de atrás hacia adelante mientras la cámara gira
     surface.setCut(t > 0.001 ? lerp(90, 0, smooth(Math.min(1, t * 1.25))) : 999);
     section.setVisible(t > 0.001);
+    // Ya en el corte, la superficie queda fuera de cuadro: no se dibuja
+    const deep = t >= 1 && shot.ly < LOOK_START - 34;
+    surface.setVisible(!deep);
+    const wantDpr = deep ? DPR_DEEP : DPR_TOP;
+    if (wantDpr !== dpr) {
+      dpr = wantDpr;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(innerWidth, innerHeight, false);
+    }
     // Sin niebla en el corte: se ve nítido de lado
     fog.density = lerp(0.01, 0.004, t);
     ctx.fogUniforms.uFogD.value = fog.density;
