@@ -1,0 +1,27 @@
+---
+/**
+ * Curvas de nivel estáticas para el fondo de las páginas interiores: el mismo
+ * trazo fino de la portada, sin WebGL. Se generan en el build con una semilla fija.
+ */
+const W = 1600;
+const H = 1000;
+const cx = 1180;
+const cy = 260;
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const waves = Array.from({ length: 4 }, () => ({ k: 2 + Math.floor(rnd() * 4), ph: rnd() * Math.PI * 2, a: 0.03 + rnd() * 0.05 }));
+const rings = Array.from({ length: 22 }, (_, i) => {
+  const r = 60 + i * 46;
+  const pts: string[] = [];
+  for (let s = 0; s <= 96; s++) {
+    const t = (s / 96) * Math.PI * 2;
+    const wob = waves.reduce((acc, w) => acc + w.a * Math.sin(w.k * t + w.ph + i * 0.18), 0);
+    const rr = r * (1 + wob);
+    pts.push(`${(cx + Math.cos(t) * rr * 1.25).toFixed(1)},${(cy + Math.sin(t) * rr).toFixed(1)}`);
+  }
+  return { d: 'M' + pts.join('L') + 'Z', acc: i === 6 };
+});
+---
+<svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {rings.map((r) => <path d={r.d} class={r.acc ? 'acc' : undefined} />)}
+</svg>

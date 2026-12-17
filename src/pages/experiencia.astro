@@ -1,0 +1,50 @@
+---
+import Page from '../layouts/Page.astro';
+import SkillChip from '../components/ui/SkillChip.astro';
+import { experiencia, profile } from '../data/profile';
+
+const items = experiencia.items;
+const podios = items.flatMap((it) => it.points).filter((pt) => /lugar/.test(pt)).length;
+---
+<Page title="Experiencia — Marco Zambrano" description="Trayectoria de Marco Zambrano: clientes, plataformas institucionales, comunidad de IA y hackatones." current="/experiencia">
+  <header class="page-head">
+    <a class="back" href="/#experiencia">← Inicio</a>
+    <p class="idx">Experiencia</p>
+    <h1>Trayectoria</h1>
+    <p class="lede">{experiencia.lede}</p>
+    <dl class="page-stats">
+      <div><dt>{items.length}</dt><dd>etapas</dd></div>
+      <div><dt>{podios}</dt><dd>podios en hackatones</dd></div>
+      <div><dt>{items.filter((it) => it.kind === 'Cliente').length}</dt><dd>clientes freelance</dd></div>
+    </dl>
+  </header>
+
+  <ol class="tl">
+    {items.map((it) => (
+      <li class={it.current ? 'tl-item now' : 'tl-item'} data-reveal>
+        <div class="tl-when">
+          <span>{it.period}</span>
+          {it.current && <i>Ahora</i>}
+        </div>
+        <article class="tl-card">
+          <p class="tl-tags"><span>{it.kind}</span><span>{it.place}</span></p>
+          <h2>{it.org}</h2>
+          <p class="tl-role">{it.role}</p>
+          <p class="tl-sum">{it.summary}</p>
+          <ul class="tl-pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>
+          <div class="tl-foot">
+            <div class="tl-stack">{it.stack.map((n) => <SkillChip name={n} />)}</div>
+            {it.link && <a class="xlink" href={it.link.href} target="_blank" rel="noopener">{it.link.label} ↗</a>}
+          </div>
+          {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
+        </article>
+      </li>
+    ))}
+  </ol>
+
+  <aside class="page-end">
+    <p>La versión en PDF, para llevar.</p>
+    {profile.cv && <a class="btn primary" href={profile.cv} download>Descargar CV <span aria-hidden="true">↓</span></a>}
+    <a class="btn" href="/#contacto">Contacto</a>
+  </aside>
+</Page>

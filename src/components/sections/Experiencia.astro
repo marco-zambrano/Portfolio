@@ -1,33 +1,29 @@
 ---
 import { experiencia } from '../../data/profile';
+
+/** Portada: la trayectoria en una franja; la línea de tiempo completa está en /experiencia. */
+const items = experiencia.items.slice(0, 4);
 ---
 <section id="experiencia" data-name="Experiencia">
   <div class="wrap">
-    <header class="sec-head">
-      <p class="idx" data-reveal>02 — Experiencia</p>
-      <h2 data-reveal>Experiencia</h2>
-      <p class="sec-note" data-reveal>{experiencia.lede}</p>
+    <header class="sec-head row">
+      <div>
+        <p class="idx" data-reveal>04 — Experiencia</p>
+        <h2 data-reveal>Experiencia</h2>
+      </div>
+      <a class="btn" href="/experiencia" data-reveal>Ver la trayectoria completa <span aria-hidden="true">→</span></a>
     </header>
-    <ol class="xp">
-      {experiencia.items.map((it, i) => (
-        <li class={it.placeholder ? 'xp-item empty' : 'xp-item'} data-reveal>
-          <div class="xp-side">
-            <span class="xp-n">{String(i + 1).padStart(2, '0')}</span>
-            <span class="xp-when">{it.when}</span>
-          </div>
-          <div class="xp-main">
-            <h3>{it.org}</h3>
-            <p class="xp-role">{it.role}</p>
-            <p class="xp-sum">{it.summary}</p>
-            {it.points && <ul class="xp-pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>}
-            <div class="xp-foot">
-              {it.stack && <p class="tags">{it.stack.join(' · ')}</p>}
-              {it.link && <a class="xlink" href={it.link.href} rel="noopener" target="_blank">{it.link.label} ↗</a>}
-            </div>
-            {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
-          </div>
-        </li>
-      ))}
-    </ol>
+    <a class="xp-strip" href="/experiencia" data-reveal aria-label="Ver la trayectoria completa">
+      <ol>
+        {items.map((it) => (
+          <li class={it.current ? 'now' : undefined}>
+            <span class="xs-when">{it.period}{it.current && <i>Ahora</i>}</span>
+            <strong>{it.org}</strong>
+            <span class="xs-role">{it.role}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="xs-lede">{experiencia.lede}</p>
+    </a>
   </div>
 </section>

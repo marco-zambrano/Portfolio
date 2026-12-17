@@ -1,9 +1,55 @@
 ---
 import { nav, profile } from '../../data/profile';
+import Icon from '../ui/Icon.astro';
+
+/**
+ * Barra superior: páginas (proyectos, experiencia, habilidades), secciones de
+ * la portada y acceso directo a CV, GitHub y LinkedIn. En móvil, un menú.
+ */
+interface Props {
+  /** En la portada las secciones se enlazan con #ancla (scroll suave). */
+  home?: boolean;
+  current?: string;
+}
+const { home = false, current } = Astro.props;
+const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
+const links = [
+  ...nav.pages.map((p) => ({ href: p.href, label: p.label })),
+  ...nav.home.map((h) => ({ href: sec(h.id), label: h.label })),
+];
 ---
 <nav class="nav" aria-label="Principal">
-  <a class="logo" href="#top" aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
-  <ul>
-    {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+  <a class="logo" href={home ? '#top' : '/'} aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
+  <ul class="nav-links">
+    {links.map((l) => <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a></li>)}
   </ul>
+  <div class="nav-quick">
+    {profile.cv && <a class="nav-cv" href={profile.cv} download>CV <Icon name="download" /></a>}
+    <a class="nav-ic" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
+    {profile.linkedin && <a class="nav-ic" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
+    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
+  </div>
 </nav>
+<div id="mnav" class="mnav" hidden>
+  <ul>
+    {home ? null : <li><a href="/">Inicio</a></li>}
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+  <p class="mnav-mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+</div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.nav-menu');
+  const menu = document.getElementById('mnav');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Cerrar' : 'Menú';
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(menu.hasAttribute('hidden')));
+    menu.addEventListener('click', (e) => (e.target as Element).closest('a') && set(false));
+    addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hasAttribute('hidden') && set(false));
+  }
+</script>

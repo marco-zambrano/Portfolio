@@ -1,0 +1,9 @@
+---
+import { glyphs, type GlyphName } from '../../data/glyphs';
+
+interface Props {
+  name: GlyphName;
+}
+const { name } = Astro.props;
+---
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={glyphs[name]} /></svg>

@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/sections/Nav.astro';
 import Hero from '../components/sections/Hero.astro';
-import Stack from '../components/sections/Stack.astro';
+import Habilidades from '../components/sections/Habilidades.astro';
 import Agente from '../components/sections/Agente.astro';
 import Proyectos from '../components/sections/Proyectos.astro';
 import Experiencia from '../components/sections/Experiencia.astro';
@@ -21,16 +21,16 @@ import ProjectPortal from '../components/react/ProjectPortal';
   <a class="skip" href="#muestras">Saltar al contenido</a>
   <Loader client:load />
   <Scene3D client:only="react" />
-  <Nav />
+  <Nav home />
   <DepthGauge client:load />
   <Atmosphere client:load />
   <main>
     <Hero />
     <Proyectos />
-    <Experiencia />
-    <Stack />
-    <Agente />
     <SobreMi />
+    <Habilidades />
+    <Experiencia />
+    <Agente />
     <Contacto />
   </main>
   <Footer />

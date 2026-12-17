@@ -1,63 +1,21 @@
 ---
-import { featuredProject as f, moreProjects } from '../../data/profile';
+import { projects } from '../../data/profile';
+import ProjectCard from '../ui/ProjectCard.astro';
 
-/** Proyectos: una tarjeta por proyecto con su vista previa; el detalle se ve al abrirla. */
-const works = [
-  {
-    name: f.name,
-    kind: f.kind,
-    image: f.image,
-    summary: f.summary,
-    label: f.label,
-    paragraphs: f.paragraphs,
-    architecture: f.architecture,
-    stats: f.stats,
-    stack: f.stack,
-    pending: f.pending,
-  },
-  ...moreProjects
-    .filter((m) => !m.placeholder)
-    .map((m) => ({ name: m.name, kind: m.kind, image: m.image, summary: m.summary, label: m.label, paragraphs: [m.summary], architecture: null, stats: null, stack: m.stack, pending: m.pending })),
-];
+/** Portada: los tres proyectos destacados, a la vista de una sola pantalla. */
+const featured = projects.filter((p) => p.featured).slice(0, 3);
 ---
 <section id="muestras" data-name="Proyectos">
   <div class="wrap">
-    <header class="sec-head">
-      <p class="idx" data-reveal>01 — Proyectos</p>
-      <h2 data-reveal>Proyectos</h2>
-      <p class="sec-note" data-reveal>Muestras sacadas del pozo. Abre una para ver cómo está hecha.</p>
+    <header class="sec-head row">
+      <div>
+        <p class="idx" data-reveal>01 — Proyectos</p>
+        <h2 data-reveal>Proyectos destacados</h2>
+      </div>
+      <a class="btn" href="/proyectos" data-reveal>Ver todos los proyectos <span class="count">{projects.length}</span> <span aria-hidden="true">→</span></a>
     </header>
-    <div class="works">
-      {works.map((w, i) => (
-        <article class={i === 0 ? 'work lead' : 'work'} data-reveal data-portal={String(i)} tabindex="0" role="button" aria-label={`Abrir ${w.name}`}>
-          <figure class="work-img">
-            {w.image && <img src={w.image} alt={`Vista previa de ${w.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
-          </figure>
-          <div class="work-meta">
-            <span class="work-no">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{w.name}</h3>
-            <span class="work-kind">{w.kind}</span>
-            <span class="work-go" aria-hidden="true">↗</span>
-          </div>
-          <p class="work-sum">{w.summary.length > 140 ? w.summary.slice(0, w.summary.indexOf('.') + 1) : w.summary}</p>
-          <div class="work-detail">
-            <p class="no">{w.label}</p>
-            {w.paragraphs.map((html) => <p set:html={html} />)}
-            {w.stats && (
-              <dl class="stats">
-                {w.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
-              </dl>
-            )}
-            {w.architecture && (
-              <p class="arch" aria-label="Arquitectura">
-                {w.architecture.flow.map((step, k) => <Fragment>{k > 0 && <i>→</i>}<span>{step}</span></Fragment>)}<i>+</i><span>{w.architecture.storage}</span>
-              </p>
-            )}
-            {w.stack && <p class="tags">{w.stack.join(' · ')}</p>}
-            {w.pending && <p class="ph"><b>Pendiente:</b> {w.pending} La vista previa es un ejemplo.</p>}
-          </div>
-        </article>
-      ))}
+    <div class="fp-grid">
+      {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
     </div>
   </div>
 </section>

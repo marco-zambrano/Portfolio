@@ -1,26 +1,40 @@
 ---
 import { sobreMi } from '../../data/profile';
-const [first, ...rest] = sobreMi.paragraphs;
+import Globe from '../react/Globe';
+import Icon from '../ui/Icon.astro';
+
+const loc = sobreMi.location;
 ---
 <section id="sobre-mi" data-name="Sobre mí">
-  <div class="wrap">
-    <header class="sec-head">
-      <p class="idx" data-reveal>05 — Sobre mí</p>
-      <h2 data-reveal>Sobre mí</h2>
-    </header>
-    <p class="about-lead" data-reveal>{first}</p>
-    <div class="about">
-      <div data-reveal>{rest.map((p) => <p>{p}</p>)}</div>
-      <div data-reveal>
-        <dl class="kv">{sobreMi.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
-        {sobreMi.education.map((e) => (
-          <div class="edu">
-            <p class="edu-when">{e.when} · {e.note}</p>
-            <strong>{e.title}</strong>
-            <span>{e.place}</span>
-          </div>
-        ))}
-      </div>
+  <div class="wrap about">
+    <div class="about-text">
+      <header class="sec-head">
+        <p class="idx" data-reveal>02 — Sobre mí</p>
+        <h2 data-reveal>Sobre mí</h2>
+      </header>
+      <p class="about-lead" data-reveal>{sobreMi.lead}</p>
+      {sobreMi.lines.map((l) => <p class="about-line" data-reveal set:html={l} />)}
+      <ul class="awards" data-reveal aria-label="Hackatones">
+        {sobreMi.awards.map((a) => {
+          const m = a.place.match(/^(\d+)(.*)$/);
+          return <li><b>{m ? <Fragment>{m[1]}<small>{m[2]}</small></Fragment> : a.place}</b><span>{a.event}</span></li>;
+        })}
+      </ul>
+      <p class="about-edu" data-reveal><b>{sobreMi.education.title}</b> · {sobreMi.education.place} · {sobreMi.education.when}</p>
     </div>
+    <figure class="globe-card" data-reveal aria-label={`Ubicación: ${loc.city}`}>
+      <p class="gc-title"><i></i>{loc.title}</p>
+      <div class="globe-float"><Globe client:visible lat={loc.lat} lon={loc.lon} /></div>
+      <figcaption class="gc-foot">
+        <span class="gc-loc">
+          <span class="gc-pin"><Icon name="pin" /></span>
+          <span><small>Ubicado en</small><strong>{loc.city}</strong></span>
+        </span>
+        <span class="gc-meta">
+          <span><Icon name="clock" /> {loc.zone}</span>
+          <span>{loc.coords}</span>
+        </span>
+      </figcaption>
+    </figure>
   </div>
 </section>

@@ -1,0 +1,96 @@
+/**
+ * Logo de cada habilidad. Las marcas vienen de simple-icons (CC0) y las que no
+ * están ahí, de Remix Icon. Lo que no es una marca (RAG, tool use…) se dibuja
+ * con un glifo propio de dos letras. Solo se importa lo que se usa: el SVG
+ * queda en el HTML y no llega JavaScript al navegador.
+ */
+import {
+  siAngular, siAstro, siClaude, siCursor, siDocker, siExpo, siExpress, siFastapi, siFigma, siGit, siGithub,
+  siGithubactions, siGo, siGraphql, siGsap, siHuggingface, siJavascript, siJest, siJupyter, siKeras, siLangchain,
+  siLanggraph, siLaravel, siLinux, siMediapipe, siMeta, siMinio, siModelcontextprotocol, siN8n, siNestjs,
+  siNextdotjs, siNginx, siNodedotjs, siNumpy, siOllama, siOpencv, siPandas, siPm2, siPostgresql, siPostman, siPrisma,
+  siPuppeteer, siPython, siReact, siReactquery, siScikitlearn, siSqlite, siSupabase, siSwagger, siTailwindcss,
+  siTensorflow, siThreedotjs, siTypescript, siVercel, siVite, siVitest, siVuedotjs, siWhatsapp, siZod,
+} from 'simple-icons';
+import { glyphs } from './glyphs';
+
+type SimpleIcon = { path: string; hex: string };
+export type Logo =
+  | { kind: 'path'; d: string; hex: string }
+  | { kind: 'body'; body: string; hex: string }
+  | { kind: 'mono'; text: string };
+
+const si = (i: SimpleIcon): Logo => ({ kind: 'path', d: i.path, hex: '#' + i.hex });
+
+const LOGOS: Record<string, Logo> = {
+  'OpenAI API': { kind: 'body', body: glyphs.openai, hex: '#10a37f' },
+  'Claude API': si(siClaude),
+  'Claude Code': si(siClaude),
+  LangChain: si(siLangchain),
+  LangGraph: si(siLanggraph),
+  MCP: si(siModelcontextprotocol),
+  'Hugging Face': si(siHuggingface),
+  Ollama: si(siOllama),
+  n8n: si(siN8n),
+  'Node.js': si(siNodedotjs),
+  NestJS: si(siNestjs),
+  FastAPI: si(siFastapi),
+  Express: si(siExpress),
+  Go: si(siGo),
+  Laravel: si(siLaravel),
+  GraphQL: si(siGraphql),
+  Swagger: si(siSwagger),
+  Prisma: si(siPrisma),
+  Zod: si(siZod),
+  PostgreSQL: si(siPostgresql),
+  Supabase: si(siSupabase),
+  SQLite: si(siSqlite),
+  MinIO: si(siMinio),
+  React: si(siReact),
+  'Next.js': si(siNextdotjs),
+  TypeScript: si(siTypescript),
+  JavaScript: si(siJavascript),
+  Angular: si(siAngular),
+  Vue: si(siVuedotjs),
+  Astro: si(siAstro),
+  Vite: si(siVite),
+  'Tailwind CSS': si(siTailwindcss),
+  'React Query': si(siReactquery),
+  'Three.js': si(siThreedotjs),
+  GSAP: si(siGsap),
+  Expo: si(siExpo),
+  Python: si(siPython),
+  pandas: si(siPandas),
+  NumPy: si(siNumpy),
+  'scikit-learn': si(siScikitlearn),
+  TensorFlow: si(siTensorflow),
+  Keras: si(siKeras),
+  OpenCV: si(siOpencv),
+  MediaPipe: si(siMediapipe),
+  Jupyter: si(siJupyter),
+  Docker: si(siDocker),
+  'GitHub Actions': si(siGithubactions),
+  Linux: si(siLinux),
+  Nginx: si(siNginx),
+  Vercel: si(siVercel),
+  PM2: si(siPm2),
+  Git: si(siGit),
+  GitHub: si(siGithub),
+  Cursor: si(siCursor),
+  Figma: si(siFigma),
+  Postman: si(siPostman),
+  Vitest: si(siVitest),
+  Jest: si(siJest),
+  Puppeteer: si(siPuppeteer),
+  Meta: si(siMeta),
+  WhatsApp: si(siWhatsapp),
+};
+
+/** Glifo de dos letras para lo que no tiene logo: "RAG y embeddings" → "RA". */
+const mono = (name: string): Logo => {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter((w) => w.length > 1);
+  const text = words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
+  return { kind: 'mono', text: text.toUpperCase() };
+};
+
+export const logoFor = (name: string): Logo => LOGOS[name] ?? mono(name);

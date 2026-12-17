@@ -1,0 +1,45 @@
+---
+import Page from '../layouts/Page.astro';
+import Logo from '../components/ui/Logo.astro';
+import { pipeline, skillsAll } from '../data/profile';
+
+const total = skillsAll.reduce((n, g) => n + g.items.length, 0);
+---
+<Page title="Habilidades — Marco Zambrano" description="Stack completo de Marco Zambrano: IA y LLM, backend, frontend, data science y DevOps." current="/habilidades">
+  <header class="page-head">
+    <a class="back" href="/#habilidades">← Inicio</a>
+    <p class="idx">Habilidades · {total}</p>
+    <h1>Stack completo</h1>
+    <p class="lede">Lo que uso para llevar una idea de la interfaz a la infraestructura, con agentes de IA donde ahorran trabajo de verdad.</p>
+    <nav class="jump" aria-label="Áreas">
+      {skillsAll.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+    </nav>
+  </header>
+
+  {skillsAll.map((g, i) => (
+    <section class="skg" id={g.id} data-reveal>
+      <div class="skg-head">
+        <p class="sk-no">{String(i + 1).padStart(2, '0')}</p>
+        <h2>{g.title}</h2>
+        <p>{g.lede}</p>
+      </div>
+      <ul class="skg-grid">
+        {g.items.map((n) => <li><Logo name={n} /><span>{n}</span></li>)}
+      </ul>
+    </section>
+  ))}
+
+  <section class="skg" id="entrega" data-reveal>
+    <div class="skg-head">
+      <p class="sk-no">{String(skillsAll.length + 1).padStart(2, '0')}</p>
+      <h2>Cómo entrego</h2>
+      <p>Cada cambio pasa por el mismo camino antes de llegar a producción.</p>
+    </div>
+    <ol class="flow">{pipeline.map((s) => <li><strong>{s.title}</strong><span>{s.text}</span></li>)}</ol>
+  </section>
+
+  <aside class="page-end">
+    <p>¿Lo ves funcionando?</p>
+    <a class="btn primary" href="/proyectos">Ver proyectos <span aria-hidden="true">→</span></a>
+  </aside>
+</Page>

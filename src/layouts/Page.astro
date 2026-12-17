@@ -1,0 +1,33 @@
+---
+import Layout from './Layout.astro';
+import Nav from '../components/sections/Nav.astro';
+import Footer from '../components/sections/Footer.astro';
+import Contours from '../components/ui/Contours.astro';
+import SmoothScroll from '../components/react/SmoothScroll';
+import ScrollAnimations from '../components/react/ScrollAnimations';
+import ProjectPortal from '../components/react/ProjectPortal';
+
+/** Páginas interiores (proyectos, experiencia, habilidades): sin escena 3D, con curvas de nivel fijas. */
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta actual, para marcarla en la barra. */
+  current: string;
+  /** Activa la vista ampliada de proyectos. */
+  portal?: boolean;
+}
+const { title, description, current, portal = false } = Astro.props;
+---
+<Layout title={title} description={description}>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <Contours />
+  <Nav current={current} />
+  <main class="page" id="contenido">
+    <slot />
+  </main>
+  <Footer />
+  <SmoothScroll client:load />
+  <ScrollAnimations client:load />
+  {portal && <ProjectPortal client:load />}
+  <script is:inline>window.__portalDelay = 80;</script>
+</Layout>

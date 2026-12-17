@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Inter,Helvetica,Arial,sans-serif">
+  <!-- Vista previa de ejemplo: reemplazar por una captura real del proyecto -->
+  <rect width="1600" height="1000" fill="#efe7da"/>
+  <g transform="translate(110 90)">
+    <rect width="1380" height="860" rx="22" fill="#fbf8f2" stroke="#1b1612" stroke-opacity=".14" stroke-width="2"/>
+    <path d="M0 22a22 22 0 0 1 22-22h1336a22 22 0 0 1 22 22v34H0z" fill="#f1ebe0"/>
+    <circle cx="34" cy="28" r="8" fill="#ff5a1f"/><circle cx="60" cy="28" r="8" fill="#d9cfc0"/><circle cx="86" cy="28" r="8" fill="#d9cfc0"/>
+    <rect x="520" y="16" width="340" height="24" rx="12" fill="#e6dccd"/>
+    <text x="60" y="110" fill="#1b1612" font-size="26" font-weight="800" letter-spacing="-1">RQB 593</text>
+    <g fill="#1b1612" fill-opacity=".55" font-size="18"><text x="900" y="108">Propiedades</text><text x="1050" y="108">Nosotros</text><text x="1170" y="108">Contacto</text></g>
+    <rect x="40" y="140" width="1300" height="300" rx="18" fill="#1b1612"/>
+    <path d="M40 380 L300 250 L470 330 L700 200 L960 320 L1140 240 L1340 330 V422 a18 18 0 0 1-18 18 H58 a18 18 0 0 1-18-18z" fill="#3a2e25"/>
+    <text x="90" y="250" fill="#efe7da" font-size="54" font-weight="800" letter-spacing="-2">Tu próximo terreno,</text>
+    <text x="90" y="312" fill="#efe7da" font-size="54" font-weight="800" letter-spacing="-2">a un clic.</text>
+    <rect x="90" y="350" width="660" height="56" rx="28" fill="#fbf8f2"/>
+    <g font-size="18" fill="#1b1612"><text x="120" y="385" fill-opacity=".5">Tipo ▾</text><text x="270" y="385" fill-opacity=".5">Ciudad ▾</text><text x="430" y="385" fill-opacity=".5">Precio ▾</text></g>
+    <rect x="600" y="356" width="144" height="44" rx="22" fill="#ff5a1f"/><text x="636" y="385" fill="#1b1612" font-size="18" font-weight="700">Buscar</text>
+    <g id="card">
+      <rect x="40" y="480" width="410" height="340" rx="16" fill="#fff" stroke="#1b1612" stroke-opacity=".1" stroke-width="2"/>
+      <rect x="56" y="496" width="378" height="190" rx="10" fill="#d9cfc0"/>
+      <path d="M56 650 L170 580 L260 630 L340 560 L434 640 V676 a10 10 0 0 1-10 10 H66 a10 10 0 0 1-10-10z" fill="#c4b6a2"/>
+      <rect x="72" y="512" width="96" height="30" rx="15" fill="#fbf8f2"/><text x="88" y="533" font-size="15" fill="#1b1612" font-weight="600">Terreno</text>
+      <text x="64" y="728" fill="#1b1612" font-size="24" font-weight="800">$ 48.000</text>
+      <text x="64" y="760" fill="#1b1612" fill-opacity=".55" font-size="17">Manta · 1.200 m²</text>
+      <rect x="64" y="780" width="160" height="10" rx="5" fill="#1b1612" fill-opacity=".08"/>
+    </g>
+    <use href="#card" x="445"/>
+    <use href="#card" x="890"/>
+    <rect x="535" y="512" width="80" height="30" rx="15" fill="#ff5a1f"/><text x="553" y="533" font-size="15" fill="#1b1612" font-weight="700">Casa</text>
+    <rect x="980" y="512" width="150" height="30" rx="15" fill="#1b1612"/><text x="996" y="533" font-size="15" fill="#efe7da" font-weight="600">Departamento</text>
+  </g>
+</svg>

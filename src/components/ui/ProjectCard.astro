@@ -1,0 +1,73 @@
+---
+import type { Project } from '../../data/profile';
+import StackLogos from './StackLogos.astro';
+import SkillChip from './SkillChip.astro';
+
+/**
+ * Un proyecto. "card" es la tarjeta compacta de la portada; "row" la fila de
+ * la página de proyectos. Las dos se abren en la vista ampliada ([data-portal]),
+ * que clona este HTML y muestra el bloque .work-detail.
+ */
+interface Props {
+  p: Project;
+  i: number;
+  variant?: 'card' | 'row';
+}
+const { p, i, variant = 'card' } = Astro.props;
+const no = String(i + 1).padStart(2, '0');
+---
+<article
+  class={`pj pj--${variant}`}
+  data-portal={String(i)}
+  data-cats={p.cats.join(' ')}
+  data-reveal
+  tabindex="0"
+  role="button"
+  aria-label={`Abrir el caso de ${p.name}`}
+>
+  <figure class="pj-img">
+    {p.image && <img src={p.image} alt={`Vista previa de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
+    {p.award && <span class="pj-award">{p.award}</span>}
+  </figure>
+  <div class="pj-body">
+    <p class="pj-top">
+      <span class="pj-no">{no}</span>
+      <span class="pj-ctx">{p.context}</span>
+      {p.year && <span class="pj-year">{p.year}</span>}
+    </p>
+    <h3>{p.name}</h3>
+    <p class="pj-hook">{p.hook}</p>
+    {variant === 'row' && <p class="pj-sum">{p.summary}</p>}
+    <dl class="pj-stats">
+      {p.stats.slice(0, 3).map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+    </dl>
+    <div class="pj-foot">
+      <StackLogos items={p.stack} max={variant === 'card' ? 5 : 7} />
+      {variant === 'row' && p.links && (
+        <span class="pj-links">
+          {p.links.demo && <a href={p.links.demo} target="_blank" rel="noopener">Sitio ↗</a>}
+          {p.links.repo && <a href={p.links.repo} target="_blank" rel="noopener">Código ↗</a>}
+        </span>
+      )}
+      <span class="pj-go">Ver caso <span aria-hidden="true">↗</span></span>
+    </div>
+  </div>
+  <div class="work-detail">
+    <p class="pj-role"><b>Mi rol:</b> {p.role}</p>
+    {p.paragraphs.map((html) => <p set:html={html} />)}
+    <dl class="stats">{p.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}</dl>
+    {p.architecture && (
+      <p class="arch" aria-label="Arquitectura">
+        {p.architecture.map((step, k) => <Fragment>{k > 0 && <i>→</i>}<span>{step}</span></Fragment>)}
+      </p>
+    )}
+    <div class="pd-stack">{p.stack.map((n) => <SkillChip name={n} />)}</div>
+    {p.links && (
+      <p class="pd-links">
+        {p.links.demo && <a class="btn primary" href={p.links.demo} target="_blank" rel="noopener">Ver el sitio ↗</a>}
+        {p.links.repo && <a class="btn" href={p.links.repo} target="_blank" rel="noopener">Ver el código ↗</a>}
+      </p>
+    )}
+    {p.pending && <p class="ph"><b>Pendiente:</b> {p.pending} La vista previa es un ejemplo.</p>}
+  </div>
+</article>

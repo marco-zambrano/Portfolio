@@ -17,161 +17,397 @@ export const profile = {
   cv: '/CV_Marco-Zambrano.pdf' as string | null,
 };
 
-export const nav = [
-  { href: '#muestras', label: 'Proyectos' },
-  { href: '#experiencia', label: 'Experiencia' },
-  { href: '#stack', label: 'Stack' },
-  { href: '#agente', label: 'Agente' },
-  { href: '#contacto', label: 'Contacto' },
+/** Navegación: páginas propias y secciones de la portada. */
+export const nav = {
+  pages: [
+    { href: '/proyectos', label: 'Proyectos' },
+    { href: '/experiencia', label: 'Experiencia' },
+    { href: '/habilidades', label: 'Habilidades' },
+  ],
+  home: [
+    { id: 'agente', label: 'Agente' },
+    { id: 'contacto', label: 'Contacto' },
+  ],
+};
+
+/** Entrega: lo usa la página de habilidades. */
+export const pipeline = [
+  { title: 'Commit', text: 'Rama enfocada y revisión' },
+  { title: 'Build', text: 'Lint, tipos y compilación' },
+  { title: 'Test', text: 'Pruebas automáticas' },
+  { title: 'Deploy', text: 'Imagen Docker detrás de Nginx' },
+  { title: 'Observa', text: 'Logs, métricas y alertas' },
 ];
-
-export const interfaz = {
-  lede: 'La capa que la gente toca. Interfaces rápidas, accesibles y con movimiento que explica, no que distrae: React y TypeScript como base, 3D y animación cuando suman.',
-  chips: ['React 19', 'TypeScript', 'Next.js', 'Vite', 'Tailwind CSS', 'Zustand', 'Three.js / R3F', 'GSAP', 'React Native / Expo'],
-  facts: [
-    { title: 'Rendimiento medible', text: 'Core Web Vitals, carga diferida y bundles pequeños.' },
-    { title: 'Accesible por defecto', text: 'Semántica, teclado, contraste y movimiento reducido.' },
-    { title: 'Diseño a código', text: 'Sistemas visuales con tokens y componentes reutilizables.' },
-  ],
-};
-
-export const infra = {
-  lede: 'Lo que no se ve pero sostiene todo. Contenedores reproducibles, pipelines que prueban y despliegan solos, y servicios observables en producción.',
-  chips: ['Docker', 'Docker Compose', 'GitHub Actions', 'Linux', 'Nginx', 'NestJS', 'PostgreSQL', 'Prisma', 'Supabase', 'MinIO / S3'],
-  pipeline: [
-    { title: 'Commit', text: 'Rama enfocada y revisión' },
-    { title: 'Build', text: 'Lint, tipos y compilación' },
-    { title: 'Test', text: 'Pruebas automáticas' },
-    { title: 'Deploy', text: 'Imagen Docker detrás de Nginx' },
-    { title: 'Observa', text: 'Logs, métricas y alertas' },
-  ],
-};
 
 export const nucleo = {
   lede: 'El núcleo caliente del stack: agentes que usan herramientas, consultan datos y automatizan trabajo real. Diseño el flujo, las herramientas y los límites para que sean útiles y confiables.',
   chips: ['Claude y OpenAI APIs', 'Tool use', 'MCP', 'RAG con embeddings', 'Orquestación multiagente', 'Bots y automatización', 'Evaluación de agentes'],
 };
 
-export const featuredProject = {
-  label: 'Muestra 001 · proyecto destacado',
-  name: 'CEISH Platform',
-  kind: 'full stack + DevOps',
-  summary: 'Plataforma para que el comité de ética reciba, estratifique y evalúe investigaciones.',
-  // Vista previa de ejemplo: reemplazar por una captura real en /public/projects
-  image: '/projects/ceish.svg',
-  // HTML confiable (contenido propio): se renderiza con set:html
-  paragraphs: [
-    'Plataforma institucional para que el Comité de Ética de Investigación en Seres Humanos reciba, estratifique y evalúe investigaciones. Investigadores, evaluadores y administradores trabajan cada uno en su propio flujo, y el sistema emite los anexos oficiales en DOCX de forma automática.',
-    'Monorepo con frontend React y una API NestJS como única puerta a los datos: el navegador solo habla con <code>/api</code>, la sesión viaja en una cookie firmada HttpOnly y cada petición revalida usuario, rol y asignación.',
-  ],
-  architecture: { flow: ['React 19 + Vite', 'Nginx', 'NestJS', 'Prisma', 'PostgreSQL 16'], storage: 'MinIO' },
-  stack: ['TypeScript', 'Tailwind CSS 4', 'Zustand', 'React Router', 'Docker Compose', 'Swagger', 'Jest'],
-  stats: [
-    { value: '3', label: 'roles con flujos propios' },
-    { value: '8', label: 'módulos de dominio en NestJS' },
-    { value: '22', label: 'migraciones SQL incrementales' },
-    { value: '6', label: 'servicios en Docker Compose' },
-  ],
-  pending: 'enlace al repositorio o demo, capturas y tu rol exacto en el equipo.',
-};
+/* ---------------------------------------------------------------- proyectos */
 
-/** Proyectos secundarios. Con placeholder: true se muestran como espacio libre. */
-export type MoreProject = {
-  label: string;
+export type ProjectCat = 'ia' | 'fullstack' | 'frontend' | 'datos' | 'hackaton';
+
+export const projectCats: { id: ProjectCat; label: string }[] = [
+  { id: 'ia', label: 'IA y datos' },
+  { id: 'fullstack', label: 'Full stack' },
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'hackaton', label: 'Hackatones' },
+];
+
+export type Project = {
+  slug: string;
   name: string;
-  kind?: string;
+  /** Subtítulo corto: la idea del proyecto en una línea. */
+  hook: string;
+  /** Una o dos frases para la tarjeta. */
   summary: string;
-  /** Vista previa (16:10). Las actuales son de ejemplo: reemplázalas por capturas reales. */
+  /** Dónde nació: cliente, institución, hackatón… */
+  context: string;
+  year?: string;
+  role: string;
+  cats: ProjectCat[];
+  /** Los destacados salen en la portada (tres). */
+  featured?: boolean;
+  award?: string;
+  /** Vista previa 16:10. Las actuales son de ejemplo: reemplázalas por capturas reales. */
   image?: string;
-  stack?: string[];
+  /** Las tres primeras van en la tarjeta; todas en el detalle. */
+  stats: { value: string; label: string }[];
+  /** HTML confiable (contenido propio): se renderiza con set:html. */
+  paragraphs: string[];
+  architecture?: string[];
+  /** Nombres de habilidades: se muestran con su logo. */
+  stack: string[];
+  links?: { repo?: string; demo?: string };
   pending?: string;
-  placeholder?: boolean;
 };
 
-export const moreProjects: MoreProject[] = [
+const GH = 'https://github.com/marco-zambrano/';
+
+export const projects: Project[] = [
   {
-    label: 'Muestra 002',
-    kind: 'frontend + Supabase',
-    name: 'Financer',
-    image: '/projects/financer.svg',
-    summary:
-      'Ledger financiero personal instalable como PWA: cuentas, ingresos, gastos, transferencias y metas de ahorro. Supabase Auth con Row Level Security, escrituras centralizadas en una Edge Function que valida la sesión y caché local para seguir viendo los datos sin conexión.',
-    stack: ['React 19', 'Vite', 'React Query', 'Zustand', 'Tailwind CSS 4', 'Supabase', 'Recharts', 'Vercel'],
-    pending: 'enlace a la demo y al repositorio.',
+    slug: 'ceish',
+    name: 'CEISH Platform',
+    hook: 'Ética de investigación, sin papeleo',
+    summary: 'El comité de ética de la ULEAM recibe, estratifica y evalúa investigaciones en un solo flujo, y emite sus anexos oficiales solo.',
+    context: 'ULEAM · institucional',
+    year: '2026',
+    role: 'Full stack + DevOps',
+    cats: ['fullstack'],
+    featured: true,
+    image: '/projects/ceish.svg',
+    stats: [
+      { value: '4', label: 'roles con su propio flujo' },
+      { value: '8', label: 'módulos de dominio' },
+      { value: '6', label: 'servicios en Docker' },
+      { value: '22', label: 'migraciones SQL' },
+    ],
+    paragraphs: [
+      'Plataforma institucional para que el Comité de Ética de Investigación en Seres Humanos reciba, estratifique y evalúe investigaciones. Investigadores, evaluadores, representantes y administradores trabajan cada uno en su propio flujo, y el sistema emite los anexos oficiales en DOCX de forma automática.',
+      'Monorepo con frontend React y una API NestJS como única puerta a los datos: el navegador solo habla con <code>/api</code>, la sesión viaja en una cookie firmada HttpOnly y cada petición revalida usuario, rol y asignación.',
+    ],
+    architecture: ['React 19 + Vite', 'Nginx', 'NestJS', 'Prisma', 'PostgreSQL 16', 'MinIO'],
+    stack: ['React', 'TypeScript', 'NestJS', 'Prisma', 'PostgreSQL', 'Docker', 'MinIO', 'Tailwind CSS'],
+    links: { repo: GH + 'CEISH-PLATFORM' },
+    pending: 'tu rol exacto en el equipo y una captura real.',
   },
   {
-    label: 'Muestra 003',
-    kind: 'bot + DevOps',
+    slug: 'rqb',
+    name: 'RQB Inmobiliaria',
+    hook: 'Una vitrina inmobiliaria que el cliente maneja solo',
+    summary: 'Terrenos, casas y departamentos con filtros, fichas en detalle y SEO; el cliente publica desde su propio panel.',
+    context: 'Cliente · en producción',
+    year: '2026',
+    role: 'Frontend',
+    cats: ['frontend'],
+    featured: true,
+    image: '/projects/rqb.svg',
+    stats: [
+      { value: '2', label: 'apps: sitio y panel' },
+      { value: '3', label: 'tipos de propiedad' },
+      { value: 'SEO', label: 'con datos estructurados' },
+    ],
+    paragraphs: [
+      'Sitio público para una inmobiliaria de Ecuador: catálogo de terrenos, casas y departamentos con filtros, fichas en modal, metadatos y datos estructurados para que cada propiedad se vea bien en buscadores.',
+      'Un panel de administración aparte, con Supabase Auth, permite subir fotos, editar propiedades y ver métricas sin pedir cambios al desarrollador.',
+    ],
+    architecture: ['Next.js 16', 'Supabase Auth', 'Supabase Postgres + Storage', 'Vercel'],
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Vercel'],
+    links: { demo: 'https://rqb-593.com', repo: GH + 'RQB-Inmobiliaria' },
+    pending: 'una captura real del sitio.',
+  },
+  {
+    slug: 'hidrovista',
+    name: 'HidroVista',
+    hook: 'El río en datos, con su incertidumbre a la vista',
+    summary: 'Une la generación y el caudal de seis hidroeléctricas de Ecuador con pronósticos que dicen cuánto pueden fallar.',
+    context: 'Buildathon OpenAI · Codex',
+    year: '2026',
+    role: 'Frontend + datos',
+    cats: ['ia', 'frontend', 'hackaton'],
+    featured: true,
+    image: '/projects/hidrovista.svg',
+    stats: [
+      { value: '6', label: 'centrales hidroeléctricas' },
+      { value: '4', label: 'fuentes públicas' },
+      { value: '1', label: 'modelo de caudal propio' },
+    ],
+    paragraphs: [
+      'La información de generación hidroeléctrica en Ecuador está repartida en varios portales. HidroVista la junta en un tablero: energía, caudal, unidades activas y cota por central, en periodos diario, mensual, anual e histórico.',
+      'El pronóstico de caudal se muestra separado de la telemetría y con su incertidumbre. Para Coca Codo Sinclair hay un modelo de corto plazo con niveles de ríos y lluvia del INAMHI. Los datos que no se publican quedan como vacíos, nunca como cero.',
+    ],
+    architecture: ['CELEC · CENACE · INAMHI · GEOGLOWS', 'Funciones serverless', 'React 19 + Vite', 'Supabase Auth'],
+    stack: ['React', 'Vite', 'JavaScript', 'Supabase', 'Node.js', 'Vercel'],
+    links: { repo: GH + 'HidroVista--buildathon-openai' },
+    pending: 'tu rol en el equipo y una captura real del tablero.',
+  },
+  {
+    slug: 'microcred',
+    name: 'MicroCred',
+    hook: 'Certificados que cualquiera puede verificar',
+    summary: 'Emite certificados con hash y firma digital, y cualquier persona los valida con un código o un QR.',
+    context: 'Hackatón Supabase × Cursor',
+    award: '2.º lugar',
+    year: '2026',
+    role: 'Full stack',
+    cats: ['fullstack', 'hackaton'],
+    image: '/projects/microcred.svg',
+    stats: [
+      { value: '3', label: 'paneles por rol' },
+      { value: '2', label: 'Edge Functions' },
+      { value: 'QR', label: 'verificación pública' },
+    ],
+    paragraphs: [
+      'Plataforma de microcredenciales académicas. Estudiantes, profesores y administradores tienen cada uno su panel, y una página pública dice si un certificado es válido, está revocado o no existe.',
+      'La emisión y la verificación viven en Supabase Edge Functions; las rutas se protegen por rol y los formularios se validan con Zod.',
+    ],
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'React Query', 'Zod'],
+    links: { repo: GH + 'Microcred--Supabase-hackathon' },
+  },
+  {
+    slug: 'cinestream',
+    name: 'CineStream',
+    hook: 'Reservas de cine en tres lenguajes',
+    summary: 'Microservicios en Python, Go y TypeScript, un bus de eventos con n8n y un servidor MCP para que agentes de IA reserven.',
+    context: 'Proyecto universitario en equipo',
+    year: '2026',
+    role: 'Frontend y tiempo real',
+    cats: ['fullstack', 'ia'],
+    image: '/projects/cinestream.svg',
+    stats: [
+      { value: '6', label: 'servicios' },
+      { value: '3', label: 'lenguajes' },
+      { value: '4', label: 'herramientas MCP' },
+    ],
+    paragraphs: [
+      'Cartelera, funciones, selección de asientos, reservas y facturación, con un panel de administración que se actualiza en tiempo real por WebSocket.',
+      'Hice el frontend en Next.js y el servicio de tiempo real en Go. El resto: autenticación y REST en FastAPI, consultas GraphQL en NestJS, n8n como bus de eventos y un servidor MCP con herramientas para buscar películas y crear reservas.',
+    ],
+    architecture: ['Next.js', 'FastAPI · NestJS GraphQL · Go WebSocket', 'n8n', 'Supabase'],
+    stack: ['Next.js', 'FastAPI', 'NestJS', 'Go', 'GraphQL', 'n8n', 'MCP', 'Docker'],
+    links: { repo: GH + 'cinestream-microservices' },
+  },
+  {
+    slug: 'financer',
+    name: 'Financer',
+    hook: 'Tus finanzas, también sin conexión',
+    summary: 'Ledger personal instalable como PWA: cuentas, gastos, transferencias y metas de ahorro, con caché local.',
+    context: 'Proyecto personal',
+    role: 'Frontend + Supabase',
+    cats: ['frontend', 'fullstack'],
+    image: '/projects/financer.svg',
+    stats: [
+      { value: 'PWA', label: 'instalable y offline' },
+      { value: 'RLS', label: 'datos aislados por usuario' },
+      { value: '1', label: 'Edge Function para escribir' },
+    ],
+    paragraphs: [
+      'Ledger financiero personal instalable como PWA: cuentas, ingresos, gastos, transferencias y metas de ahorro.',
+      'Supabase Auth con Row Level Security, escrituras centralizadas en una Edge Function que valida la sesión y caché local para seguir viendo los datos sin conexión.',
+    ],
+    stack: ['React', 'Vite', 'React Query', 'Tailwind CSS', 'Supabase', 'Vercel'],
+    pending: 'año, enlace a la demo y al repositorio.',
+  },
+  {
+    slug: 'infocaudales',
     name: 'InfoCaudales',
+    hook: 'Un bot que pronostica ríos y lo cuenta en X',
+    summary: 'Monitorea seis hidroeléctricas, pronostica el caudal por horas y publica reportes en X tres veces al día.',
+    context: 'Bot en producción',
+    role: 'Bot + DevOps',
+    cats: ['ia'],
     image: '/projects/infocaudales.svg',
-    summary:
-      'Bot que monitorea los caudales de seis centrales hidroeléctricas de Ecuador. Cruza datos de CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal por horas, genera tarjetas de reporte con Puppeteer y las publica en X tres veces al día, con un informe semanal de la precisión de sus pronósticos. Cada push corre las pruebas en GitHub Actions y despliega por SSH a un VPS con PM2.',
-    stack: ['Node.js', 'TypeScript', 'Puppeteer', 'SQLite', 'Vitest', 'GitHub Actions', 'PM2', 'API de X'],
-    pending: 'tu rol en el proyecto y el enlace a la cuenta de X.',
+    stats: [
+      { value: '6', label: 'centrales vigiladas' },
+      { value: '3×', label: 'reportes al día' },
+      { value: '1', label: 'informe semanal de precisión' },
+    ],
+    paragraphs: [
+      'Cruza datos de CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal por horas, genera tarjetas de reporte con Puppeteer y las publica en X, con un informe semanal de qué tan bien acertó.',
+      'Cada push corre las pruebas en GitHub Actions y despliega por SSH a un VPS con PM2.',
+    ],
+    stack: ['Node.js', 'TypeScript', 'Puppeteer', 'SQLite', 'Vitest', 'GitHub Actions', 'PM2'],
+    pending: 'año, tu rol y el enlace a la cuenta de X.',
+  },
+  {
+    slug: 'dqn',
+    name: 'Refrigeración con DQN',
+    hook: 'Un agente que aprende a enfriar un servidor gastando menos',
+    summary: 'Aprendizaje por refuerzo que controla la temperatura de un servidor y ahorra energía frente a un sistema convencional.',
+    context: 'IA aplicada a negocios',
+    role: 'Machine learning',
+    cats: ['ia'],
+    image: '/projects/dqn.svg',
+    stats: [
+      { value: '5', label: 'acciones de control' },
+      { value: '1 año', label: 'de operación simulada' },
+      { value: '18–24 °C', label: 'rango óptimo' },
+    ],
+    paragraphs: [
+      'Un agente Deep Q-Network aprende a calentar o enfriar un servidor según la temperatura del mes, los usuarios conectados y el tráfico. Se compara en paralelo con un sistema sin IA que solo reacciona al salir del rango.',
+      'Red de Keras (3 → 64 → 32 → 5), experience replay y exploración ε-greedy; la evaluación simula un año completo minuto a minuto.',
+    ],
+    stack: ['Python', 'TensorFlow', 'Keras', 'NumPy'],
+    links: { repo: GH + 'datacenter-cooling-dqn' },
+    pending: 'año y el porcentaje de ahorro que obtuviste.',
   },
 ];
 
-/** Experiencia: trabajo con clientes reales y hackatones. */
+/* -------------------------------------------------------------- habilidades */
+
+export type SkillGroup = { id: string; title: string; lede: string; items: string[] };
+
+/** Portada: lo más pedido de cada área. */
+export const skillsHome: SkillGroup[] = [
+  { id: 'ia', title: 'IA y LLM', lede: 'Agentes con herramientas, RAG y automatización.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Hugging Face'] },
+  { id: 'backend', title: 'Backend', lede: 'APIs, datos e infraestructura para producción.', items: ['Node.js', 'NestJS', 'FastAPI', 'PostgreSQL', 'Docker', 'Supabase'] },
+  { id: 'frontend', title: 'Frontend', lede: 'Interfaces rápidas, accesibles y con movimiento.', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Angular', 'Three.js'] },
+  { id: 'datos', title: 'Data science', lede: 'Modelos y análisis para decidir con datos.', items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'TensorFlow', 'OpenCV'] },
+];
+
+/** Página de habilidades: todo, por área. */
+export const skillsAll: SkillGroup[] = [
+  { id: 'ia', title: 'IA y LLM', lede: 'Diseño agentes que usan herramientas reales, buscan en tus datos y se pueden evaluar.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Hugging Face', 'Ollama', 'n8n', 'RAG y embeddings', 'Tool use', 'Multiagente', 'Evaluación de agentes'] },
+  { id: 'backend', title: 'Backend y APIs', lede: 'Servicios tipados, contratos claros y permisos aplicados en el servidor.', items: ['Node.js', 'NestJS', 'FastAPI', 'Express', 'Go', 'Laravel', 'GraphQL', 'Swagger', 'WebSockets', 'Prisma', 'Zod'] },
+  { id: 'db', title: 'Datos y almacenamiento', lede: 'Esquemas versionados, migraciones y seguridad por fila.', items: ['PostgreSQL', 'Supabase', 'SQLite', 'MinIO'] },
+  { id: 'frontend', title: 'Frontend', lede: 'La capa que la gente toca: rápida, accesible y con movimiento que explica.', items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Angular', 'Vue', 'Astro', 'Vite', 'Tailwind CSS', 'React Query', 'Zustand', 'Three.js', 'GSAP', 'Expo'] },
+  { id: 'datos', title: 'Data science y ML', lede: 'De los datos crudos a un modelo que se puede medir.', items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'TensorFlow', 'Keras', 'OpenCV', 'MediaPipe', 'Jupyter'] },
+  { id: 'devops', title: 'DevOps y nube', lede: 'Contenedores reproducibles y pipelines que prueban y despliegan solos.', items: ['Docker', 'GitHub Actions', 'Linux', 'Nginx', 'Vercel', 'PM2', 'Git', 'GitHub'] },
+  { id: 'tools', title: 'Herramientas y pruebas', lede: 'Lo que uso a diario para ir rápido sin romper nada.', items: ['Claude Code', 'Cursor', 'Figma', 'Postman', 'Vitest', 'Jest', 'Puppeteer'] },
+];
+
+/* --------------------------------------------------------------- experiencia */
+
 export type ExperienceItem = {
-  when: string;
-  role: string;
+  period: string;
+  current?: boolean;
   org: string;
+  role: string;
+  /** Tipo de experiencia: cliente, institucional, comunidad… */
+  kind: string;
+  place: string;
   summary: string;
-  points?: string[];
-  stack?: string[];
+  points: string[];
+  stack: string[];
   link?: { href: string; label: string };
   pending?: string;
-  placeholder?: boolean;
 };
 
+// Datos de ejemplo armados con lo que se sabe de cada proyecto: fechas y detalles por confirmar
 export const experiencia = {
-  lede: 'Software en producción para clientes reales: lo que pidieron, lo que construí y lo que cambió para ellos.',
+  lede: 'Software en producción para clientes reales, una universidad y fines de semana de hackatón.',
   items: [
     {
-      when: 'Freelance',
-      role: 'Desarrollador full stack',
-      org: 'Club Entre Panas',
-      summary: 'Plataforma de atención al cliente que reúne en una sola bandeja las conversaciones de Facebook, WhatsApp e Instagram.',
+      period: '2025 — hoy',
+      current: true,
+      org: 'Club de IA · ULEAM',
+      role: 'Desarrollador, grupo de desarrolladores',
+      kind: 'Comunidad',
+      place: 'Manta',
+      summary: 'Construimos agentes y automatizaciones para proyectos del club y de la universidad, y compartimos lo aprendido en talleres.',
+      points: ['Prototipos de agentes LLM con tool use y RAG para casos de la universidad.', 'Talleres internos sobre agentes, MCP y automatización.'],
+      stack: ['OpenAI API', 'LangChain', 'MCP', 'Python'],
+      pending: 'fechas reales y proyectos concretos del club.',
+    },
+    {
+      period: '2026',
+      org: 'CEISH · ULEAM',
+      role: 'Desarrollador full stack + DevOps',
+      kind: 'Institucional',
+      place: 'Manta',
+      summary: 'Plataforma con la que el Comité de Ética de Investigación en Seres Humanos recibe, estratifica y evalúa investigaciones.',
       points: [
-        'Integré las APIs de Meta para recibir y responder los tres canales desde una sola interfaz.',
-        'Automaticé las respuestas con IA, lo que redujo la atención manual del equipo.',
+        'Flujos por rol para investigadores, evaluadores, representantes y administradores.',
+        'Anexos oficiales en DOCX generados automáticamente.',
+        'Despliegue reproducible con Docker Compose: API, frontend, PostgreSQL y MinIO.',
       ],
-      stack: ['APIs de Meta', 'WhatsApp', 'IA conversacional'],
-      pending: 'fechas, stack exacto y, si lo tienes, cuántos mensajes o clientes atiende.',
+      stack: ['React', 'NestJS', 'PostgreSQL', 'Docker'],
+      pending: 'fechas reales y tu rol exacto en el equipo.',
     },
     {
-      when: 'Freelance',
-      role: 'Desarrollador full stack',
-      org: 'RQB-593',
-      summary: 'Sitio de bienes raíces para mostrar y vender terrenos, casas y apartamentos.',
-      points: ['Construí el sitio público y un panel de administración con el que el cliente gestiona todo el contenido sin depender de mí.'],
+      period: '2025 — 2026',
+      org: 'RQB-593 Inmobiliaria',
+      role: 'Desarrollador frontend · freelance',
+      kind: 'Cliente',
+      place: 'Remoto',
+      summary: 'Sitio de bienes raíces para terrenos, casas y departamentos, con un panel donde el cliente gestiona todo el contenido.',
+      points: ['Catálogo con filtros, fichas en detalle y SEO con datos estructurados.', 'Panel de administración con Supabase Auth, carga de fotos y métricas.'],
+      stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase'],
       link: { href: 'https://rqb-593.com', label: 'rqb-593.com' },
-      pending: 'fechas y stack del proyecto.',
+      pending: 'fechas reales.',
     },
     {
-      when: 'Hackatones',
-      role: 'Participaciones',
-      org: 'Próximamente',
-      summary: 'Espacio para las hackatones: evento, qué construimos en el equipo, mi rol y el resultado.',
-      placeholder: true,
+      period: '2025',
+      org: 'Club Entre Panas',
+      role: 'Desarrollador full stack · freelance',
+      kind: 'Cliente',
+      place: 'Remoto',
+      summary: 'Plataforma de atención al cliente que reúne en una sola bandeja las conversaciones de Facebook, WhatsApp e Instagram.',
+      points: ['Integré las APIs de Meta para responder los tres canales desde una sola interfaz.', 'Automaticé las respuestas con IA y bajó la atención manual del equipo.'],
+      stack: ['Meta', 'WhatsApp', 'IA conversacional'],
+      pending: 'fechas, stack exacto y cuántos mensajes o clientes atiende.',
+    },
+    {
+      period: '2025 — 2026',
+      org: 'Hackatones',
+      role: 'Desarrollador en equipo',
+      kind: 'Competencias',
+      place: 'Ecuador · en línea',
+      summary: 'Un producto que funciona al final del fin de semana, con equipos distintos cada vez.',
+      points: [
+        '2.º lugar en la hackatón de Supabase con Cursor: MicroCred, certificados verificables.',
+        '3.er lugar en la hackatón TAWS de la ESPOL: asistente de análisis de mercado con agentes.',
+        'Buildathon de OpenAI con Codex: HidroVista, tablero de hidroeléctricas con pronósticos.',
+      ],
+      stack: ['Supabase', 'Cursor', 'LangGraph', 'OpenAI API'],
+      pending: 'fechas de cada evento.',
     },
   ] as ExperienceItem[],
 };
 
-/** Sobre mí y estudios. */
+/* ----------------------------------------------------------------- sobre mí */
+
 export const sobreMi = {
-  paragraphs: [
-    'Soy Marco, ingeniero de software de Manta, Ecuador. Empecé a programar construyendo cosas que otras personas necesitaban usar, y sigo trabajando así: entender el problema, entregar algo que funcione en producción y mejorarlo con lo que enseña el uso real.',
-    'Me muevo cómodo entre capas: diseño la interfaz, levanto la API y la base de datos, empaqueto todo en contenedores y conecto agentes de IA donde ahorran trabajo de verdad. Uso Claude, Codex y Cursor a diario para ir más rápido, pero reviso y entiendo cada línea que se entrega.',
+  lead: 'Construyo agentes LLM, automatizo procesos y llevo machine learning y APIs a productos que la gente usa.',
+  lines: [
+    'Soy parte del grupo de desarrolladores del <b>Club de IA de la ULEAM</b> e hice la plataforma con la que el <b>Comité de Ética de Investigación</b> de la universidad evalúa proyectos.',
+    'Compito en hackatones de Supabase, de Codex y nacionales. Siempre con algo que funciona al final.',
   ],
-  facts: [
-    { k: 'Base', v: 'Manta, Ecuador (UTC−5)' },
-    { k: 'Modalidad', v: 'Remoto, tiempo completo, medio tiempo o freelance' },
-    { k: 'Idiomas', v: 'Español nativo · inglés avanzado' },
+  awards: [
+    { place: '2.º', event: 'Hackatón Supabase × Cursor' },
+    { place: '3.º', event: 'Hackatón TAWS · ESPOL' },
+    { place: 'Codex', event: 'Buildathon de OpenAI' },
   ],
-  education: [
-    { when: 'Graduación: ago. 2027', title: 'Ingeniería de Software', place: 'Universidad Laica Eloy Alfaro de Manabí (ULEAM), Manta', note: 'Último semestre' },
-  ],
+  location: {
+    title: 'Ingeniero de IA y full stack',
+    city: 'Manta, EC',
+    zone: 'Ecuador (GMT−5)',
+    coords: '0.97° S, 80.71° O',
+    lat: -0.967,
+    lon: -80.709,
+  },
+  education: { title: 'Ingeniería de Software', place: 'ULEAM, Manta', when: 'Graduación: ago. 2027' },
 };
 
 export const contacto = {
@@ -185,11 +421,11 @@ export type AgentEntry = { tool: string | null; a: string };
 export const agentKB: Record<string, AgentEntry> = {
   quien: { tool: 'leer_perfil()', a: 'Soy Marco Zambrano, desarrollador en Ecuador. Trabajo en las tres capas: frontend con React y TypeScript, infraestructura con Docker y CI/CD, y agentes de IA que usan herramientas reales.' },
   stack: { tool: "consultar_stack('interfaz','infra')", a: 'Frontend: React 19, TypeScript, Next.js, Vite, Tailwind, Zustand, Three.js y GSAP. Backend e infra: NestJS, Prisma, PostgreSQL, Docker Compose, Nginx, GitHub Actions y Supabase.' },
-  proyectos: { tool: 'buscar_proyectos()', a: 'Destacado: CEISH Platform, plataforma para el comité de ética que recibe, estratifica y evalúa investigaciones (React 19 + NestJS + PostgreSQL + MinIO). También: Financer, un ledger financiero PWA con Supabase, e InfoCaudales, un bot que pronostica caudales de hidroeléctricas de Ecuador y publica reportes en X.' },
+  proyectos: { tool: 'buscar_proyectos()', a: 'Destacados: CEISH Platform, para el comité de ética de la ULEAM (React 19 + NestJS + PostgreSQL + MinIO); RQB Inmobiliaria, un sitio de bienes raíces en producción con su panel (Next.js + Supabase); y HidroVista, un tablero de hidroeléctricas con pronósticos de caudal hecho en el Buildathon de OpenAI. Hay más en /proyectos: MicroCred (2.º lugar en la hackatón de Supabase), CineStream, Financer, InfoCaudales y un agente DQN.' },
   bot: { tool: "abrir_proyecto('infocaudales')", a: 'InfoCaudales consulta CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal de seis centrales, genera tarjetas con Puppeteer y las publica en X por cron. Se prueba con Vitest y se despliega con GitHub Actions por SSH a un VPS con PM2.' },
   devops: { tool: 'inspeccionar_pipeline()', a: 'Cada servicio va en su contenedor. En CEISH, Docker Compose levanta PostgreSQL, MinIO, la API, el frontend servido por Nginx y un servidor de correo de pruebas. Lint, build y pruebas corren antes de cada revisión.' },
   agentes: { tool: "listar_capacidades('agentes')", a: 'Construyo agentes con tool use y MCP, búsqueda con RAG y flujos multiagente. Lo importante: herramientas bien definidas, límites claros y evaluación de resultados.' },
-  experiencia: { tool: 'leer_experiencia()', a: 'Trabajo freelance para clientes reales: para Club Entre Panas hice una plataforma que une los chats de Facebook, WhatsApp e Instagram con respuestas automáticas con IA, y para RQB-593 un sitio de bienes raíces con panel de administración (rqb-593.com).' },
+  experiencia: { tool: 'leer_experiencia()', a: 'Grupo de desarrolladores del Club de IA de la ULEAM, la plataforma del CEISH de la ULEAM y trabajo freelance: RQB-593 (rqb-593.com) y Club Entre Panas, una bandeja que une Facebook, WhatsApp e Instagram con respuestas con IA. En hackatones: 2.º lugar con Supabase y Cursor, 3.º en TAWS de la ESPOL. La línea de tiempo completa está en /experiencia.' },
   estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre y me gradúo en agosto de 2027.' },
   contacto: { tool: "abrir_canal('contacto')", a: 'Baja hasta el final de la página: ahí están GitHub y LinkedIn. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
   ayuda: { tool: null, a: 'Prueba: quien, experiencia, estudios, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
