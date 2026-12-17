@@ -4,8 +4,8 @@
  * de cada concepto pueda ajustar la interfaz.
  */
 export const CONCEPT = {
-  id: 'base',
-  n: 0,
-  name: 'Base',
-  idea: 'Escena original con la base común de los conceptos.',
+  id: 'pozo',
+  n: 1,
+  name: 'Pozo en primera persona',
+  idea: 'Bajas por dentro del pozo con una linterna; cada capa tiene su roca, el calor deforma la imagen y los proyectos abren una galería lateral.',
 };

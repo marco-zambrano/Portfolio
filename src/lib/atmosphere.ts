@@ -4,13 +4,12 @@
  * Lo usan la escena 3D (fondo y niebla) y la isla Atmosphere (fondo del body y tono del texto).
  */
 const STOPS: [number, [number, number, number]][] = [
+  // Concepto pozo: la portada es de día y al entrar al cráter todo se oscurece
   [0, hex('#e8e0d0')],
-  [0.5, hex('#ddd2bf')],
-  [0.66, hex('#c4b49f')],
-  // El tramo de tonos medios es corto: ahí ni el texto claro ni el oscuro contrastan bien
-  [0.74, hex('#3a2f27')],
-  [0.9, hex('#241d18')],
-  [1, hex('#1b1612')],
+  [0.045, hex('#e8e0d0')],
+  [0.1, hex('#2a211b')],
+  [0.6, hex('#1d1511')],
+  [1, hex('#160d09')],
 ];
 
 function hex(h: string): [number, number, number] {
