@@ -89,9 +89,8 @@ export default function AgentTerminal() {
     <div className="term">
       <header>
         <i />
-        <i />
-        <i />
-        <span>agente@marco ~ núcleo</span>
+        <span>agente de Marco</span>
+        <span className="term-tag">demo</span>
       </header>
       <div id="log" ref={log} aria-live="polite">
         {lines.map((l) => (

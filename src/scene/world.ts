@@ -3,81 +3,53 @@ import type { SceneContext } from './types';
 import { markSceneReady, type PortalDetail, type QuakeDetail } from '../lib/sceneEvents';
 import { backgroundAt, pageProgress } from '../lib/atmosphere';
 import { createDepthModel, LAYERS } from '../lib/geology';
-import { clamp01, createPost, createRenderer, damp, disposeScene, lerp, reducedMotion, smooth } from './kit';
+import { clamp01, createRenderer, damp, disposeScene, lerp, reducedMotion, smooth } from './kit';
 import { createSurface } from './layers/surface';
-import { createPath, LENGTH, TUBE_R } from './pozo/path';
-import { rockUniforms } from './pozo/rock';
-import { createTunnel } from './pozo/tunnel';
-import { createParticles } from './pozo/particles';
-import { createGallery, GAL_LEN } from './pozo/gallery';
-import { createMinimap } from './pozo/minimap';
+import { createPath, LENGTH } from './pozo/path';
+import { createTunnel, lineUniforms } from './pozo/lines';
+import { createCore, createStrata, OUT_DIR } from './pozo/strata';
 
 export interface WorldOptions {
   small: boolean;
   getScroll: () => number;
 }
 
-/** Calor y presión de cada capa (0..1), para el post-proceso. */
-const HEAT = [0, 0, 0.12, 0.4, 0.75, 1, 1];
-const PRESS = [0, 0.05, 0.2, 0.45, 0.65, 0.85, 0.9];
 const S0 = 4;
-const S_END = LENGTH + 6;
+const S_END = LENGTH - 6;
 const TOP_POS = new THREE.Vector3(Math.cos(0.35) * 38, 24, Math.sin(0.35) * 38);
 const TOP_LOOK = new THREE.Vector3(0, -2, 0);
-const DARK = new THREE.Color('#0d0806');
-const CORE_FOG = new THREE.Color('#2a0d04');
-
-const POST = /* glsl */ `
-uniform sampler2D tScene;uniform vec2 uRes,uFocus;uniform float uT,uHeat,uSpeed,uPress,uFlash,uScrim;varying vec2 vUv;
-float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){
-  vec2 uv=vUv;
-  // Calor: el aire tiembla, más abajo y hacia los bordes
-  float hz=uHeat*.0035*(.4+.6*smoothstep(.2,1.,uv.y));
-  uv+=hz*vec2(sin(uv.y*38.+uT*3.1)+sin(uv.y*91.-uT*4.3)*.5,cos(uv.x*31.+uT*2.7));
-  vec2 dir=uv-uFocus;
-  vec3 col;
-  if(uSpeed>.02){
-    // Descenso rápido (scroll o menú): estela radial hacia el punto de fuga
-    col=vec3(0.);
-    for(int i=0;i<12;i++){float k=float(i)/11.;col+=texture2D(tScene,uv-dir*k*uSpeed*.16).rgb;}
-    col/=12.;
-  }else col=texture2D(tScene,uv).rgb;
-  // Aberración cromática con el calor y la velocidad
-  float ca=(uHeat*.5+uSpeed*1.5)*.004;
-  col.r=mix(col.r,texture2D(tScene,uv+dir*ca).r,.8);
-  col.b=mix(col.b,texture2D(tScene,uv-dir*ca).b,.8);
-  // Presión: la viñeta se cierra con la profundidad
-  vec2 q=(vUv-.5)*vec2(uRes.x/uRes.y,1.);
-  float vig=smoothstep(mix(1.25,.72,uPress),mix(.35,.12,uPress),length(q));
-  col*=mix(.25,1.,vig);
-  // Lado del texto más oscuro para que se lea (en escritorio el contenido va a la izquierda)
-  col*=mix(1.,mix(.42,1.,smoothstep(.12,.62,vUv.x)),uScrim);
-  col+=vec3(1.,.5,.2)*uFlash*.35;
-  col+=(hash(vUv*uRes+uT)-.5)*.035;
-  gl_FragColor=vec4(col,1.);
-  #include <colorspace_fragment>
-}`;
+/** Distancia de la vista exterior al pozo. */
+const OUT_DIST = 78;
+/** Derecha de la vista exterior: se mira un poco a la izquierda del pozo para dejarlo a la derecha. */
+const OUT_RIGHT = new THREE.Vector3().crossVectors(OUT_DIR.clone().negate(), new THREE.Vector3(0, 1, 0)).normalize();
 
 /**
- * Concepto 1 · Pozo en primera persona. La portada es la superficie vista
- * desde arriba; al hacer scroll la cámara entra al cráter y baja por dentro
- * del pozo, que cambia de roca en cada capa (con una frontera de brasas al
- * cruzarla). El cursor es una linterna, el calor deforma la imagen y la
- * presión cierra la viñeta. Al abrir un proyecto se perfora una galería
- * lateral y la cámara entra en ella.
+ * Concepto 1 · El pozo, en línea. Todo se dibuja con trazos finos sobre el
+ * color arena de la portada, como las curvas de nivel del terreno:
+ *
+ * 1. Portada: la superficie topográfica vista desde arriba.
+ * 2. Proyectos y experiencia: la cámara entra al cráter y baja por dentro
+ *    del pozo, que es una sucesión de anillos; cada frontera de capa es un
+ *    anillo de acento.
+ * 3. Stack y agentes: la cámara sale y mira el pozo desde afuera, sobre un
+ *    corte de la Tierra con el nombre de cada capa y lo ya perforado.
+ * 4. Sobre mí: vuelve a entrar.
+ * 5. Contacto: llega al núcleo, una esfera de líneas.
+ *
+ * Abrir un proyecto o hacer clic en el fondo manda un pulso de acento que
+ * recorre los anillos hacia lo profundo.
  */
 export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: WorldOptions) {
   const renderer = createRenderer(canvas, small);
-  const DPR = Math.min(devicePixelRatio, small ? 1.25 : 1.6);
+  const DPR = Math.min(devicePixelRatio, small ? 1.5 : 1.75);
   renderer.setPixelRatio(DPR);
   const reduced = reducedMotion();
-  window.__portalDelay = reduced ? 0 : 1250;
+  window.__portalDelay = reduced ? 0 : 650;
 
   const scene = new THREE.Scene();
   const bg = new THREE.Color('#e8e0d0');
   scene.background = bg;
-  const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 500);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 900);
 
   const ctx: SceneContext = {
     scene,
@@ -87,50 +59,50 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   };
   const surface = createSurface(ctx);
   const path = createPath();
-  const u = rockUniforms();
+  const u = lineUniforms();
   u.uT = ctx.uniforms.uT;
-  const tunnel = createTunnel(scene, path, u, small);
-  const particles = createParticles(scene, path, small);
-  const gallery = createGallery(scene, u);
-  const minimap = small ? null : createMinimap();
-  const post = createPost(renderer, POST, {
-    uFocus: { value: new THREE.Vector2(0.5, 0.5) },
-    uHeat: { value: 0 },
-    uSpeed: { value: 0 },
-    uPress: { value: 0 },
-    uFlash: { value: 0 },
-    uScrim: { value: 0 },
-  });
-  const pu = post.uniforms;
-  pu.uT = ctx.uniforms.uT;
+  u.uBg.value = bg;
+  const tunnel = createTunnel(scene, path, u);
+  const strata = createStrata(scene, path, u);
+  const core = createCore(scene, path, u);
 
   const depth = createDepthModel();
   const entry = () => innerHeight * 0.9;
   const maxScroll = () => Math.max(entry() + 1, document.documentElement.scrollHeight - innerHeight);
   const sAt = (scroll: number) => (scroll <= entry() ? S0 : lerp(S0, S_END, clamp01((scroll - entry()) / (maxScroll() - entry()))));
-  /** Longitud del pozo en la que empieza cada capa. */
-  let bounds: number[] = LAYERS.map((_, i) => i * 100);
-  const layerOf = (s: number) => {
-    let i = 0;
-    while (i < bounds.length - 1 && s > bounds[i + 1]) i++;
-    return i;
+  const top = (id: string) => {
+    const el = document.getElementById(id);
+    return el ? el.getBoundingClientRect().top + scrollY : 1e9;
   };
+  /** Tramos de scroll en los que la cámara sale y vuelve a entrar. */
+  const shots = { out0: 1e9, out1: 1e9, in0: 1e9, in1: 1e9 };
 
   const measure = () => {
     depth.measure();
-    bounds = LAYERS.map((_, i) => (i === 0 ? -1e4 : sAt(depth.startOf(i)) + 10));
-    bounds.forEach((b, i) => (u.uB.value[i] = b));
+    const H = innerHeight;
+    const st = top('stack');
+    const sm = top('sobre-mi');
+    shots.out0 = st - 1.3 * H;
+    shots.out1 = st - 0.35 * H;
+    shots.in0 = sm - 1.3 * H;
+    shots.in1 = sm - 0.35 * H;
+    const bs = LAYERS.map((_, i) => (i === 0 ? -1e5 : sAt(depth.startOf(i)) + 4));
+    bs.forEach((b, i) => (u.uB.value[i] = b));
+    const p = new THREE.Vector3();
+    strata.setBounds(
+      bs.map((b, i) => (i === 0 ? 1e5 : path.frameAt(b, p).y)),
+      (i, out) => path.frameAt(bs[i], out),
+    );
   };
 
   const resize = () => {
     const w = innerWidth;
     const h = innerHeight;
     renderer.setSize(w, h, false);
-    post.setSize(w, h, DPR);
-    particles.setPixelRatio(DPR);
+    renderer.getDrawingBufferSize(u.uRes.value);
     camera.aspect = w / h;
-    // En escritorio el punto de fuga va a la derecha para dejar el texto libre
-    if (w > 900) camera.setViewOffset(w, h, -w * 0.16, 0, w, h);
+    // En escritorio el pozo va a la derecha para dejar libre el texto
+    if (w > 900) camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
     else camera.clearViewOffset();
     camera.fov = w < 600 ? 70 : 58;
     camera.updateProjectionMatrix();
@@ -144,49 +116,28 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   ro.observe(document.body);
 
   const pointer = new THREE.Vector2();
-  const pointerSmooth = new THREE.Vector2();
+  const ps = new THREE.Vector2();
   const onPointer = (e: PointerEvent) => pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   addEventListener('pointermove', onPointer);
 
-  // Proyecto abierto: galería lateral
-  const portal = { target: 0, t: 0, dir: new THREE.Vector3(), origin: new THREE.Vector3(), s: 0 };
+  // Pulso de acento que baja por los anillos
+  const wave = { s: -1e4, a: 0, speed: 0 };
+  const sendWave = (from: number, a: number) => {
+    wave.s = from;
+    wave.a = a;
+    wave.speed = 120;
+  };
+
+  const portal = { target: 0, t: 0 };
   const onPortal = (e: CustomEvent<PortalDetail>) => {
     if (e.detail.phase === 'open') {
-      const s = sAt(getScroll());
-      portal.s = s;
-      const T = new THREE.Vector3();
-      path.frameAt(s + 7, portal.origin, T);
-      // Hacia el lado de la pantalla donde estaba la tarjeta
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-      portal.dir.copy(right).addScaledVector(T, -right.dot(T)).normalize();
-      if (e.detail.x < 0.2) portal.dir.negate();
-      gallery.place(portal.origin, portal.dir, layerOf(s + 7), s + 7);
-      tunnel.carve.uCarveC.value.copy(portal.origin);
-      tunnel.carve.uCarveD.value.copy(portal.dir);
       portal.target = 1;
+      if (!reduced) sendWave(sAt(getScroll()) - 2, 1);
     } else portal.target = 0;
   };
   addEventListener('scene:portal', onPortal);
-
-  // Clic en el fondo: onda sísmica en la pared más cercana a la dirección del clic
-  const ray = new THREE.Raycaster();
-  const C = new THREE.Vector3();
-  const TT = new THREE.Vector3();
-  const onQuake = (e: CustomEvent<QuakeDetail>) => {
-    if (getScroll() < entry()) return;
-    ray.setFromCamera(new THREE.Vector2(e.detail.x, e.detail.y), camera);
-    path.frameAt(sAt(getScroll()), C, TT);
-    const w = ray.ray.origin.clone().sub(C);
-    const d = ray.ray.direction.clone();
-    w.addScaledVector(TT, -w.dot(TT));
-    d.addScaledVector(TT, -d.dot(TT));
-    const a = d.lengthSq();
-    const b = 2 * w.dot(d);
-    const c = w.lengthSq() - (TUBE_R * 0.95) ** 2;
-    const t = a < 1e-4 ? 30 : (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a);
-    u.uQ.value.copy(ray.ray.origin).addScaledVector(ray.ray.direction, Math.min(t, 40));
-    u.uQt.value = ctx.uniforms.uT.value;
-    shake = Math.max(shake, 0.5);
+  const onQuake = (_e: CustomEvent<QuakeDetail>) => {
+    if (!reduced && getScroll() > entry() * 0.6) sendWave(sAt(getScroll()) - 2, 0.75);
   };
   addEventListener('scene:quake', onQuake);
 
@@ -194,17 +145,14 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   const L = new THREE.Vector3();
   const N = new THREE.Vector3();
   const B = new THREE.Vector3();
+  const Tg = new THREE.Vector3();
+  const inPos = new THREE.Vector3();
+  const inLook = new THREE.Vector3();
+  const outPos = new THREE.Vector3();
+  const outLook = new THREE.Vector3();
   const pos = new THREE.Vector3();
   const look = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
-  const focus = new THREE.Vector3();
-  const sand = new THREE.Color('#e8e0d0');
   let last = performance.now();
-  let lastScroll = getScroll();
-  let velocity = 0;
-  let lastLayer = -1;
-  let flash = 0;
-  let shake = 0;
   let first = true;
   let raf = 0;
   let T = 0;
@@ -213,99 +161,58 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    T += dt;
+    T += reduced ? 0 : dt;
     ctx.uniforms.uT.value = T;
     const scroll = getScroll();
-    if (dt > 0) velocity = damp(velocity, (scroll - lastScroll) / dt, 0.002, dt);
-    lastScroll = scroll;
-    const e = entry();
-    const dive = smooth(scroll / e);
-    const camS = sAt(scroll);
-    const p = pageProgress(scroll);
+    const dive = smooth(clamp01(scroll / entry()));
+    const s = sAt(scroll);
+    const out = reduced
+      ? 0
+      : smooth(clamp01((scroll - shots.out0) / (shots.out1 - shots.out0))) * (1 - smooth(clamp01((scroll - shots.in0) / (shots.in1 - shots.in0))));
+    // Llegada al núcleo: en el último tramo la mirada se va hacia él
+    const arrive = smooth(clamp01((s - (S_END - 60)) / 60));
 
-    // Capa actual: al cruzar una frontera, destello y sacudida
-    const layer = layerOf(camS);
-    if (layer !== lastLayer) {
-      if (lastLayer >= 0 && !reduced && scroll > e) {
-        flash = 1;
-        shake = 1;
-      }
-      lastLayer = layer;
-    }
-    flash = damp(flash, 0, 0.02, dt);
-    shake = damp(shake, 0, 0.05, dt);
-    const lt = clamp01((camS - bounds[layer]) / Math.max(1, (bounds[layer + 1] ?? S_END) - bounds[layer]));
-    const heat = lerp(HEAT[layer], HEAT[Math.min(6, layer + 1)], smooth(lt));
-
-    // Portal: abrir la pared, perforar la galería, girar y entrar
-    const pd = reduced ? 1 : dt / 1.5;
+    const pd = reduced ? 1 : dt / 0.8;
     portal.t = portal.target > portal.t ? Math.min(1, portal.t + pd) : Math.max(0, portal.t - pd);
-    const pt = portal.t;
-    const carve = smooth(pt / 0.25);
-    const bore = smooth((pt - 0.1) / 0.5);
-    const approach = smooth((pt - 0.15) / 0.35);
-    const turn = smooth((pt - 0.2) / 0.35);
-    const move = smooth((pt - 0.45) / 0.55);
-    tunnel.carve.uCarve.value = carve;
-    gallery.update(bore);
+    const push = smooth(portal.t);
 
-    // Cámara
-    pointerSmooth.lerp(pointer, 1 - Math.pow(0.03, dt));
-    const s = pt > 0 ? portal.s : camS;
-    path.frameAt(s, P, undefined, N, B);
-    path.frameAt(s + 14, L);
-    const sway = 1.1;
-    L.addScaledVector(N, pointerSmooth.y * sway * 1.6).addScaledVector(B, pointerSmooth.x * sway * 2.2);
-    pos.copy(TOP_POS).lerp(P, dive);
-    look.copy(TOP_LOOK).lerp(L, dive);
-    if (pt > 0) {
-      pos.lerp(portal.origin, approach * 0.85).addScaledVector(portal.dir, move * (GAL_LEN - 12));
-      tmp.copy(pos).addScaledVector(portal.dir, 20);
-      look.lerp(tmp, turn);
-    }
-    const sh = (shake * 0.12 + Math.min(1, Math.abs(velocity) / 6000) * 0.05) * dive;
-    pos.x += (Math.random() - 0.5) * sh;
-    pos.z += (Math.random() - 0.5) * sh;
+    ps.lerp(pointer, 1 - Math.pow(0.04, dt));
+    path.frameAt(s, P, Tg, N, B);
+    path.frameAt(s + 16, L);
+    inPos.copy(P).addScaledVector(Tg, push * 4);
+    inLook.copy(L).addScaledVector(N, ps.y * 0.9).addScaledVector(B, ps.x * 1.3).lerp(core.center, arrive);
+    outPos.copy(P).addScaledVector(OUT_DIR, OUT_DIST).addScaledVector(OUT_RIGHT, -16 + ps.x * 3).add(new THREE.Vector3(0, 4 + ps.y * 3, 0));
+    outLook.copy(P).addScaledVector(OUT_RIGHT, -16).add(new THREE.Vector3(0, -2, 0));
+
+    pos.lerpVectors(inPos, outPos, out);
+    look.lerpVectors(inLook, outLook, out);
+    pos.lerpVectors(TOP_POS, pos, dive);
+    look.lerpVectors(TOP_LOOK, look, dive);
     camera.position.copy(pos);
     camera.lookAt(look);
-    camera.updateMatrixWorld();
 
-    // Linterna: sigue al cursor más que la cámara
-    ray.setFromCamera(pointerSmooth, camera);
-    u.uCam.value.copy(camera.position);
-    u.uLDir.value.copy(ray.ray.direction);
-    u.uHeat.value = heat;
-    u.uBurn.value = flash;
-
-    // Fondo y niebla: arena en la portada, oscuro en el pozo, rojo en el núcleo
-    const rgb = backgroundAt(p);
+    // Fondo: arena que se entibia muy poco hacia el núcleo
+    const rgb = backgroundAt(pageProgress(scroll));
     bg.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
-    ctx.fogUniforms.uFogD.value = 0.01;
-    const deep = smooth((camS - S0) / 40) * dive;
-    u.uFog.value.copy(sand).lerp(DARK, Math.max(deep, dive * 0.85)).lerp(CORE_FOG, smooth((heat - 0.5) / 0.5));
-    u.uFogD.value = lerp(0.045, 0.03, heat);
-    u.uLamp.value = 1 + heat * 0.3;
 
-    surface.setHole(scroll > 1 ? 7.5 * smooth((scroll / e) * 2.5) : 0);
-    surface.setVisible(camera.position.y > -40);
-    surface.update({ T, dt, cy: camera.position.y, scroll, velocity, camera, pointer });
-    tunnel.update(T, camS);
-    const speed = Math.min(1.2, Math.max(0, Math.abs(velocity) - 900) / 3500) * (reduced ? 0 : 1);
-    particles.update(T, dt, s, layerOf, speed);
+    wave.s += wave.speed * dt;
+    wave.a = damp(wave.a, 0, 0.25, dt);
+    u.uWave.value = wave.s;
+    u.uWaveA.value = wave.a;
+    u.uCam.value.copy(camera.position);
+    u.uCamS.value = s;
+    u.uOut.value = out;
+    u.uFogD.value = lerp(0.0165, 0.0042, out);
+    u.uScrim.value = (innerWidth > 900 ? 1 : 0.5) * dive * (1 - push);
+    tunnel.setTip(P);
+    strata.update(out);
+    core.update(T, arrive);
 
-    // Post-proceso: punto de fuga, calor, velocidad, presión
-    focus.copy(look).project(camera);
-    (pu.uFocus.value as THREE.Vector2).set(focus.x * 0.5 + 0.5, focus.y * 0.5 + 0.5);
-    pu.uHeat.value = reduced ? 0 : heat * dive;
-    pu.uSpeed.value = damp(pu.uSpeed.value as number, speed * dive + (reduced ? 0 : move * 0.15 * (1 - move)), 0.01, dt);
-    pu.uPress.value = PRESS[layer] * dive + (PRESS[Math.min(6, layer + 1)] - PRESS[layer]) * lt * dive;
-    pu.uFlash.value = flash;
-    pu.uScrim.value = (innerWidth > 900 ? 1 : 0.6) * dive * (1 - smooth(pt / 0.4));
-    post.render(scene, camera);
+    surface.setHole(scroll > 1 ? 7.5 * smooth(Math.min(1, (scroll / entry()) * 2.5)) : 0);
+    surface.setVisible(camera.position.y > -60);
+    surface.update({ T, dt, cy: camera.position.y, scroll, velocity: 0, camera, pointer });
 
-    const d = depth.at(scroll);
-    minimap?.update(d.km, d.index, T);
-
+    renderer.render(scene, camera);
     if (first) {
       first = false;
       markSceneReady();
@@ -322,8 +229,6 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
       removeEventListener('scene:portal', onPortal);
       removeEventListener('scene:quake', onQuake);
       ro.disconnect();
-      minimap?.dispose();
-      post.dispose();
       disposeScene(scene);
       renderer.dispose();
     },

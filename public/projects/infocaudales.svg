@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Inter,Helvetica,Arial,sans-serif">
+  <!-- Vista previa de ejemplo: reemplazar por una captura real del proyecto -->
+  <rect width="1600" height="1000" fill="#e3d7c4"/>
+  <g transform="translate(260 80)">
+    <rect width="1080" height="840" rx="28" fill="#fbf8f2"/>
+    <text x="60" y="100" fill="#1b1612" font-size="44" font-weight="800" letter-spacing="-1.5">Caudales · pronóstico 24 h</text>
+    <text x="60" y="144" fill="#1b1612" fill-opacity=".5" font-size="22">CELEC · CENACE · INAMHI · GEOGLOWS — 06:00</text>
+    <g font-size="21" fill="#1b1612">
+      <g id="row">
+        <text x="60" y="236" font-weight="600">Paute</text>
+        <path d="M300 240 l40 -14 40 6 40 -20 40 4 40 -18 40 10 40 -8" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/>
+        <text x="680" y="236" font-family="monospace">132 m³/s</text>
+        <rect x="900" y="210" width="120" height="36" rx="18" fill="#ffb070" fill-opacity=".45"/><text x="924" y="235" font-size="18">↑ 8 %</text>
+        <line x1="60" x2="1020" y1="276" y2="276" stroke="#1b1612" stroke-opacity=".08" stroke-width="2"/>
+      </g>
+      <use href="#row" y="96"/><use href="#row" y="192"/><use href="#row" y="288"/><use href="#row" y="384"/><use href="#row" y="480"/>
+    </g>
+    <rect x="60" y="740" width="960" height="60" rx="14" fill="#1b1612"/>
+    <text x="90" y="779" fill="#efe7da" font-size="20">Publicado en X a las 06:00 · precisión semanal 91 %</text>
+  </g>
+</svg>

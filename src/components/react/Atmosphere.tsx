@@ -5,7 +5,7 @@ import { createDepthModel } from '../../lib/geology';
 import { emitDepth, emitQuake } from '../../lib/sceneEvents';
 
 /** Elementos que ya tienen su propio clic: ahí no se dispara la onda sísmica. */
-const INTERACTIVE = 'a,button,input,textarea,select,label,[data-portal],.term,.card,.proj,.mini,.slot,.xp-item,.cols>div,.steps,.about-side,#portal';
+const INTERACTIVE = 'a,button,input,textarea,select,label,[data-portal],.term,.xp-item,#portal';
 
 /**
  * Fondo de la página: el color se oscurece de forma progresiva con el scroll

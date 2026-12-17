@@ -1,25 +1,26 @@
 ---
 import { sobreMi } from '../../data/profile';
+const [first, ...rest] = sobreMi.paragraphs;
 ---
 <section id="sobre-mi" data-name="Sobre mí">
-  <div class="wrap about">
-    <div class="col">
-      <p class="idx" data-reveal>05 · Sobre mí</p>
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="idx" data-reveal>05 — Sobre mí</p>
       <h2 data-reveal>Sobre mí</h2>
-      {sobreMi.paragraphs.map((p) => <p class="lede" data-reveal>{p}</p>)}
-    </div>
-    <div class="about-side" data-reveal>
-      <dl class="kv">
-        {sobreMi.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-      </dl>
-      <h3>Estudios</h3>
-      {sobreMi.education.map((e) => (
-        <div class="edu">
-          <p class="no">{e.when} · {e.note}</p>
-          <strong>{e.title}</strong>
-          <span>{e.place}</span>
-        </div>
-      ))}
+    </header>
+    <p class="about-lead" data-reveal>{first}</p>
+    <div class="about">
+      <div data-reveal>{rest.map((p) => <p>{p}</p>)}</div>
+      <div data-reveal>
+        <dl class="kv">{sobreMi.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+        {sobreMi.education.map((e) => (
+          <div class="edu">
+            <p class="edu-when">{e.when} · {e.note}</p>
+            <strong>{e.title}</strong>
+            <span>{e.place}</span>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
