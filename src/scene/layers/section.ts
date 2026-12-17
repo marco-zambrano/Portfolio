@@ -5,6 +5,19 @@ import { dotTexture } from '../textures';
 import type { SceneContext } from '../types';
 
 const MAX_BOUNDS = 10;
+
+/**
+ * Centro horizontal de la perforación a cada profundidad: serpentea a izquierda
+ * y derecha, y arranca recta desde el cráter. Igual en GLSL y en JS (las
+ * chispas salen de la punta).
+ */
+const HOLE_X_GLSL = /* glsl */ `float holeX(float y){float k=1.-smoothstep(-34.,-9.,y);
+  return k*(3.6*sin(y*.043+.6)+2.1*sin(y*.107+1.3)+.9*sin(y*.26+4.));}`;
+export function holeX(y: number) {
+  const t = Math.min(1, Math.max(0, (y + 9) / -25));
+  const k = t * t * (3 - 2 * t);
+  return k * (3.6 * Math.sin(y * 0.043 + 0.6) + 2.1 * Math.sin(y * 0.107 + 1.3) + 0.9 * Math.sin(y * 0.26 + 4));
+}
 /** Radio del núcleo: grande, para que se lea como la curvatura del centro de la Tierra. */
 const CORE_R = 140;
 const HALF_W = 110;
@@ -41,7 +54,7 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
     uBounds: { value: new Array<number>(MAX_BOUNDS).fill(-9999) },
     uBoundN: { value: 0 },
     uTip: { value: -9 },
-    uHoleW: { value: 0.9 },
+    uHoleW: { value: 1.05 },
     uHeat: { value: 0 },
     uCoreC: { value: coreY - CORE_R },
     uCoreR: { value: CORE_R },
@@ -60,6 +73,7 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
       float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
       // Línea antialias de grosor w píxeles sobre el valor v (cruza cero en la línea)
       float aline(float v,float w){return 1.-smoothstep(w*.5,w*.5+1.,abs(v)/fwidth(v));}
+      ${HOLE_X_GLSL}
       void main(){
         float x=vP.x,y=vP.y;
         // El terreno nunca baja de -15: más abajo no hace falta calcular el borde
@@ -94,15 +108,48 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
         float dc=length(vec2(x,y-uCoreC))-uCoreR;
         col=mix(col,uAcc,exp(-max(dc,0.)/7.)*.16);
 
-        // Perforación: del cráter hasta la punta
-        float hx=x+sin(y*.15)*.25;
-        float inHole=step(abs(hx),uHoleW)*step(uTip,y);
-        // El hueco siempre es más oscuro que la roca que lo rodea
-        col=mix(col,base*.45,inHole);
-        col=mix(col,uAcc,aline(abs(hx)-uHoleW,1.2)*step(uTip,y)*.7);
-        float tip=length(vec2(x,y-uTip));
-        col+=uAcc*exp(-tip*tip/(6.+uHeat*10.))*(.9+uHeat*.6);
-        col+=uEmb*exp(-tip*tip/1.2)*.6;
+        // Perforación: un camino que serpentea desde el cráter hasta la punta,
+        // con ancho variable, bordes dentados y fondo redondeado e irregular
+        float fw=fwidth(x);
+        float px=holeX(y);
+        float dx=x-px;
+        float hw=uHoleW*(.75+.6*vn(vec2(y*.16,2.)));
+        float jag=(vn(vec2(y*1.8,dx<0.?5.:9.))-.5)*.55+(vn(vec2(y*3.2,dx<0.?1.:3.))-.5)*.12;
+        float hwid=max(.35,hw+jag);
+        float u=clamp(dx/hwid,-1.,1.);
+        float bot=uTip-hwid*.95*sqrt(max(0.,1.-u*u))+(vn(vec2(x*2.2,7.))-.5)*.45;
+        float side=hwid-abs(dx);
+        float inHole=smoothstep(0.,fw*1.5,side)*smoothstep(0.,fw*1.5,y-bot);
+        // Parpadeo de la luz de la punta
+        float flick=1.+.07*sin(uT*13.)+.05*sin(uT*31.+1.);
+        float heatUp=exp(-max(y-uTip,0.)/8.);
+
+        // Grietas en la roca alrededor de la perforación, más vivas cerca de la punta
+        float od=max(-side,0.);
+        if(od<9.&&y>bot-3.){
+          float mask=exp(-od/3.)*smoothstep(.22,.55,vn(vec2(x*.22,y*.16)+3.));
+          float cr=max(aline(vn(vec2(x*.75,y*.5))-.5,1.1),aline(vn(vec2(x*1.6,y*1.1)+11.)-.5,.8)*.6)*mask;
+          // En roca clara la grieta es una sombra; en roca oscura, un filo apenas iluminado
+          float dk=1.-smoothstep(.12,.22,lum(base));
+          col=mix(col,mix(base*.3,base*2.4+vec3(.03,.02,.015),dk),cr*.85);
+          col+=uAcc*cr*exp(-length(vec2(dx,y-uTip))/4.5)*1.2*flick;
+        }
+        // Labio: la roca justo fuera del borde queda en sombra
+        col*=1.-.35*exp(-od/.35)*(1.-inHole)*step(bot,y);
+
+        // Interior: paredes en sombra, más oscuro en el centro y con el reflejo
+        // naranja de la punta que se apaga hacia arriba
+        float wall=pow(abs(u),2.2);
+        vec3 inside=base*mix(.1,.38,wall);
+        inside+=uAcc*heatUp*mix(.2,.6,wall)*flick;
+        inside+=uEmb*(1.-smoothstep(0.,fw*3.,abs(side)))*mix(.15,.9,heatUp);
+        col=mix(col,inside,inHole);
+
+        // Luz de la punta sobre la roca cercana
+        vec2 tv=vec2(x-holeX(uTip),y-uTip);
+        float td=dot(tv,tv);
+        col+=uAcc*exp(-td/(14.+uHeat*18.))*(.55+uHeat*.5)*flick;
+        col+=uEmb*exp(-td/1.6)*.8*flick;
 
         // Núcleo: magma con ruido en movimiento
         if(dc<0.){vec2 q=vec2(x*.05,y*.05)+vec2(uT*.05,-uT*.08);float n=vn(q)*.65+vn(q*2.1+7.)*.35;
@@ -154,7 +201,7 @@ export function createSection(ctx: SceneContext, { coreY }: SectionOptions) {
         s.life += dt * rate * 0.9;
         if (s.life >= 1) {
           s.life = 0;
-          s.x = (Math.random() - 0.5) * 1.2;
+          s.x = holeX(tip) + (Math.random() - 0.5) * 1.2;
           s.y = tip;
           const a = Math.PI / 2 + (Math.random() - 0.5) * 1.6;
           const v = 2 + Math.random() * 4;
