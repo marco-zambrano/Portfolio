@@ -25,10 +25,10 @@ Portafolio de una sola página construido con **Astro** e islas de **React**. Al
 Requiere Node.js 22.23.4 o superior.
 
 ```bash
-npm install
-npm run dev       # http://localhost:4321
-npm run build     # verifica tipos y genera dist/
-npm run preview   # sirve el build
+bun install
+bun run dev       # http://localhost:4321
+bun run build     # verifica tipos y genera dist/
+bun run preview   # sirve el build
 ```
 
 ## Estructura
@@ -81,4 +81,4 @@ Datos marcados con borde punteado en la página (`class="ph"`): correo público,
 
 ## Despliegue
 
-`npm run build` genera `dist/`, que se puede subir tal cual a Vercel, Netlify, Cloudflare Pages o GitHub Pages.
+`bun run build` genera `dist/`, que se puede subir tal cual a Vercel, Netlify, Cloudflare Pages o GitHub Pages.
