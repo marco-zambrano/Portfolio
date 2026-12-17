@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 
-/** Sprite circular difuso para que los puntos se vean redondos. */
+let dot: THREE.Texture | null = null;
+
+/** Sprite circular difuso (compartido) para que los puntos se vean redondos. */
 export function dotTexture() {
+  if (dot) return dot;
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d')!;
@@ -11,5 +14,6 @@ export function dotTexture() {
   r.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = r;
   g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
+  dot = new THREE.CanvasTexture(c);
+  return dot;
 }

@@ -1,0 +1,19 @@
+---
+import { nucleo } from '../../data/profile';
+import Chips from './Chips.astro';
+import AgentTerminal from '../react/AgentTerminal';
+---
+<section id="agente" data-name="Agente">
+  <div class="wrap split">
+    <div>
+      <p class="idx" data-reveal>04 · Agentes de IA</p>
+      <h2 data-reveal>Agentes</h2>
+      <p class="lede" data-reveal>{nucleo.lede}</p>
+      <Chips items={nucleo.chips} />
+    </div>
+    <div data-reveal>
+      <AgentTerminal client:visible />
+      <p class="note">Agente de demostración: responde con los datos de este portafolio, sin conexión a un modelo.</p>
+    </div>
+  </div>
+</section>

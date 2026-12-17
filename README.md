@@ -1,8 +1,8 @@
 # Portafolio de Marco Zambrano: "Perforación"
 
-Portafolio de una sola página construido con **Astro** e islas de **React**. Al hacer scroll, la cámara 3D perfora los estratos del stack:
+Portafolio de una sola página construido con **Astro** e islas de **React**. La portada es un mapa topográfico 3D con un cráter. Al hacer scroll la cámara entra por el agujero y baja por un pozo de curvas de nivel: cada sección es un estrato y al final está el núcleo. El fondo se oscurece poco a poco desde la mitad del recorrido.
 
-**Superficie** (mapa topográfico) → **Proyectos** (muestras extraídas) → **Interfaz** (frontend) → **Infraestructura** (DevOps) → **Núcleo** (agentes de IA) → **Contacto**
+**Superficie** → **Proyectos** → **Experiencia** → **Stack** → **Agentes** → **Sobre mí** → **Núcleo** (contacto)
 
 ## Vista previa
 
@@ -41,38 +41,29 @@ src/
 ├── styles/global.css          Tokens de diseño y estilos
 ├── components/
 │   ├── sections/*.astro       Secciones estáticas (sin JavaScript)
-│   └── react/*.tsx            Islas: Scene3D, SmoothScroll, ScrollAnimations, Pipeline,
+│   └── react/*.tsx            Islas: Scene3D, Atmosphere, SmoothScroll, ScrollAnimations,
 │                              AgentTerminal, CopyEmail, Loader, DepthGauge
 ├── lib/
 │   ├── motion.ts              GSAP, Lenis compartido y media queries
+│   ├── atmosphere.ts          Color del fondo según el scroll y tono del texto
 │   └── sceneEvents.ts         Eventos entre la escena y otras islas (scene:ready, scene:depth)
 └── scene/
-    ├── world.ts               Renderer, luces, bucle de animación y capas
-    ├── rig.ts                 Cámara guiada por el scroll
+    ├── world.ts               Renderer, recorrido de la cámara y bucle de animación
     ├── shaders.ts, palette.ts, textures.ts, types.ts
-    └── layers/                surface, shaft, strata, panes, infra, core, samples
+    └── layers/                surface (portada), shaft (pozo y estratos), dust, core
 ```
 
-### Cómo se mueve la cámara
+### Cómo se mueve la cámara y el color
 
-Cada sección declara su encuadre en `data-cam`:
+Durante la primera pantalla de scroll la cámara baja hasta el cráter (la niebla tapa el cruce de la superficie). Después desciende en línea recta por el pozo hasta el núcleo, girando despacio. Cada `section[data-name]` dentro de `main` crea una frontera de estrato a la profundidad en la que empieza, así que agregar una sección agrega su capa. El color del fondo sale de `backgroundAt()` en `src/lib/atmosphere.ts` (paradas de color según el progreso de la página) y la isla `Atmosphere` cambia `<html data-tone>` entre `light` y `dark` para que el texto siempre contraste. Para cambiar cuándo se oscurece, edita las paradas `STOPS`.
 
-```html
-<section data-cam="camY,lookY,radio,ánguloEnGrados,colorDeFondo,densidadDeNiebla" data-name="Nombre en el medidor">
-```
-
-`rig.ts` mide en qué scroll queda centrada cada sección e interpola entre encuadres. Para agregar una sección con su propio plano basta con darle un `data-cam`.
-
-### Agregar una capa 3D
-
-Crea `src/scene/layers/mi-capa.ts` que exporte `createMiCapa(ctx): Layer` y agrégala a la lista `layers` de `world.ts`. Cada capa decide en su `update()` cuándo dibujarse según `frame.cy` (la altura de la cámara).
+Cada sección con `data-name` aparece con ese nombre en el medidor lateral.
 
 ## Accesibilidad y rendimiento
 
 - La experiencia (3D, Lenis y GSAP) es la misma en cualquier equipo, sin depender de la preferencia de movimiento reducido del sistema.
-- Si el navegador no puede crear un contexto WebGL (se reintenta con opciones más seguras), se muestra un degradado estático y el motivo queda en `<html data-fallback>` y en la consola.
+- Si el navegador no puede crear un contexto WebGL (se reintenta con opciones más seguras), se oculta el lienzo y queda solo el fondo de color y el motivo queda en `<html data-fallback>` y en la consola.
 - Las capas fuera de cámara no se dibujan; en pantallas pequeñas hay menos geometría y partículas.
-- Contenedores e iconos de nodos usan `InstancedMesh` (una draw call cada uno).
 - Las secciones son HTML estático; solo las islas cargan JavaScript.
 
 ## Pendiente

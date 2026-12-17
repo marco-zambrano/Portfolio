@@ -20,8 +20,8 @@ export const profile = {
 export const nav = [
   { href: '#muestras', label: 'Proyectos' },
   { href: '#experiencia', label: 'Experiencia' },
-  { href: '#interfaz', label: 'Stack' },
-  { href: '#nucleo', label: 'Agente' },
+  { href: '#stack', label: 'Stack' },
+  { href: '#agente', label: 'Agente' },
   { href: '#contacto', label: 'Contacto' },
 ];
 
@@ -34,11 +34,6 @@ export const interfaz = {
     { title: 'Diseño a código', text: 'Sistemas visuales con tokens y componentes reutilizables.' },
   ],
 };
-
-export const marquee = [
-  ['React', 'TypeScript', 'Three.js', 'NestJS', 'Docker', 'Agentes', 'React', 'TypeScript', 'Three.js', 'NestJS'],
-  ['CI/CD', 'PostgreSQL', 'LLMs', 'Nginx', 'MCP', 'Prisma', 'CI/CD', 'PostgreSQL', 'LLMs', 'Nginx'],
-];
 
 export const infra = {
   lede: 'Lo que no se ve pero sostiene todo. Contenedores reproducibles, pipelines que prueban y despliegan solos, y servicios observables en producción.',
