@@ -1,25 +1,34 @@
 import { useEffect } from 'react';
 import { backgroundAt, isDark, pageProgress } from '../../lib/atmosphere';
 import { scrollPosition } from '../../lib/motion';
-import { emitDepth } from '../../lib/sceneEvents';
+import { createDepthModel } from '../../lib/geology';
+import { emitDepth, emitQuake } from '../../lib/sceneEvents';
 
-/** Profundidad del recorrido completo en metros (la misma escala del medidor). */
-const MAX_DEPTH = 1490;
+/** Elementos que ya tienen su propio clic: ahí no se dispara la onda sísmica. */
+const INTERACTIVE = 'a,button,input,textarea,select,label,[data-portal],.term,.card,.proj,.mini,.slot,.xp-item,.cols>div,.steps,.about-side,#portal';
 
 /**
  * Fondo de la página: el color se oscurece de forma progresiva con el scroll
  * (claro en la primera mitad) y el texto cambia de tono cuando hace falta.
- * También informa al medidor lateral la profundidad y la sección actual.
+ * También informa al medidor la profundidad real (km), la temperatura y la
+ * capa actual, y avisa a la escena de los clics sobre el fondo.
  */
 export default function Atmosphere() {
   useEffect(() => {
     const root = document.documentElement;
     const meta = document.querySelector('meta[name=theme-color]');
-    const sections = [...document.querySelectorAll<HTMLElement>('[data-name]')];
-    let lastKey = '';
-    let lastName = '';
-    let raf = 0;
+    const depth = createDepthModel();
+    depth.measure();
+    const remeasure = () => {
+      depth.measure();
+      lastScroll = -1;
+    };
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
+    addEventListener('load', remeasure);
 
+    let lastKey = '';
+    let raf = 0;
     let lastScroll = -1;
     let lastTone = '';
 
@@ -45,18 +54,24 @@ export default function Atmosphere() {
           root.dataset.tone = tone;
         }
       }
-
-      const mid = innerHeight / 2;
-      const here = sections.find((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top <= mid && r.bottom > mid;
-      });
-      const name = here?.dataset.name ?? lastName ?? 'Superficie';
-      lastName = name;
-      emitDepth({ depth: Math.round(p * MAX_DEPTH), name });
+      const d = depth.at(scroll);
+      emitDepth({ depth: d.km, name: d.layer.name, tempC: d.tempC, gpa: d.gpa, index: d.index, t: d.t });
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t || t.closest(INTERACTIVE) || getSelection()?.toString()) return;
+      emitQuake({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 });
+    };
+    addEventListener('click', onClick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      removeEventListener('load', remeasure);
+      removeEventListener('click', onClick);
+    };
   }, []);
 
   return null;

@@ -15,6 +15,8 @@ import Scene3D from '../components/react/Scene3D';
 import Atmosphere from '../components/react/Atmosphere';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
+import ProjectPortal from '../components/react/ProjectPortal';
+import ConceptTag from '../components/sections/ConceptTag.astro';
 ---
 <Layout>
   <a class="skip" href="#muestras">Saltar al contenido</a>
@@ -33,8 +35,10 @@ import ScrollAnimations from '../components/react/ScrollAnimations';
     <Contacto />
   </main>
   <Footer />
+  <ConceptTag />
 
   <!-- Islas de React -->
   <SmoothScroll client:load />
   <ScrollAnimations client:load />
+  <ProjectPortal client:load />
 </Layout>
