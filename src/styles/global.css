@@ -173,8 +173,9 @@ html.portal-open main,html.portal-open .nav,html.portal-open .gauge,html.portal-
 main,.nav,.gauge,footer{transition:opacity .6s ease .1s}
 #portal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:clamp(12px,4vw,48px);pointer-events:none}
 #portal.show{pointer-events:auto}
-.portal-panel{position:relative;width:min(980px,100%);max-height:calc(100svh - 48px);overflow:auto;padding:clamp(22px,3.6vw,48px);border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.6);color:var(--fg);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1);backdrop-filter:blur(10px)}
+.portal-panel{position:relative;width:min(980px,100%);max-height:calc(100svh - 48px);overflow:auto;padding:clamp(22px,3.6vw,48px);border-radius:24px;background:rgba(251,247,240,.95);border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.6);color:var(--fg);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1);backdrop-filter:blur(10px)}
 #portal.show .portal-panel{opacity:1;transform:none}
+html[data-tone=dark] .portal-panel{background:rgba(22,14,10,.93)}
 .portal-close{font:600 14px var(--f-m);background:none;border:1px solid var(--line);color:inherit;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;margin-bottom:18px}
 .portal-close:hover{border-color:currentColor}
 .portal-body h3{font-size:clamp(32px,4.2vw,56px);margin:0 0 16px}
@@ -188,6 +189,12 @@ main,.nav,.gauge,footer{transition:opacity .6s ease .1s}
 /* etiqueta del concepto (solo para comparar ramas) */
 .concept-tag{position:fixed;left:clamp(10px,2vw,24px);bottom:14px;z-index:31;margin:0;font:500 12px var(--f-m);color:#fff;mix-blend-mode:difference;opacity:.7;pointer-events:auto}
 .concept-tag b{font-weight:700}
+
+/* concepto pozo: minimapa del corte de la Tierra */
+.minimap{position:fixed;left:clamp(10px,2vw,24px);bottom:40px;z-index:30;display:flex;flex-direction:column;gap:6px;font:600 11px var(--f-m);color:var(--bone);pointer-events:none;opacity:.92;transition:opacity .5s}
+.minimap span{white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+html.portal-open .minimap{opacity:0}
+html[data-concept=pozo][data-tone=dark] h2,html[data-concept=pozo][data-tone=dark] .lede,html[data-concept=pozo][data-tone=dark] .idx{text-shadow:0 2px 18px rgba(0,0,0,.85)}
 
 /* fallback estático: solo si el navegador no puede crear un contexto WebGL */
 html.static #gl{display:none}
