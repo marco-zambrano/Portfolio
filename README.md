@@ -4,6 +4,12 @@ Portafolio de una sola página construido con **Astro** e islas de **React**. Al
 
 **Superficie** (mapa topográfico) → **Proyectos** (muestras extraídas) → **Interfaz** (frontend) → **Infraestructura** (DevOps) → **Núcleo** (agentes de IA) → **Contacto**
 
+## Vista previa
+
+![Hero con mapa topográfico y cámara 3D](screenshots/hero.png)
+
+![Sección de experiencia, a 240 m de profundidad](screenshots/experiencia.png)
+
 ## Stack
 
 | Capa | Herramientas |
