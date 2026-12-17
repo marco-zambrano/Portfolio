@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NOISE } from '../shaders';
+import { NOISE, TERRAIN } from '../shaders';
 import { ACC, INK, SAND } from '../palette';
 import type { Layer, SceneContext } from '../types';
 
@@ -7,7 +7,7 @@ import type { Layer, SceneContext } from '../types';
  * Superficie topográfica: terreno con curvas de nivel, cráter de perforación
  * encendido en el centro y ondas que siguen al puntero.
  */
-export function createSurface(ctx: SceneContext): Layer {
+export function createSurface(ctx: SceneContext): Layer & { setCut(z: number): void } {
   const seg = ctx.small ? 140 : 220;
   const geo = new THREE.PlaneGeometry(170, 170, seg, seg);
   geo.rotateX(-Math.PI / 2);
@@ -18,16 +18,15 @@ export function createSurface(ctx: SceneContext): Layer {
     geo,
     new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
-      uniforms: { ...ctx.uniforms, ...ctx.fogUniforms, uMouse: { value: mouse }, uSand: { value: SAND }, uInk: { value: INK }, uAcc: { value: ACC } },
-      vertexShader: /* glsl */ `${NOISE}
+      uniforms: { ...ctx.uniforms, ...ctx.fogUniforms, uMouse: { value: mouse }, uCut: { value: 999 }, uSand: { value: SAND }, uInk: { value: INK }, uAcc: { value: ACC } },
+      vertexShader: /* glsl */ `${NOISE}${TERRAIN}
       uniform float uT;uniform vec2 uMouse;varying float vH;varying float vD;varying vec2 vXZ;
-      void main(){vec3 p=position;float r=length(p.xz);
-        float h=fbm(p.xz*.045+vec2(0.,uT*.012))*11.-5.5;
-        h-=9.*exp(-r*r/42.);h+=2.2*exp(-pow(r-7.5,2.)/7.);
+      void main(){vec3 p=position;
+        float h=terrain(p.xz,uT);
         float md=length(p.xz-uMouse);h+=sin(md*.85-uT*3.2)*.75*exp(-md*.11);
         p.y=h;vH=h;vXZ=p.xz;vec4 mv=modelViewMatrix*vec4(p,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: /* glsl */ `uniform vec3 uFog,uSand,uInk,uAcc;uniform float uFogD,uT;varying float vH;varying float vD;varying vec2 vXZ;
-      void main(){float k=vH*1.15;float l=abs(fract(k)-.5)/fwidth(k);float ln=1.-min(l,1.);
+      fragmentShader: /* glsl */ `uniform vec3 uFog,uSand,uInk,uAcc;uniform float uFogD,uT,uCut;varying float vH;varying float vD;varying vec2 vXZ;
+      void main(){if(vXZ.y>uCut)discard;float k=vH*1.15;float l=abs(fract(k)-.5)/fwidth(k);float ln=1.-min(l,1.);
         float k2=vH*.23;float l2=abs(fract(k2)-.5)/fwidth(k2);float mj=1.-min(l2*.55,1.);
         vec3 col=mix(uSand,uSand*.93,smoothstep(-8.,6.,-vH));
         col=mix(col,uInk,clamp(ln*.5+mj*.45,0.,1.));
@@ -45,10 +44,14 @@ export function createSurface(ctx: SceneContext): Layer {
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const hit = new THREE.Vector3();
 
+  const uCut = (mesh.material as THREE.ShaderMaterial).uniforms.uCut;
+
   return {
-    update({ cy, camera, pointer }) {
-      mesh.visible = cy > -45;
-      if (!mesh.visible) return;
+    /** Corta el terreno por delante de z (para revelar el corte lateral). */
+    setCut(z: number) {
+      uCut.value = z;
+    },
+    update({ camera, pointer }) {
       ray.setFromCamera(pointer, camera);
       if (ray.ray.intersectPlane(plane, hit)) mouseTarget.set(hit.x, hit.z);
       mouse.lerp(mouseTarget, 0.08);
