@@ -7,7 +7,7 @@ import type { Layer, SceneContext } from '../types';
  * Superficie topográfica: terreno con curvas de nivel, cráter de perforación
  * encendido en el centro y ondas que siguen al puntero.
  */
-export function createSurface(ctx: SceneContext): Layer & { setCut(z: number): void } {
+export function createSurface(ctx: SceneContext): Layer & { setCut(z: number): void; setVisible(v: boolean): void } {
   const seg = ctx.small ? 140 : 220;
   const geo = new THREE.PlaneGeometry(170, 170, seg, seg);
   geo.rotateX(-Math.PI / 2);
@@ -51,7 +51,11 @@ export function createSurface(ctx: SceneContext): Layer & { setCut(z: number): v
     setCut(z: number) {
       uCut.value = z;
     },
+    setVisible(v: boolean) {
+      mesh.visible = v;
+    },
     update({ camera, pointer }) {
+      if (!mesh.visible) return;
       ray.setFromCamera(pointer, camera);
       if (ray.ray.intersectPlane(plane, hit)) mouseTarget.set(hit.x, hit.z);
       mouse.lerp(mouseTarget, 0.08);
