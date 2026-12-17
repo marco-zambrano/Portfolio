@@ -1,23 +1,29 @@
 ---
 import { experiencia } from '../../data/profile';
-import Chips from './Chips.astro';
 ---
 <section id="experiencia" data-name="Experiencia">
   <div class="wrap">
-    <p class="idx" data-reveal>02 · Experiencia</p>
-    <h2 data-reveal>Experiencia</h2>
-    <p class="lede" data-reveal>{experiencia.lede}</p>
+    <header class="sec-head">
+      <p class="idx" data-reveal>02 — Experiencia</p>
+      <h2 data-reveal>Experiencia</h2>
+      <p class="sec-note" data-reveal>{experiencia.lede}</p>
+    </header>
     <ol class="xp">
-      {experiencia.items.map((it) => (
-        <li class={it.placeholder ? 'xp-item slot' : 'xp-item'} data-reveal>
-          <p class="no">{it.when}</p>
-          <div>
+      {experiencia.items.map((it, i) => (
+        <li class={it.placeholder ? 'xp-item empty' : 'xp-item'} data-reveal>
+          <div class="xp-side">
+            <span class="xp-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="xp-when">{it.when}</span>
+          </div>
+          <div class="xp-main">
             <h3>{it.org}</h3>
-            <p class="role">{it.role}</p>
-            <p>{it.summary}</p>
-            {it.points && <ul class="pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>}
-            {it.stack && <Chips items={it.stack} reveal={false} />}
-            {it.link && <a class="xlink" href={it.link.href} rel="noopener" target="_blank">{it.link.label} ↗</a>}
+            <p class="xp-role">{it.role}</p>
+            <p class="xp-sum">{it.summary}</p>
+            {it.points && <ul class="xp-pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>}
+            <div class="xp-foot">
+              {it.stack && <p class="tags">{it.stack.join(' · ')}</p>}
+              {it.link && <a class="xlink" href={it.link.href} rel="noopener" target="_blank">{it.link.label} ↗</a>}
+            </div>
             {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
           </div>
         </li>

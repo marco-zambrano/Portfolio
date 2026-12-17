@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import { ACC, INK } from '../palette';
+import { LENGTH, TUBE_R, type Path } from './path';
+
+const RING_STEP = 2.6;
+const RING_SEG = 72;
+const RIBS = 6;
+/** Capas que tienen frontera dentro del pozo (corteza … centro). */
+export const MAX_B = 7;
+
+/**
+ * Uniformes compartidos por todo lo que se dibuja con líneas: color del
+ * fondo (niebla), cámara, fronteras de capa (en longitud del pozo) y el
+ * pulso que recorre el pozo al abrir un proyecto o al hacer clic.
+ */
+export function lineUniforms() {
+  return {
+    uT: { value: 0 },
+    uCam: { value: new THREE.Vector3() },
+    uBg: { value: new THREE.Color('#e8e0d0') },
+    uInk: { value: INK.clone() },
+    uAcc: { value: ACC.clone() },
+    uFogD: { value: 0.02 },
+    uB: { value: new Array<number>(MAX_B).fill(-1e5) },
+    uCamS: { value: 0 },
+    uWave: { value: -1e4 },
+    uWaveA: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+    uScrim: { value: 0 },
+    uOut: { value: 0 },
+  };
+}
+export type LineUniforms = ReturnType<typeof lineUniforms>;
+
+/** Trozos de GLSL comunes: niebla hacia el fondo y lado del texto más suave. */
+export const LINE_GLSL = /* glsl */ `
+uniform float uT,uFogD,uCamS,uWave,uWaveA,uScrim,uOut;uniform vec3 uCam,uBg,uInk,uAcc;uniform vec2 uRes;
+uniform float uB[${MAX_B}];
+float boundary(float s){float b=0.;${Array.from({ length: MAX_B }, (_, k) => `b=max(b,exp(-abs(s-uB[${k}])*.9));`).join('')}return b;}
+float fogOf(vec3 w){float d=length(w-uCam);return 1.-exp(-pow(uFogD*d,2.));}
+// En escritorio el texto va a la izquierda: ahí las líneas se atenúan
+float textSide(){return mix(1.,mix(.28,1.,smoothstep(.08,.62,gl_FragCoord.x/uRes.x)),uScrim);}
+`;
+
+/**
+ * El pozo dibujado solo con líneas: un anillo cada pocos metros (con un
+ * contorno apenas irregular, como hecho a mano) y unas pocas costillas a lo
+ * largo. Las fronteras entre capas son anillos de acento. Desde adentro se
+ * ven como curvas de nivel que se pierden en el punto de fuga; desde afuera,
+ * como un resorte que baja entre los estratos.
+ */
+export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
+  const pos: number[] = [];
+  const sAttr: number[] = [];
+  const kind: number[] = [];
+  const P = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const ringPoint = (s: number, a: number, out: THREE.Vector3) => {
+    path.frameAt(s, P, undefined, N, B);
+    const r = TUBE_R * (1 + 0.05 * Math.sin(3 * a + s * 0.3) + 0.03 * Math.sin(7 * a - s * 0.17));
+    return out.copy(P).addScaledVector(N, Math.cos(a) * r).addScaledVector(B, Math.sin(a) * r);
+  };
+  const a0 = new THREE.Vector3();
+  const a1 = new THREE.Vector3();
+  for (let s = 0; s <= LENGTH; s += RING_STEP) {
+    for (let k = 0; k < RING_SEG; k++) {
+      ringPoint(s, (k / RING_SEG) * Math.PI * 2, a0);
+      ringPoint(s, ((k + 1) / RING_SEG) * Math.PI * 2, a1);
+      pos.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
+      sAttr.push(s, s);
+      kind.push(0, 0);
+    }
+  }
+  for (let r = 0; r < RIBS; r++) {
+    const a = (r / RIBS) * Math.PI * 2 + 0.3;
+    for (let s = 0; s < LENGTH; s += RING_STEP) {
+      ringPoint(s, a, a0);
+      ringPoint(s + RING_STEP, a, a1);
+      pos.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
+      sAttr.push(s, s + RING_STEP);
+      kind.push(1, 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aS', new THREE.Float32BufferAttribute(sAttr, 1));
+  geo.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 1));
+  const lines = new THREE.LineSegments(
+    geo,
+    new THREE.ShaderMaterial({
+      uniforms: u,
+      vertexShader: /* glsl */ `attribute float aS,aK;varying float vS,vK;varying vec3 vW;
+        void main(){vS=aS;vK=aK;vW=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: /* glsl */ `${LINE_GLSL}varying float vS,vK;varying vec3 vW;
+        void main(){
+          float b=boundary(vS);
+          float w=exp(-pow((vS-uWave)*.12,2.))*uWaveA;
+          float acc=max(b,w);
+          float k=mix(.42,.2,vK)*(1.-acc)+acc*.95;
+          vec3 c=mix(uInk,uAcc,acc);
+          float f=fogOf(vW);
+          gl_FragColor=vec4(mix(uBg,c,k*(1.-f)*textSide()),1.);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  lines.frustumCulled = false;
+  scene.add(lines);
+
+  // Eje perforado: una línea de acento hasta donde va la cámara (se lee desde afuera)
+  const axis: number[] = [];
+  const axisS: number[] = [];
+  for (let s = 0; s < LENGTH; s += 1) {
+    path.frameAt(s, a0);
+    path.frameAt(s + 1, a1);
+    axis.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
+    axisS.push(s, s + 1);
+  }
+  const axisGeo = new THREE.BufferGeometry();
+  axisGeo.setAttribute('position', new THREE.Float32BufferAttribute(axis, 3));
+  axisGeo.setAttribute('aS', new THREE.Float32BufferAttribute(axisS, 1));
+  const drilled = new THREE.LineSegments(
+    axisGeo,
+    new THREE.ShaderMaterial({
+      uniforms: u,
+      transparent: true,
+      vertexShader: /* glsl */ `attribute float aS;varying float vS;varying vec3 vW;void main(){vS=aS;vW=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: /* glsl */ `${LINE_GLSL}varying float vS;varying vec3 vW;
+        void main(){if(vS>uCamS)discard;gl_FragColor=vec4(uAcc,uOut*(1.-fogOf(vW)));
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  drilled.frustumCulled = false;
+  scene.add(drilled);
+
+  // Punta: un punto de acento en la posición actual (solo se ve desde afuera)
+  const tipGeo = new THREE.BufferGeometry();
+  tipGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+  const tip = new THREE.Points(
+    tipGeo,
+    new THREE.ShaderMaterial({
+      uniforms: u,
+      transparent: true,
+      depthTest: false,
+      vertexShader: /* glsl */ `void main(){gl_PointSize=14.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: /* glsl */ `${LINE_GLSL}
+        void main(){vec2 q=gl_PointCoord-.5;float d=length(q);
+          float dot=1.-smoothstep(.16,.22,d);float ring=(1.-smoothstep(.02,.06,abs(d-.38+sin(uT*3.)*.04)))*.6;
+          float a=max(dot,ring)*uOut;if(a<.01)discard;gl_FragColor=vec4(uAcc,a);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  tip.frustumCulled = false;
+  scene.add(tip);
+
+  return {
+    setTip(p: THREE.Vector3) {
+      tip.position.copy(p);
+    },
+  };
+}

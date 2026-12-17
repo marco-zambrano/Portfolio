@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Inter,Helvetica,Arial,sans-serif">
+  <!-- Vista previa de ejemplo: reemplazar por una captura real del proyecto -->
+  <rect width="1600" height="1000" fill="#efe7da"/>
+  <g transform="translate(110 90)">
+    <rect width="1380" height="860" rx="22" fill="#fbf8f2" stroke="#1b1612" stroke-opacity=".14" stroke-width="2"/>
+    <path d="M0 22a22 22 0 0 1 22-22h1336a22 22 0 0 1 22 22v34H0z" fill="#f1ebe0"/>
+    <circle cx="34" cy="28" r="8" fill="#ff5a1f"/><circle cx="60" cy="28" r="8" fill="#d9cfc0"/><circle cx="86" cy="28" r="8" fill="#d9cfc0"/>
+    <rect x="520" y="16" width="340" height="24" rx="12" fill="#e6dccd"/>
+    <rect x="0" y="56" width="260" height="804" fill="#1b1612"/>
+    <text x="36" y="120" fill="#efe7da" font-size="30" font-weight="800" letter-spacing="-1">CEISH</text>
+    <g fill="#efe7da" fill-opacity=".55" font-size="19">
+      <rect x="20" y="160" width="220" height="44" rx="10" fill="#ff5a1f" fill-opacity="1"/>
+      <text x="40" y="189" fill="#1b1612" fill-opacity="1" font-weight="600">Investigaciones</text>
+      <text x="40" y="249">Evaluaciones</text><text x="40" y="299">Asignaciones</text><text x="40" y="349">Anexos DOCX</text><text x="40" y="399">Usuarios</text>
+    </g>
+    <text x="320" y="140" fill="#1b1612" font-size="40" font-weight="800" letter-spacing="-1.5">Investigaciones</text>
+    <text x="320" y="178" fill="#1b1612" fill-opacity=".5" font-size="19">142 protocolos · 3 en revisión esta semana</text>
+    <rect x="1080" y="106" width="250" height="52" rx="26" fill="#1b1612"/>
+    <text x="1120" y="139" fill="#efe7da" font-size="19" font-weight="600">+ Nuevo protocolo</text>
+    <g font-size="18" fill="#1b1612">
+      <g fill-opacity=".45" font-weight="600"><text x="320" y="246">CÓDIGO</text><text x="520" y="246">TÍTULO</text><text x="980" y="246">RIESGO</text><text x="1160" y="246">ESTADO</text></g>
+      <line x1="320" x2="1330" y1="266" y2="266" stroke="#1b1612" stroke-opacity=".12" stroke-width="2"/>
+      <g id="r">
+        <text x="320" y="318" font-family="monospace">CEI-2026-041</text>
+        <rect x="520" y="300" width="380" height="14" rx="7" fill="#1b1612" fill-opacity=".14"/>
+        <rect x="520" y="322" width="240" height="10" rx="5" fill="#1b1612" fill-opacity=".08"/>
+        <rect x="980" y="298" width="96" height="32" rx="16" fill="#ffb070" fill-opacity=".45"/><text x="998" y="320" font-size="16">Mínimo</text>
+        <rect x="1160" y="298" width="140" height="32" rx="16" fill="#1b1612" fill-opacity=".08"/><text x="1180" y="320" font-size="16">En revisión</text>
+        <line x1="320" x2="1330" y1="356" y2="356" stroke="#1b1612" stroke-opacity=".08" stroke-width="2"/>
+      </g>
+      <use href="#r" y="92"/><use href="#r" y="184"/><use href="#r" y="276"/><use href="#r" y="368"/>
+      <rect x="1160" y="390" width="140" height="32" rx="16" fill="#ff5a1f"/><text x="1182" y="412" font-size="16" fill="#fff">Aprobado</text>
+    </g>
+    <rect x="320" y="740" width="1010" height="80" rx="16" fill="#f1ebe0"/>
+    <text x="350" y="788" fill="#1b1612" fill-opacity=".6" font-size="18">Los anexos oficiales se generan en DOCX al cerrar cada evaluación.</text>
+  </g>
+</svg>

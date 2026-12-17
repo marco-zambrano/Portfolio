@@ -1,15 +1,14 @@
 /**
  * Color del fondo según cuánto se ha recorrido la página (0 = portada, 1 = final).
- * La primera mitad se queda en tonos arena; desde la mitad se oscurece poco a poco.
+ * Siempre en tonos arena: se entibia apenas hacia el final (el núcleo).
  * Lo usan la escena 3D (fondo y niebla) y la isla Atmosphere (fondo del body y tono del texto).
  */
 const STOPS: [number, [number, number, number]][] = [
-  // Concepto pozo: la portada es de día y al entrar al cráter todo se oscurece
+  // Concepto pozo: siempre claro; solo se entibia un poco al acercarse al núcleo
   [0, hex('#e8e0d0')],
-  [0.045, hex('#e8e0d0')],
-  [0.1, hex('#2a211b')],
-  [0.6, hex('#1d1511')],
-  [1, hex('#160d09')],
+  [0.55, hex('#e7dccb')],
+  [0.85, hex('#e9d8c4')],
+  [1, hex('#ecd5bd')],
 ];
 
 function hex(h: string): [number, number, number] {

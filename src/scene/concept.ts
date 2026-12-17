@@ -6,6 +6,6 @@
 export const CONCEPT = {
   id: 'pozo',
   n: 1,
-  name: 'Pozo en primera persona',
-  idea: 'Bajas por dentro del pozo con una linterna; cada capa tiene su roca, el calor deforma la imagen y los proyectos abren una galería lateral.',
+  name: 'El pozo, en línea',
+  idea: 'Todo con trazos finos sobre arena: la cámara entra al pozo, sale a verlo desde afuera, vuelve a entrar y llega al núcleo.',
 };

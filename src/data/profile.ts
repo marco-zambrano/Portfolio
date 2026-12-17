@@ -55,6 +55,10 @@ export const nucleo = {
 export const featuredProject = {
   label: 'Muestra 001 · proyecto destacado',
   name: 'CEISH Platform',
+  kind: 'full stack + DevOps',
+  summary: 'Plataforma para que el comité de ética reciba, estratifique y evalúe investigaciones.',
+  // Vista previa de ejemplo: reemplazar por una captura real en /public/projects
+  image: '/projects/ceish.svg',
   // HTML confiable (contenido propio): se renderiza con set:html
   paragraphs: [
     'Plataforma institucional para que el Comité de Ética de Investigación en Seres Humanos reciba, estratifique y evalúe investigaciones. Investigadores, evaluadores y administradores trabajan cada uno en su propio flujo, y el sistema emite los anexos oficiales en DOCX de forma automática.',
@@ -77,6 +81,8 @@ export type MoreProject = {
   name: string;
   kind?: string;
   summary: string;
+  /** Vista previa (16:10). Las actuales son de ejemplo: reemplázalas por capturas reales. */
+  image?: string;
   stack?: string[];
   pending?: string;
   placeholder?: boolean;
@@ -87,6 +93,7 @@ export const moreProjects: MoreProject[] = [
     label: 'Muestra 002',
     kind: 'frontend + Supabase',
     name: 'Financer',
+    image: '/projects/financer.svg',
     summary:
       'Ledger financiero personal instalable como PWA: cuentas, ingresos, gastos, transferencias y metas de ahorro. Supabase Auth con Row Level Security, escrituras centralizadas en una Edge Function que valida la sesión y caché local para seguir viendo los datos sin conexión.',
     stack: ['React 19', 'Vite', 'React Query', 'Zustand', 'Tailwind CSS 4', 'Supabase', 'Recharts', 'Vercel'],
@@ -96,6 +103,7 @@ export const moreProjects: MoreProject[] = [
     label: 'Muestra 003',
     kind: 'bot + DevOps',
     name: 'InfoCaudales',
+    image: '/projects/infocaudales.svg',
     summary:
       'Bot que monitorea los caudales de seis centrales hidroeléctricas de Ecuador. Cruza datos de CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal por horas, genera tarjetas de reporte con Puppeteer y las publica en X tres veces al día, con un informe semanal de la precisión de sus pronósticos. Cada push corre las pruebas en GitHub Actions y despliega por SSH a un VPS con PM2.',
     stack: ['Node.js', 'TypeScript', 'Puppeteer', 'SQLite', 'Vitest', 'GitHub Actions', 'PM2', 'API de X'],

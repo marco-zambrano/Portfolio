@@ -1,44 +1,61 @@
 ---
-import { featuredProject as p, moreProjects } from '../../data/profile';
-import Chips from './Chips.astro';
+import { featuredProject as f, moreProjects } from '../../data/profile';
+
+/** Proyectos: una tarjeta por proyecto con su vista previa; el detalle se ve al abrirla. */
+const works = [
+  {
+    name: f.name,
+    kind: f.kind,
+    image: f.image,
+    summary: f.summary,
+    label: f.label,
+    paragraphs: f.paragraphs,
+    architecture: f.architecture,
+    stats: f.stats,
+    stack: f.stack,
+    pending: f.pending,
+  },
+  ...moreProjects
+    .filter((m) => !m.placeholder)
+    .map((m) => ({ name: m.name, kind: m.kind, image: m.image, summary: m.summary, label: m.label, paragraphs: [m.summary], architecture: null, stats: null, stack: m.stack, pending: m.pending })),
+];
 ---
 <section id="muestras" data-name="Proyectos">
   <div class="wrap">
-    <p class="idx" data-reveal>01 · Proyectos</p>
-    <h2 data-reveal>Proyectos</h2>
-    <article class="proj" data-reveal data-portal="0" tabindex="0" role="button" aria-label={`Abrir ${p.name}`}>
-      <div>
-        <p class="no">{p.label}</p>
-        <h3>{p.name}</h3>
-        {p.paragraphs.map((html) => <p set:html={html} />)}
-        <div class="arch" aria-label="Arquitectura">
-          {p.architecture.flow.map((step, i) => (
-            <Fragment>{i > 0 && '→'}<span>{step}</span></Fragment>
-          ))}+<span>{p.architecture.storage}</span>
-        </div>
-        <Chips items={p.stack} reveal={false} />
-        <p class="ph"><b>Pendiente:</b> {p.pending}</p>
-      </div>
-      <p class="explore" data-portal-hint>Explorar ↘</p>
-      <dl class="stats">
-        {p.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
-      </dl>
-    </article>
-    <div class="more">
-      {moreProjects.map((m, i) => (
-        <article
-          class={m.placeholder ? 'slot' : 'mini'}
-          data-reveal
-          data-portal={m.placeholder ? undefined : String(i + 1)}
-          tabindex={m.placeholder ? undefined : 0}
-          role={m.placeholder ? undefined : 'button'}
-        >
-          <p class="no">{m.kind ? `${m.label} · ${m.kind}` : m.label}</p>
-          <h3>{m.name}</h3>
-          <p>{m.summary}</p>
-          {m.stack && <Chips items={m.stack} reveal={false} />}
-          {m.pending && <p class="ph"><b>Pendiente:</b> {m.pending}</p>}
-          {!m.placeholder && <p class="explore" data-portal-hint>Explorar ↘</p>}
+    <header class="sec-head">
+      <p class="idx" data-reveal>01 — Proyectos</p>
+      <h2 data-reveal>Proyectos</h2>
+      <p class="sec-note" data-reveal>Muestras sacadas del pozo. Abre una para ver cómo está hecha.</p>
+    </header>
+    <div class="works">
+      {works.map((w, i) => (
+        <article class={i === 0 ? 'work lead' : 'work'} data-reveal data-portal={String(i)} tabindex="0" role="button" aria-label={`Abrir ${w.name}`}>
+          <figure class="work-img">
+            {w.image && <img src={w.image} alt={`Vista previa de ${w.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
+          </figure>
+          <div class="work-meta">
+            <span class="work-no">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{w.name}</h3>
+            <span class="work-kind">{w.kind}</span>
+            <span class="work-go" aria-hidden="true">↗</span>
+          </div>
+          <p class="work-sum">{w.summary.length > 140 ? w.summary.slice(0, w.summary.indexOf('.') + 1) : w.summary}</p>
+          <div class="work-detail">
+            <p class="no">{w.label}</p>
+            {w.paragraphs.map((html) => <p set:html={html} />)}
+            {w.stats && (
+              <dl class="stats">
+                {w.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+              </dl>
+            )}
+            {w.architecture && (
+              <p class="arch" aria-label="Arquitectura">
+                {w.architecture.flow.map((step, k) => <Fragment>{k > 0 && <i>→</i>}<span>{step}</span></Fragment>)}<i>+</i><span>{w.architecture.storage}</span>
+              </p>
+            )}
+            {w.stack && <p class="tags">{w.stack.join(' · ')}</p>}
+            {w.pending && <p class="ph"><b>Pendiente:</b> {w.pending} La vista previa es un ejemplo.</p>}
+          </div>
         </article>
       ))}
     </div>

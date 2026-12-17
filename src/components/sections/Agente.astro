@@ -1,19 +1,22 @@
 ---
 import { nucleo } from '../../data/profile';
-import Chips from './Chips.astro';
 import AgentTerminal from '../react/AgentTerminal';
 ---
 <section id="agente" data-name="Agente">
-  <div class="wrap split">
-    <div>
-      <p class="idx" data-reveal>04 · Agentes de IA</p>
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="idx" data-reveal>04 — Agentes de IA</p>
       <h2 data-reveal>Agentes</h2>
-      <p class="lede" data-reveal>{nucleo.lede}</p>
-      <Chips items={nucleo.chips} />
-    </div>
-    <div data-reveal>
-      <AgentTerminal client:visible />
-      <p class="note">Agente de demostración: responde con los datos de este portafolio, sin conexión a un modelo.</p>
+    </header>
+    <div class="agent">
+      <div data-reveal>
+        <p class="lede">{nucleo.lede}</p>
+        <ol class="caps">{nucleo.chips.map((c) => <li>{c}</li>)}</ol>
+      </div>
+      <div data-reveal>
+        <AgentTerminal client:visible />
+        <p class="note">Agente de demostración: responde con los datos de este portafolio, sin conexión a un modelo.</p>
+      </div>
     </div>
   </div>
 </section>
