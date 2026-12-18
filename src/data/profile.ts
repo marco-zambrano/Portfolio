@@ -19,7 +19,7 @@ export const profile = {
   cv: '/CV_Marco-Zambrano.pdf' as string | null,
 };
 
-/** Navegación: páginas propias y secciones de la portada. */
+/** Navegación: páginas propias. */
 export const nav = {
   pages: [
     { href: '/proyectos', label: 'Proyectos' },
@@ -27,7 +27,6 @@ export const nav = {
     { href: '/competencias', label: 'Competencias' },
     { href: '/eventos', label: 'Eventos' },
   ],
-  home: [{ id: 'habilidades', label: 'Habilidades' }],
 };
 
 export const nucleo = {

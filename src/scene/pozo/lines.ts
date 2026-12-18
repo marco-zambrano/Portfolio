@@ -53,6 +53,8 @@ export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
   const pos: number[] = [];
   const sAttr: number[] = [];
   const kind: number[] = [];
+  const center: number[] = [];
+  const copy: number[] = [];
   const P = new THREE.Vector3();
   const N = new THREE.Vector3();
   const B = new THREE.Vector3();
@@ -63,13 +65,26 @@ export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
   };
   const a0 = new THREE.Vector3();
   const a1 = new THREE.Vector3();
+  const c0 = new THREE.Vector3();
+  const c1 = new THREE.Vector3();
+  /** Un segmento: sus dos puntos, el centro del pozo en cada uno y la copia a la que pertenece. */
+  const seg = (s0: number, s1: number, k: number, o: number) => {
+    pos.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
+    center.push(c0.x, c0.y, c0.z, c1.x, c1.y, c1.z);
+    sAttr.push(s0, s1);
+    kind.push(k, k);
+    copy.push(o, o);
+  };
+  // Anillos. Las copias (o ≠ 0) son el mismo anillo un poco más adentro y más afuera:
+  // solo aparecen donde pasa el pulso y hacen que ahí la línea se vea más gruesa.
+  const COPIES = [0, -1.5, -0.5, 0.5, 1.5];
   for (let s = 0; s <= LENGTH; s += RING_STEP) {
+    path.frameAt(s, c0);
+    c1.copy(c0);
     for (let k = 0; k < RING_SEG; k++) {
       ringPoint(s, (k / RING_SEG) * Math.PI * 2, a0);
       ringPoint(s, ((k + 1) / RING_SEG) * Math.PI * 2, a1);
-      pos.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
-      sAttr.push(s, s);
-      kind.push(0, 0);
+      for (const o of COPIES) seg(s, s, 0, o);
     }
   }
   for (let r = 0; r < RIBS; r++) {
@@ -77,31 +92,51 @@ export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
     for (let s = 0; s < LENGTH; s += RING_STEP) {
       ringPoint(s, a, a0);
       ringPoint(s + RING_STEP, a, a1);
-      pos.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z);
-      sAttr.push(s, s + RING_STEP);
-      kind.push(1, 1);
+      path.frameAt(s, c0);
+      path.frameAt(s + RING_STEP, c1);
+      seg(s, s + RING_STEP, 1, 0);
     }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('aS', new THREE.Float32BufferAttribute(sAttr, 1));
   geo.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 1));
+  geo.setAttribute('aC', new THREE.Float32BufferAttribute(center, 3));
+  geo.setAttribute('aO', new THREE.Float32BufferAttribute(copy, 1));
   const lines = new THREE.LineSegments(
     geo,
     new THREE.ShaderMaterial({
       uniforms: u,
-      vertexShader: /* glsl */ `attribute float aS,aK;varying float vS,vK;varying vec3 vW;
-        void main(){vS=aS;vK=aK;vW=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: /* glsl */ `${LINE_GLSL}varying float vS,vK;varying vec3 vW;
+      vertexShader: /* glsl */ `attribute float aS,aK,aO;attribute vec3 aC;
+        uniform float uT,uWave,uWaveA;
+        varying float vS,vK,vO,vW8;varying vec3 vW;
         void main(){
+          vS=aS;vK=aK;vO=aO;
+          // Pulso en este punto: un frente con estela detrás (lo mismo que en el fragmento)
+          float ahead=aS-uWave;
+          float w=clamp(exp(-pow(ahead*.085,2.))+(ahead<0.?exp(ahead*.045)*.55:0.),0.,1.)*uWaveA;
+          vW8=w;
+          // Las copias que el pulso no alcanza se mandan fuera de la pantalla: no cuestan nada
+          if(aO!=0.&&w<.04){gl_Position=vec4(2.,2.,2.,1.);return;}
+          vec3 rad=position-aC;
+          // Donde pasa el pulso el anillo se ensancha y se recoge, como una onda que empuja la pared
+          float breathe=1.+w*(.07+.06*sin(uT*7.-aS*.32));
+          vec3 p=aC+rad*breathe;
+          // Las copias van separadas un píxel en pantalla, sea cual sea la distancia: se funden en una línea gruesa
+          p+=normalize(rad)*aO*length(p-cameraPosition)*.0014*smoothstep(.04,.3,w);
+          vW=p;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        }`,
+      fragmentShader: /* glsl */ `${LINE_GLSL}varying float vS,vK,vO,vW8;varying vec3 vW;
+        void main(){
+          if(vO!=0.&&vW8<.04)discard;
           float b=boundary(vS);
           // Pulso: un frente ancho y brillante con una estela detrás, que se lee bajando
           float ahead=vS-uWave;
           float front=exp(-pow(ahead*.085,2.));
-          float trail=ahead<0.?exp(ahead*.045)*.55:0.;
-          float w=clamp(front+trail,0.,1.)*uWaveA;
-          float acc=max(b,w);
-          float k=mix(.42,.2,vK)*(1.-acc)+acc;
+          float w=vW8;
+          float acc=vO!=0.?w:max(b,w);
+          float k=vO!=0.?w*(1.-abs(vO)*.25):mix(.42,.2,vK)*(1.-acc)+acc;
           vec3 c=mix(uInk,uAcc,acc);
           c=mix(c,vec3(1.,.8,.55),front*uWaveA*.55);
           float f=fogOf(vW);
