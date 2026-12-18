@@ -19,28 +19,29 @@ const podios = items.flatMap((it) => it.points).filter((pt) => /lugar/.test(pt))
     </dl>
   </header>
 
-  <ol class="tl">
-    {items.map((it) => (
-      <li class={it.current ? 'tl-item now' : 'tl-item'} data-reveal>
-        <div class="tl-when">
-          <span>{it.period}</span>
-          {it.current && <i>Ahora</i>}
-        </div>
-        <article class="tl-card">
-          <p class="tl-tags"><span>{it.kind}</span><span>{it.place}</span></p>
-          <h2>{it.org}</h2>
-          <p class="tl-role">{it.role}</p>
-          <p class="tl-sum">{it.summary}</p>
-          <ul class="tl-pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>
-          <div class="tl-foot">
-            <div class="tl-stack">{it.stack.map((n) => <SkillChip name={n} />)}</div>
-            {it.link && <a class="xlink" href={it.link.href} target="_blank" rel="noopener">{it.link.label} ↗</a>}
-          </div>
-          {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
-        </article>
-      </li>
-    ))}
-  </ol>
+  <div class="tl-wrap">
+    <svg class="tl-path" aria-hidden="true"><path class="tl-track" /><path class="tl-trail" /></svg>
+    <ol class="tl">
+      {items.map((it) => (
+        <li class={it.current ? 'tl-item now' : 'tl-item'} data-reveal>
+          <span class="tl-node" aria-hidden="true"></span>
+          <article class="tl-card">
+            <p class="tl-when"><span>{it.period}</span>{it.current && <i>Ahora</i>}</p>
+            <p class="tl-tags"><span>{it.kind}</span><span>{it.place}</span></p>
+            <h2>{it.org}</h2>
+            <p class="tl-role">{it.role}</p>
+            <p class="tl-sum">{it.summary}</p>
+            <ul class="tl-pts">{it.points.map((pt) => <li>{pt}</li>)}</ul>
+            <div class="tl-foot">
+              <div class="tl-stack">{it.stack.map((n) => <SkillChip name={n} />)}</div>
+              {it.link && <a class="xlink" href={it.link.href} target="_blank" rel="noopener">{it.link.label} ↗</a>}
+            </div>
+            {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
 
   <aside class="page-end">
     <p>La versión en PDF, para llevar.</p>
@@ -48,3 +49,113 @@ const podios = items.flatMap((it) => it.points).filter((pt) => /lugar/.test(pt))
     <a class="btn" href="/#contacto">Contacto</a>
   </aside>
 </Page>
+
+<script>
+  import { ensureGsap } from '../lib/motion';
+
+  /*
+   * Línea de tiempo en serpiente: en escritorio las etapas se reparten en dos
+   * columnas escalonadas (cada una empieza a mitad de la anterior, así caben más
+   * en pantalla) y la línea cruza el canal entre ellas en curvas. En móvil queda
+   * una columna y la línea serpentea suave por el borde izquierdo.
+   */
+  const wrap = document.querySelector<HTMLElement>('.tl-wrap')!;
+  const list = wrap.querySelector<HTMLElement>('.tl')!;
+  const items = [...list.children] as HTMLElement[];
+  const svg = wrap.querySelector<SVGSVGElement>('.tl-path')!;
+  const track = svg.querySelector<SVGPathElement>('.tl-track')!;
+  const trail = svg.querySelector<SVGPathElement>('.tl-trail')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let nodes: [number, number][] = [];
+  let len = 0;
+  /** Altura alcanzada a cada tramo de la línea: el naranja avanza por altura, no por largo de la curva. */
+  let samples: [number, number][] = [];
+  let lastH = 0;
+
+  const layout = () => {
+    const W = list.clientWidth;
+    const desk = innerWidth > 900;
+    wrap.classList.toggle('is-snake', desk);
+    if (desk) {
+      const gap = Math.min(190, Math.max(120, W * 0.14));
+      const cw = (W - gap) / 2;
+      const bottoms = [0, 0];
+      let prevTop = 0;
+      let prevH = 0;
+      items.forEach((li, i) => {
+        const col = i % 2;
+        li.style.width = cw + 'px';
+        li.style.left = (col ? cw + gap : 0) + 'px';
+        const h = li.offsetHeight;
+        const top = i === 0 ? 0 : Math.max(bottoms[col] + 36, prevTop + Math.min(prevH * 0.5, 260));
+        li.style.top = top + 'px';
+        bottoms[col] = top + h;
+        prevTop = top;
+        prevH = h;
+      });
+      list.style.height = Math.max(...bottoms) + 'px';
+    } else {
+      items.forEach((li) => (li.style.width = li.style.left = li.style.top = ''));
+      list.style.height = '';
+    }
+
+    // Puntos de la línea: el centro de cada nodo, medido sin las transformaciones de la animación de entrada
+    nodes = items.map((li) => {
+      const n = li.querySelector<HTMLElement>('.tl-node')!;
+      return [li.offsetLeft + n.offsetLeft + n.offsetWidth / 2, li.offsetTop + n.offsetTop + n.offsetHeight / 2];
+    });
+    const [x0, y0] = nodes[0];
+    let d = `M${x0} ${y0 - 60} L${x0} ${y0}`;
+    for (let i = 1; i < nodes.length; i++) {
+      const [ax, ay] = nodes[i - 1];
+      const [bx, by] = nodes[i];
+      const k = (by - ay) * 0.55;
+      d += ` C${ax} ${ay + k} ${bx} ${by - k} ${bx} ${by}`;
+    }
+    const [xn, yn] = nodes[nodes.length - 1];
+    d += ` L${xn} ${yn + 80}`;
+    const H = list.offsetHeight;
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    track.setAttribute('d', d);
+    trail.setAttribute('d', d);
+    len = trail.getTotalLength();
+    trail.style.strokeDasharray = `${len}`;
+    samples = Array.from({ length: 241 }, (_, i) => {
+      const l = (len * i) / 240;
+      return [l, trail.getPointAtLength(l).y];
+    });
+    progress();
+    if (H !== lastH) {
+      lastH = H;
+      ensureGsap().ScrollTrigger.refresh();
+    }
+  };
+
+  // La parte naranja de la línea avanza con el scroll y enciende cada etapa que alcanza
+  const progress = () => {
+    const r = wrap.getBoundingClientRect();
+    const reach = reduced ? Infinity : innerHeight * 0.62 - r.top;
+    let drawn = 0;
+    for (const [l, y] of samples) if (y <= reach) drawn = l;
+    trail.style.strokeDashoffset = String(len - drawn);
+    items.forEach((li, i) => li.classList.toggle('lit', nodes[i] && nodes[i][1] <= reach));
+  };
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      layout();
+    });
+  };
+  const ro = new ResizeObserver(schedule);
+  items.forEach((li) => ro.observe(li));
+  addEventListener('resize', schedule);
+  addEventListener('scroll', progress, { passive: true });
+  document.fonts?.ready.then(schedule);
+  layout();
+</script>

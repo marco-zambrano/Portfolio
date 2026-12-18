@@ -3,10 +3,10 @@
  * Fondo de las páginas interiores: el mismo terreno con curvas de nivel que se
  * ve desde arriba en la portada, dibujado con un solo shader (WebGL 1, un
  * triángulo que cubre la pantalla). Como en la portada, las curvas se doblan en
- * ondas alrededor del mouse, y cerca de él se tiñen de naranja.
+ * ondas suaves alrededor del mouse, y muy cerca de él se tiñen de naranja.
  *
  * En los cambios de página se acerca o se aleja desde el punto donde se hizo
- * clic, para que el viaje se lea como entrar y salir del mismo agujero.
+ * clic, para que el viaje se lea como entrar y salir por ese punto.
  */
 ---
 <canvas class="terrain" aria-hidden="true"></canvas>
@@ -27,27 +27,23 @@
     const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs = /* glsl */ `#extension GL_OES_standard_derivatives : enable
       precision highp float;
-      uniform vec2 uRes,uMouse,uFocus,uCrater;uniform float uT,uScale,uZoom,uMouseA,uFade;
+      uniform vec2 uRes,uMouse,uFocus;uniform float uT,uScale,uZoom,uMouseA,uFade;
       ${NOISE}
-      // El terreno de la portada con un octavo menos de ruido: a esta escala no se nota y cuesta menos
+      // Solo el ruido del terreno de la portada, sin cráter: curvas sueltas, sin anillos
       float fbm4(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+17.1;a*=.5;}return v;}
-      float terrain(vec2 p,float t){float r=length(p);
-        float h=fbm4(p*.045+vec2(0.,t*.012))*11.-5.5;
-        h-=9.*exp(-r*r/42.);h+=2.2*exp(-pow(r-7.5,2.)/7.);return h;}
+      float terrain(vec2 p,float t){return fbm4(p*.045+vec2(0.,t*.012))*11.-5.5;}
       const vec3 SAND=vec3(.910,.878,.816);const vec3 INK=vec3(.106,.086,.071);const vec3 ACC=vec3(1.,.353,.122);
       void main(){
         vec2 px=uFocus+(gl_FragCoord.xy-uFocus)/uZoom;
         vec2 p=(px-uRes*.5)*uScale;
-        vec2 q=p-uCrater;
-        float h=terrain(q,uT);
+        float h=terrain(p,uT);
         float md=length(p-uMouse);
-        h+=sin(md*.85-uT*3.2)*.75*exp(-md*.11)*uMouseA;
-        float k=h*1.15;float ln=1.-min(abs(fract(k)-.5)/fwidth(k),1.);
-        float k2=h*.23;float mj=1.-min(abs(fract(k2)-.5)/fwidth(k2)*.55,1.);
-        float near=exp(-md*md/160.)*uMouseA;
-        float r=length(q);float ring=smoothstep(.4,0.,abs(r-5.2-sin(uT*1.5)*.4))*.75;
+        h+=sin(md*.85-uT*3.2)*.375*exp(-md*.22)*uMouseA;
+        float k=h*.58;float ln=1.-min(abs(fract(k)-.5)/fwidth(k),1.);
+        float k2=h*.145;float mj=1.-min(abs(fract(k2)-.5)/fwidth(k2)*.55,1.);
+        float near=exp(-md*md/40.)*uMouseA;
         vec3 col=mix(SAND,INK,clamp(ln*.12+mj*.17,0.,1.)*uFade);
-        col=mix(col,ACC,clamp((ln*.75+mj*.5)*near+ring*.4,0.,1.)*uFade);
+        col=mix(col,ACC,clamp((ln*.75+mj*.5)*near,0.,1.)*uFade);
         gl_FragColor=vec4(col,1.);
       }`;
     const sh = (type: number, src: string) => {
@@ -67,7 +63,7 @@
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const u = { res: U('uRes'), mouse: U('uMouse'), focus: U('uFocus'), crater: U('uCrater'), t: U('uT'), scale: U('uScale'), zoom: U('uZoom'), mouseA: U('uMouseA'), fade: U('uFade') };
+    const u = { res: U('uRes'), mouse: U('uMouse'), focus: U('uFocus'), t: U('uT'), scale: U('uScale'), zoom: U('uZoom'), mouseA: U('uMouseA'), fade: U('uFade') };
 
     // Tamaño: densidad de píxeles limitada para que el costo no crezca con pantallas grandes
     let W = 0, H = 0, dpr = 1, scale = 1;
@@ -109,11 +105,9 @@
         fade = tween.fadeFrom + (tween.fadeTo - tween.fadeFrom) * e;
         if (k >= 1) tween = null;
       }
-      const [cx, cy] = toWorld(W * 0.76, H * 0.27);
       gl.uniform2f(u.res, canvas.width, canvas.height);
       gl.uniform2f(u.mouse, mouse[0], mouse[1]);
       gl.uniform2f(u.focus, focus[0], focus[1]);
-      gl.uniform2f(u.crater, cx, cy);
       gl.uniform1f(u.t, T);
       gl.uniform1f(u.scale, scale);
       gl.uniform1f(u.zoom, zoom);

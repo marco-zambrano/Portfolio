@@ -1,32 +1,35 @@
 ---
 /**
- * Viaje entre páginas. Al hacer clic en un enlace a otra página del sitio, un
- * velo de arena con anillos y un núcleo naranja se abre desde el punto del
- * clic; la página nueva arranca con ese mismo velo y lo cierra hacia el mismo
- * punto cuando su escena ya pintó. Mientras tanto el navegador mantiene el
- * último cuadro de la página anterior, así que no hay corte en blanco.
+ * Viaje entre páginas. Al hacer clic en un enlace a otra página del sitio, la
+ * página se encoge hacia el punto del clic mientras un círculo de tinta crece
+ * desde ese mismo punto y muestra el nombre del destino. La página nueva
+ * arranca con ese mismo cuadro (tinta y nombre) y el círculo se cierra hacia el
+ * punto del clic mientras el contenido llega a su tamaño. Si la página nueva
+ * tarda (la portada carga su escena 3D), una línea bajo el nombre avanza para
+ * que se note que está cargando.
  */
 ---
-<div class="tp-veil" aria-hidden="true"></div>
+<div class="tp-veil" aria-hidden="true">
+  <p class="tp-name"><span></span><i></i></p>
+</div>
 
 <script is:inline>
   // Antes del primer cuadro: si venimos de un viaje, la página arranca tapada
   (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var raw = sessionStorage.getItem('tp');
+    if (!raw) return;
+    sessionStorage.removeItem('tp');
+    var tp;
+    try { tp = JSON.parse(raw); } catch (e) { return; }
+    if (!tp || Date.now() - tp.t > 8000) return;
     var root = document.documentElement;
-    function arrive() {
-      var raw = sessionStorage.getItem('tp');
-      if (!raw) return;
-      sessionStorage.removeItem('tp');
-      var tp;
-      try { tp = JSON.parse(raw); } catch (e) { return; }
-      if (!tp || Date.now() - tp.t > 8000) return;
-      root.style.setProperty('--tp-x', tp.x * 100 + '%');
-      root.style.setProperty('--tp-y', tp.y * 100 + '%');
-      root.classList.add('tp-in');
-      window.__tp = { x: tp.x, y: tp.y };
-    }
-    arrive();
+    root.style.setProperty('--tp-x', tp.x * 100 + '%');
+    root.style.setProperty('--tp-y', tp.y * 100 + '%');
+    root.classList.add('tp-in');
+    var name = document.querySelector('.tp-name span');
+    if (name) name.textContent = tp.label || '';
+    window.__tp = { x: tp.x, y: tp.y };
   })();
 </script>
 
@@ -39,20 +42,43 @@
     }
   }
 
+  const NAMES: Record<string, string> = {
+    '/': 'Inicio',
+    '/proyectos': 'Proyectos',
+    '/experiencia': 'Experiencia',
+    '/habilidades': 'Habilidades',
+    '/competencias': 'Competencias',
+    '/eventos': 'Eventos',
+  };
+  const EASE = 'cubic-bezier(.76,0,.24,1)';
+
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const veil = document.querySelector<HTMLElement>('.tp-veil');
+  const veil = document.querySelector<HTMLElement>('.tp-veil')!;
+  const nameEl = veil.querySelector<HTMLElement>('.tp-name span')!;
+  /** El contenido que se mueve con el viaje: lo que hay en main y el pie. */
+  const content = () => [...document.querySelectorAll<HTMLElement>('main, body > footer')];
+  /** Origen de la transformación de cada bloque: el punto del clic, en sus propias coordenadas. */
+  const origin = (el: HTMLElement, x: number, y: number) => {
+    const r = el.getBoundingClientRect();
+    return `${x * innerWidth - r.left}px ${y * innerHeight - r.top}px`;
+  };
+  let running: Animation[] = [];
 
-  /* ---------- llegada: abrir el velo cuando la escena ya pintó ---------- */
+  /* ---------- llegada: el círculo se cierra cuando la escena ya pintó ---------- */
   const open = () => {
     if (!root.classList.contains('tp-in') || root.classList.contains('tp-open')) return;
     const p = window.__tp ?? { x: 0.5, y: 0.5 };
     root.classList.add('tp-open');
     dispatchEvent(new CustomEvent('transport:open', { detail: p }));
-    veil?.addEventListener('transitionend', () => root.classList.remove('tp-in', 'tp-open'), { once: true });
+    content().forEach((el) => {
+      el.style.transformOrigin = origin(el, p.x, p.y);
+      el.animate([{ transform: 'scale(1.06)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)', delay: 120, fill: 'backwards' })
+        .finished.then(() => (el.style.transformOrigin = ''), () => {});
+    });
+    veil.addEventListener('transitionend', () => root.classList.remove('tp-in', 'tp-open'), { once: true });
   };
-  const arrive = () => {
-    if (!root.classList.contains('tp-in')) return;
+  if (root.classList.contains('tp-in')) {
     let done = false;
     const go = () => {
       if (done) return;
@@ -60,12 +86,11 @@
       requestAnimationFrame(open);
     };
     onSceneReady(go);
-    // Si la escena tarda demasiado, el velo se abre igual
+    // Si la escena tarda demasiado, se abre igual
     setTimeout(go, 1600);
-  };
-  arrive();
+  }
 
-  /* ---------- salida: el velo se abre desde el clic y luego cambia la página ---------- */
+  /* ---------- salida: la página se encoge hacia el clic y la tinta la cubre ---------- */
   let leaving = false;
   document.addEventListener('click', (e) => {
     if (reduced || leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -78,21 +103,30 @@
     leaving = true;
     const x = e.clientX ? e.clientX / innerWidth : 0.5;
     const y = e.clientY ? e.clientY / innerHeight : 0.5;
-    sessionStorage.setItem('tp', JSON.stringify({ x, y, t: Date.now() }));
+    const label = NAMES[url.pathname.replace(/\/$/, '') || '/'] ?? '';
+    sessionStorage.setItem('tp', JSON.stringify({ x, y, label, t: Date.now() }));
+    nameEl.textContent = label;
     root.style.setProperty('--tp-x', x * 100 + '%');
     root.style.setProperty('--tp-y', y * 100 + '%');
     root.classList.remove('tp-in', 'tp-open');
     root.classList.add('tp-out');
+    running = content().map((el) => {
+      el.style.transformOrigin = origin(el, x, y);
+      return el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.92)', opacity: 0.35 }], { duration: 650, easing: EASE, fill: 'forwards' });
+    });
     dispatchEvent(new CustomEvent('transport:leave', { detail: { x, y } }));
-    // En la portada, el pulso baja por el pozo mientras se cierra el velo
+    // En la portada, el pulso baja por el pozo mientras se cierra la tinta
     emitQuake({ x: x * 2 - 1, y: 1 - y * 2 });
-    setTimeout(() => location.assign(url.href), 560);
+    setTimeout(() => location.assign(url.href), 640);
   });
 
-  // Al volver con "atrás" la página anterior se restaura con el velo puesto: se quita
+  // Al volver con "atrás" la página anterior se restaura tal como quedó: se deshace el viaje
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     leaving = false;
+    running.forEach((an) => an.cancel());
+    running = [];
+    content().forEach((el) => (el.style.transformOrigin = ''));
     root.classList.remove('tp-out', 'tp-in', 'tp-open');
   });
 </script>
