@@ -4,7 +4,7 @@ import CopyEmail from '../react/CopyEmail';
 ---
 <section id="contacto" data-name="Núcleo">
   <div class="wrap">
-    <p class="idx" data-reveal>05 — Contacto</p>
+    <p class="idx" data-reveal>05 · Contacto</p>
     <h2 data-reveal>Llegaste al <em>núcleo</em>.<br />Hablemos.</h2>
     <p class="lede" data-reveal>{contacto.lede}</p>
     <div class="links" data-reveal>
@@ -15,6 +15,5 @@ import CopyEmail from '../react/CopyEmail';
       <a class="btn" href={profile.cv ?? '#contacto'} download={profile.cv ? '' : undefined} id="cv" data-pending={profile.cv ? undefined : ''}>Descargar CV</a>
     </div>
     <p class="mailrow" data-reveal><span id="mail">{profile.email}</span></p>
-    <p class="ph" style="max-width:520px;margin:12px auto 0">{contacto.pending}</p>
   </div>
 </section>

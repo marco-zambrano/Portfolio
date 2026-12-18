@@ -3,20 +3,18 @@ import { projects } from '../../data/profile';
 import ProjectCard from '../ui/ProjectCard.astro';
 import MoreLink from '../ui/MoreLink.astro';
 
-/** Portada: los tres proyectos destacados, a la vista de una sola pantalla. */
-const featured = projects.filter((p) => p.featured).slice(0, 3);
+/** Portada: seis proyectos destacados en dos filas de tres. */
+const featured = projects.filter((p) => p.featured).slice(0, 6);
 ---
 <section id="muestras" data-name="Proyectos">
   <div class="wrap">
-    <header class="sec-head row">
-      <div>
-        <p class="idx" data-reveal>01 — Proyectos</p>
-        <h2 data-reveal>Proyectos destacados</h2>
-      </div>
-      <MoreLink href="/proyectos" kicker={`${projects.length} proyectos`} label="Ver todos" />
+    <header class="sec-head">
+      <p class="idx" data-reveal>01 · Proyectos</p>
+      <h2 data-reveal>Proyectos destacados</h2>
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
     </div>
+    <MoreLink href="/proyectos" label="Todos los proyectos, con filtros por área" />
   </div>
 </section>

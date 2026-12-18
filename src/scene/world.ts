@@ -126,7 +126,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   const sendWave = (from: number, a: number) => {
     wave.s = from;
     wave.a = a;
-    wave.speed = 120;
+    wave.speed = 48;
   };
 
   const portal = { target: 0, t: 0 };
@@ -138,7 +138,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   };
   addEventListener('scene:portal', onPortal);
   const onQuake = (_e: CustomEvent<QuakeDetail>) => {
-    if (!reduced && getScroll() > entry() * 0.6) sendWave(sAt(getScroll()) - 2, 0.75);
+    if (!reduced && getScroll() > entry() * 0.6) sendWave(sAt(getScroll()) - 2, 1);
   };
   addEventListener('scene:quake', onQuake);
 
@@ -197,7 +197,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     bg.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
 
     wave.s += wave.speed * dt;
-    wave.a = damp(wave.a, 0, 0.25, dt);
+    wave.a = damp(wave.a, 0, 0.55, dt);
     u.uWave.value = wave.s;
     u.uWaveA.value = wave.a;
     u.uCam.value.copy(camera.position);

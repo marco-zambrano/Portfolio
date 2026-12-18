@@ -1,18 +1,20 @@
 ---
 import Icon from './Icon.astro';
 
-/** Enlace "ver todo" de una sección: cifra arriba, acción abajo y una flecha que gira. */
+/**
+ * Cierre de una sección de la portada: una franja a todo el ancho, como un
+ * estrato. La línea que la cruza se llena de naranja al pasar el mouse, como
+ * una perforación que avanza hasta la página.
+ */
 interface Props {
   href: string;
-  kicker: string;
   label: string;
 }
-const { href, kicker, label } = Astro.props;
+const { href, label } = Astro.props;
 ---
-<a class="more" href={href} data-reveal>
-  <span class="more-txt">
-    <span class="more-k">{kicker}</span>
-    <span class="more-l">{label}</span>
-  </span>
-  <span class="more-a"><Icon name="arrow" /></span>
+<a class="dig" href={href} data-reveal>
+  <span class="dig-l">{label}</span>
+  <span class="dig-line" aria-hidden="true"></span>
+  <span class="dig-path" aria-hidden="true">{href}</span>
+  <span class="dig-a" aria-hidden="true"><Icon name="arrow" /></span>
 </a>

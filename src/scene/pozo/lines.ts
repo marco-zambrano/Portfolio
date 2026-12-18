@@ -95,10 +95,15 @@ export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
       fragmentShader: /* glsl */ `${LINE_GLSL}varying float vS,vK;varying vec3 vW;
         void main(){
           float b=boundary(vS);
-          float w=exp(-pow((vS-uWave)*.12,2.))*uWaveA;
+          // Pulso: un frente ancho y brillante con una estela detrás, que se lee bajando
+          float ahead=vS-uWave;
+          float front=exp(-pow(ahead*.085,2.));
+          float trail=ahead<0.?exp(ahead*.045)*.55:0.;
+          float w=clamp(front+trail,0.,1.)*uWaveA;
           float acc=max(b,w);
-          float k=mix(.42,.2,vK)*(1.-acc)+acc*.95;
+          float k=mix(.42,.2,vK)*(1.-acc)+acc;
           vec3 c=mix(uInk,uAcc,acc);
+          c=mix(c,vec3(1.,.8,.55),front*uWaveA*.55);
           float f=fogOf(vW);
           gl_FragColor=vec4(mix(uBg,c,k*(1.-f)*textSide()),1.);
           #include <colorspace_fragment>
