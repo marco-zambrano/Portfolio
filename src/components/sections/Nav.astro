@@ -3,9 +3,8 @@ import { nav, profile } from '../../data/profile';
 import Icon from '../ui/Icon.astro';
 
 /**
- * Barra superior. Las páginas (proyectos, experiencia, competencias, eventos)
- * llevan ↗ y una raya las separa de habilidades, que está en la portada y lleva
- * ↓: así se sabe qué enlace cambia de página y cuál baja. En móvil, un menú.
+ * Barra superior: las páginas (proyectos, experiencia, competencias, eventos)
+ * con ↗, porque cambian de página. En móvil, un menú.
  */
 interface Props {
   /** En la portada las secciones se enlazan con #ancla (scroll suave). */
@@ -13,16 +12,12 @@ interface Props {
   current?: string;
 }
 const { home = false, current } = Astro.props;
-const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
 ---
 <nav class="nav" aria-label="Principal">
   <a class="logo" href={home ? '#top' : '/'} aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
   <div class="nav-links">
     <ul class="nav-pages" aria-label="Páginas">
       {nav.pages.map((p) => <li><a href={p.href} aria-current={current === p.href ? 'page' : undefined}>{p.label}<span aria-hidden="true">↗</span></a></li>)}
-    </ul>
-    <ul class="nav-secs" aria-label="Secciones de la portada">
-      {nav.home.map((h) => <li><a href={sec(h.id)}>{h.label}<span aria-hidden="true">↓</span></a></li>)}
     </ul>
   </div>
   <div class="nav-quick">
@@ -40,10 +35,6 @@ const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
     <ul>
       {home ? null : <li><a href="/">Inicio</a></li>}
       {nav.pages.map((p) => <li><a href={p.href}>{p.label} <span aria-hidden="true">↗</span></a></li>)}
-    </ul>
-    <p class="mnav-k">En la portada</p>
-    <ul>
-      {nav.home.map((h) => <li><a href={sec(h.id)}>{h.label} <span aria-hidden="true">↓</span></a></li>)}
     </ul>
   </div>
   <p class="mnav-mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
