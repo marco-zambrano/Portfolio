@@ -1,10 +1,13 @@
 ---
 /**
  * Curvas de nivel del fondo de las páginas interiores: el mismo trazo fino de
- * la portada, sin WebGL. Responden al mouse de tres formas: las curvas se
- * desplazan con profundidad (las de afuera más), una copia en naranja se
- * enciende alrededor del cursor y un clic en el fondo suelta una onda.
- * Con movimiento reducido quedan quietas.
+ * la portada, sin WebGL. Siguen al mouse (las de afuera se mueven más) y una
+ * copia en naranja se enciende alrededor del cursor.
+ *
+ * También son la transición entre páginas: al salir, los anillos se cierran
+ * hacia el centro del terreno mientras el contenido se apaga; al llegar, se
+ * abren desde el centro, de adentro hacia afuera, y el contenido aparece.
+ * Con movimiento reducido no hay nada de esto.
  */
 const W = 1600;
 const H = 1000;
@@ -25,7 +28,15 @@ const rings = Array.from({ length: 22 }, (_, i) => {
   return 'M' + pts.join('L') + 'Z';
 });
 ---
-<svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<script is:inline>
+  // Antes de pintar: el contenido y las curvas esperan a la entrada.
+  // Si el script de abajo no llega a correr, se muestran solos a los 2,5 s.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('ct-in');
+    setTimeout(() => document.documentElement.classList.remove('ct-in'), 2500);
+  }
+</script>
+<svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={`--ct-o:${cx}px ${cy}px`}>
   <defs>
     <radialGradient id="ct-glow">
       <stop offset="0" stop-color="#fff" />
@@ -37,21 +48,81 @@ const rings = Array.from({ length: 22 }, (_, i) => {
   </defs>
   <g class="ct-base">{rings.map((d, i) => <path d={d} data-i={i} class={i === 6 ? 'acc' : undefined} />)}</g>
   <g class="ct-lit" mask="url(#ct-lens)">{rings.map((d, i) => <path d={d} data-i={i} />)}</g>
-  <g class="ct-ripples"></g>
 </svg>
 
 <script>
   const svg = document.querySelector<SVGSVGElement>('svg.contours');
+  const root = document.documentElement;
   if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const paths = [...svg.querySelectorAll<SVGPathElement>('path[data-i]')];
+    const ring = (p: SVGPathElement) => Number(p.dataset.i);
+    const content = () => [...document.querySelectorAll<HTMLElement>('main.page, body > footer')];
     const lens = svg.querySelector<SVGCircleElement>('.ct-lens')!;
-    const ripples = svg.querySelector<SVGGElement>('.ct-ripples')!;
     const pt = svg.createSVGPoint();
     const toSvg = (x: number, y: number) => {
       pt.x = x;
       pt.y = y;
       return pt.matrixTransform(svg.getScreenCTM()!.inverse());
     };
+
+    /* ---------- entrada: el terreno se abre desde el centro ---------- */
+    for (const p of paths) {
+      p.animate([{ scale: '0.45', opacity: 0 }, { scale: '1', opacity: 1 }], {
+        duration: 1000,
+        delay: ring(p) * 22,
+        easing: 'cubic-bezier(.16,.84,.3,1)',
+        fill: 'backwards',
+      });
+    }
+    for (const el of content()) {
+      el.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], {
+        duration: 700,
+        delay: 260,
+        easing: 'cubic-bezier(.2,.7,.2,1)',
+        fill: 'backwards',
+      });
+    }
+    root.classList.remove('ct-in');
+
+    /* ---------- salida: los anillos se cierran y luego cambia la página ---------- */
+    let leaving = false;
+    const leave = (href: string) => {
+      leaving = true;
+      for (const p of paths) {
+        p.animate([{ scale: '1', opacity: 1 }, { scale: '0.5', opacity: 0 }], {
+          duration: 520,
+          delay: (21 - ring(p)) * 12,
+          easing: 'cubic-bezier(.6,0,.8,.4)',
+          fill: 'forwards',
+        });
+      }
+      for (const el of content()) {
+        el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], {
+          duration: 320,
+          easing: 'ease-in',
+          fill: 'forwards',
+        });
+      }
+      setTimeout(() => location.assign(href), 560);
+    };
+    document.addEventListener('click', (e) => {
+      if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      // Solo páginas de este sitio; anclas, archivos (el CV) y otros sitios siguen igual
+      if (url.origin !== location.origin || url.pathname === location.pathname || /\.\w+$/.test(url.pathname)) return;
+      e.preventDefault();
+      leave(url.href);
+    });
+    // Al volver con "atrás" el navegador puede restaurar la página ya apagada
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      leaving = false;
+      for (const el of [...paths, ...content()]) el.getAnimations().forEach((a) => a.cancel());
+    });
+
+    /* ---------- mouse: profundidad y lente ---------- */
     // Objetivo y valor actual del desplazamiento (-1..1) y del lente
     let tx = 0, ty = 0, x = 0, y = 0;
     let lx = -999, ly = -999, gx = -999, gy = -999;
@@ -62,7 +133,7 @@ const rings = Array.from({ length: 22 }, (_, i) => {
       gx += (lx - gx) * 0.18;
       gy += (ly - gy) * 0.18;
       for (const p of paths) {
-        const k = (Number(p.dataset.i) + 2) * 1.1;
+        const k = (ring(p) + 2) * 1.1;
         p.setAttribute('transform', `translate(${(x * k).toFixed(2)} ${(y * k).toFixed(2)})`);
       }
       lens.setAttribute('cx', gx.toFixed(1));
@@ -82,21 +153,10 @@ const rings = Array.from({ length: 22 }, (_, i) => {
       if (gx < -900) (gx = lx), (gy = ly);
       kick();
     }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => {
+    root.addEventListener('pointerleave', () => {
       tx = ty = 0;
       lx = ly = -999;
       kick();
-    });
-    // Clic en el fondo (no en un enlace, botón o tarjeta): una onda que se abre
-    addEventListener('pointerdown', (e) => {
-      if ((e.target as Element).closest('a,button,input,label,[data-portal],#portal,.more-menu,.mnav')) return;
-      const p = toSvg(e.clientX, e.clientY);
-      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      c.setAttribute('cx', String(p.x));
-      c.setAttribute('cy', String(p.y));
-      c.setAttribute('r', '1');
-      ripples.append(c);
-      c.addEventListener('animationend', () => c.remove());
     });
   }
 </script>

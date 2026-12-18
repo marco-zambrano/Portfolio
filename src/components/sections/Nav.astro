@@ -23,7 +23,7 @@ const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
     </ul>
     <ul class="nav-secs" aria-label="Secciones de la portada">
       {nav.home.map((h) => <li><a href={sec(h.id)}>{h.label}<span aria-hidden="true">↓</span></a></li>)}
-      <li><button class="nav-more" type="button" aria-expanded="false" aria-controls="more-menu" aria-current={current === '/eventos' ? 'page' : undefined}>Más<span aria-hidden="true">▾</span></button></li>
+      <li><button class="nav-more" type="button" aria-expanded="false" aria-controls="more-menu" aria-current={current === '/eventos' || current === '/competencias' ? 'page' : undefined}>Más<span aria-hidden="true">▾</span></button></li>
     </ul>
   </div>
   <div class="nav-quick">
