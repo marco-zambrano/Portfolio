@@ -14,6 +14,8 @@ export const profile = {
   github: 'https://github.com/marco-zambrano',
   linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
   instagram: 'https://www.instagram.com/marcoadzm/' as string | null,
+  /** WhatsApp de Ecuador (0984973460) en formato internacional, sin el 0 inicial. */
+  whatsapp: 'https://wa.me/593984973460' as string | null,
   cv: '/CV_Marco-Zambrano.pdf' as string | null,
 };
 
@@ -22,26 +24,11 @@ export const nav = {
   pages: [
     { href: '/proyectos', label: 'Proyectos' },
     { href: '/experiencia', label: 'Experiencia' },
-    { href: '/habilidades', label: 'Habilidades' },
+    { href: '/competencias', label: 'Competencias' },
+    { href: '/eventos', label: 'Eventos' },
   ],
-  home: [
-    { id: 'agente', label: 'Agente' },
-    { id: 'contacto', label: 'Contacto' },
-  ],
-  more: [
-    { href: '/competencias', label: 'Competencias', note: 'Hackatones y podios' },
-    { href: '/eventos', label: 'Eventos', note: 'Conferencias, meetups y talleres' },
-  ],
+  home: [{ id: 'habilidades', label: 'Habilidades' }],
 };
-
-/** Entrega: lo usa la página de habilidades. */
-export const pipeline = [
-  { title: 'Commit', text: 'Rama enfocada y revisión' },
-  { title: 'Build', text: 'Lint, tipos y compilación' },
-  { title: 'Test', text: 'Pruebas automáticas' },
-  { title: 'Deploy', text: 'Imagen Docker detrás de Nginx' },
-  { title: 'Observa', text: 'Logs, métricas y alertas' },
-];
 
 export const nucleo = {
   lede: 'El núcleo caliente del stack: agentes que usan herramientas, consultan datos y automatizan trabajo real. Diseño el flujo, las herramientas y los límites para que sean útiles y confiables.',
@@ -346,14 +333,7 @@ export const projects: Project[] = [
 export type SkillGroup = { id: string; title: string; lede: string; items: string[] };
 
 /** Portada: lo más pedido de cada área. */
-export const skillsHome: SkillGroup[] = [
-  { id: 'ia', title: 'IA y LLM', lede: 'Agentes con herramientas, RAG y automatización.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Hugging Face'] },
-  { id: 'backend', title: 'Backend', lede: 'APIs, datos e infraestructura para producción.', items: ['Node.js', 'NestJS', 'FastAPI', 'PostgreSQL', 'Docker', 'Supabase'] },
-  { id: 'frontend', title: 'Frontend', lede: 'Interfaces rápidas, accesibles y con movimiento.', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Angular', 'Three.js'] },
-  { id: 'datos', title: 'Data science', lede: 'Modelos y análisis para decidir con datos.', items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'TensorFlow', 'OpenCV'] },
-];
-
-/** Página de habilidades: todo, por área. */
+/** Habilidades: todo el stack por área, en la portada. */
 export const skillsAll: SkillGroup[] = [
   { id: 'ia', title: 'IA y LLM', lede: 'Diseño agentes que usan herramientas reales, buscan en tus datos y se pueden evaluar.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Hugging Face', 'Ollama', 'n8n', 'RAG y embeddings', 'Tool use', 'Multiagente', 'Evaluación de agentes'] },
   { id: 'backend', title: 'Backend y APIs', lede: 'Servicios tipados, contratos claros y permisos aplicados en el servidor.', items: ['Node.js', 'NestJS', 'FastAPI', 'Express', 'Go', 'Laravel', 'GraphQL', 'Swagger', 'WebSockets', 'Prisma', 'Zod'] },
@@ -569,7 +549,7 @@ export const agentKB: Record<string, AgentEntry> = {
   agentes: { tool: "listar_capacidades('agentes')", a: 'Construyo agentes con tool use y MCP, búsqueda con RAG y flujos multiagente. Lo importante: herramientas bien definidas, límites claros y evaluación de resultados.' },
   experiencia: { tool: 'leer_experiencia()', a: 'Grupo de desarrolladores del Club de IA de la ULEAM, la plataforma del CEISH de la ULEAM y trabajo freelance: RQB-593 (rqb-593.com) y Club Entre Panas, una bandeja que une Facebook, WhatsApp e Instagram con respuestas con IA. En hackatones: 2.º lugar con Supabase y Cursor, 3.º en TAWS de la ESPOL. La línea de tiempo completa está en /experiencia.' },
   estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre.' },
-  contacto: { tool: "abrir_canal('contacto')", a: 'Escríbeme a marcoadrianzambra@gmail.com, o baja hasta el final de la página: ahí también están GitHub, LinkedIn e Instagram. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
+  contacto: { tool: "abrir_canal('contacto')", a: 'Escríbeme a marcoadrianzambra@gmail.com, o baja hasta el final de la página: ahí también están GitHub, LinkedIn, Instagram y WhatsApp. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
   ayuda: { tool: null, a: 'Prueba: quien, experiencia, estudios, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
 };
 

@@ -1,18 +1,9 @@
 ---
-import { skillsAll, skillsHome } from '../../data/profile';
+import { skillsAll } from '../../data/profile';
 import Logo from '../ui/Logo.astro';
-import MoreLink from '../ui/MoreLink.astro';
+import { brandVars } from '../../data/logos';
 
-/**
- * Portada: cada área es un estrato, más oscuro cuanto más abajo. Se ven las
- * seis herramientas que más uso de cada una y cuántas más hay en el stack
- * completo, que es donde se detallan.
- */
-const sources: Record<string, string[]> = { ia: ['ia'], backend: ['backend', 'db'], frontend: ['frontend'], datos: ['datos'] };
-const more = (id: string, shown: string[]) => {
-  const all = new Set(skillsAll.filter((g) => (sources[id] ?? [id]).includes(g.id)).flatMap((g) => g.items));
-  return [...all].filter((n) => !shown.includes(n)).length;
-};
+/** Portada: todo el stack, área por área, en tres columnas. */
 ---
 <section id="habilidades" data-name="Habilidades">
   <div class="wrap">
@@ -20,29 +11,19 @@ const more = (id: string, shown: string[]) => {
       <p class="idx" data-reveal>03 · Habilidades</p>
       <h2 data-reveal>Habilidades</h2>
     </header>
-    <ol class="strata">
-      {skillsHome.map((g, i) => {
-        const n = more(g.id, g.items);
-        return (
-          <li class="stratum" style={`--d:${i}`} data-reveal>
-            <div class="st-head">
-              <p class="sk-no">{String(i + 1).padStart(2, '0')}</p>
-              <h3>{g.title}</h3>
-              <p class="st-lede">{g.lede}</p>
-            </div>
-            <ul class="st-tools">
-              {g.items.map((t) => <li><Logo name={t} /><span>{t}</span></li>)}
-            </ul>
-            {n > 0 && (
-              <a class="st-more" href={`/habilidades#${(sources[g.id] ?? [g.id])[0]}`}>
-                <b>+{n}</b>
-                <span>más en el stack completo</span>
-              </a>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-    <MoreLink href="/habilidades" label="El stack completo, área por área" />
+    <div class="skg-cols skg-home">
+      {skillsAll.map((g, i) => (
+        <section class="skg" data-reveal>
+          <div class="skg-head">
+            <p class="sk-no">{String(i + 1).padStart(2, '0')}</p>
+            <h3>{g.title}</h3>
+            <p>{g.lede}</p>
+          </div>
+          <ul class="skg-grid">
+            {g.items.map((n) => <li style={brandVars(n)}><Logo name={n} /><span>{n}</span></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 </section>
