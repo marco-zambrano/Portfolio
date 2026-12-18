@@ -14,6 +14,7 @@ export const profile = {
   email: 'tu-correo@dominio.com',
   github: 'https://github.com/marco-zambrano',
   linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
+  instagram: 'https://www.instagram.com/marcoadzm/' as string | null,
   cv: '/CV_Marco-Zambrano.pdf' as string | null,
 };
 
