@@ -1,6 +1,7 @@
 ---
 import { projects } from '../../data/profile';
 import ProjectCard from '../ui/ProjectCard.astro';
+import MoreLink from '../ui/MoreLink.astro';
 
 /** Portada: los tres proyectos destacados, a la vista de una sola pantalla. */
 const featured = projects.filter((p) => p.featured).slice(0, 3);
@@ -12,7 +13,7 @@ const featured = projects.filter((p) => p.featured).slice(0, 3);
         <p class="idx" data-reveal>01 — Proyectos</p>
         <h2 data-reveal>Proyectos destacados</h2>
       </div>
-      <a class="btn" href="/proyectos" data-reveal>Ver todos los proyectos <span class="count">{projects.length}</span> <span aria-hidden="true">→</span></a>
+      <MoreLink href="/proyectos" kicker={`${projects.length} proyectos`} label="Ver todos" />
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}

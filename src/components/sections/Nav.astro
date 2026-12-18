@@ -3,8 +3,9 @@ import { nav, profile } from '../../data/profile';
 import Icon from '../ui/Icon.astro';
 
 /**
- * Barra superior: páginas (proyectos, experiencia, habilidades), secciones de
- * la portada y acceso directo a CV, GitHub y LinkedIn. En móvil, un menú.
+ * Barra superior. Las páginas (proyectos, experiencia, habilidades) van juntas
+ * en una cápsula con ↗; las secciones de la portada (agente, contacto) bajan
+ * con ↓. "Más" abre un menú con competencias y eventos. En móvil, un menú.
  */
 interface Props {
   /** En la portada las secciones se enlazan con #ancla (scroll suave). */
@@ -13,16 +14,18 @@ interface Props {
 }
 const { home = false, current } = Astro.props;
 const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
-const links = [
-  ...nav.pages.map((p) => ({ href: p.href, label: p.label })),
-  ...nav.home.map((h) => ({ href: sec(h.id), label: h.label })),
-];
 ---
 <nav class="nav" aria-label="Principal">
   <a class="logo" href={home ? '#top' : '/'} aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
-  <ul class="nav-links">
-    {links.map((l) => <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a></li>)}
-  </ul>
+  <div class="nav-links">
+    <ul class="nav-pages" aria-label="Páginas">
+      {nav.pages.map((p) => <li><a href={p.href} aria-current={current === p.href ? 'page' : undefined}>{p.label}<span aria-hidden="true">↗</span></a></li>)}
+    </ul>
+    <ul class="nav-secs" aria-label="Secciones de la portada">
+      {nav.home.map((h) => <li><a href={sec(h.id)}>{h.label}<span aria-hidden="true">↓</span></a></li>)}
+      <li><button class="nav-more" type="button" aria-expanded="false" aria-controls="more-menu" aria-current={current === '/eventos' ? 'page' : undefined}>Más<span aria-hidden="true">▾</span></button></li>
+    </ul>
+  </div>
   <div class="nav-quick">
     {profile.cv && <a class="nav-cv" href={profile.cv} download>CV <Icon name="download" /></a>}
     <a class="nav-ic" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
@@ -30,15 +33,27 @@ const links = [
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
   </div>
 </nav>
+<div id="more-menu" class="more-menu" hidden>
+  {nav.more.map((m) => <a href={m.href}><strong>{m.label}</strong><span>{m.note}</span></a>)}
+</div>
 <div id="mnav" class="mnav" hidden>
-  <ul>
-    {home ? null : <li><a href="/">Inicio</a></li>}
-    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-  </ul>
+  <div>
+    <p class="mnav-k">Páginas</p>
+    <ul>
+      {home ? null : <li><a href="/">Inicio</a></li>}
+      {nav.pages.map((p) => <li><a href={p.href}>{p.label} <span aria-hidden="true">↗</span></a></li>)}
+      {nav.more.map((m) => <li><a href={m.href}>{m.label} <span aria-hidden="true">↗</span></a></li>)}
+    </ul>
+    <p class="mnav-k">En la portada</p>
+    <ul>
+      {nav.home.map((h) => <li><a href={sec(h.id)}>{h.label} <span aria-hidden="true">↓</span></a></li>)}
+    </ul>
+  </div>
   <p class="mnav-mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
 </div>
 
 <script>
+  // Menú móvil
   const btn = document.querySelector<HTMLButtonElement>('.nav-menu');
   const menu = document.getElementById('mnav');
   if (btn && menu) {
@@ -51,5 +66,27 @@ const links = [
     btn.addEventListener('click', () => set(menu.hasAttribute('hidden')));
     menu.addEventListener('click', (e) => (e.target as Element).closest('a') && set(false));
     addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hasAttribute('hidden') && set(false));
+  }
+
+  // "Más": el panel vive fuera de la barra (que usa mezcla de color) y se coloca bajo el botón
+  const more = document.querySelector<HTMLButtonElement>('.nav-more');
+  const panel = document.getElementById('more-menu');
+  if (more && panel) {
+    const set = (open: boolean) => {
+      if (open) {
+        const r = more.getBoundingClientRect();
+        panel.style.top = `${r.bottom + 10}px`;
+        panel.style.right = `${Math.max(12, innerWidth - r.right - 8)}px`;
+      }
+      panel.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+    };
+    more.addEventListener('click', (e) => {
+      e.stopPropagation();
+      set(panel.hasAttribute('hidden'));
+    });
+    document.addEventListener('click', (e) => !panel.contains(e.target as Node) && set(false));
+    addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+    addEventListener('scroll', () => set(false), { passive: true });
   }
 </script>

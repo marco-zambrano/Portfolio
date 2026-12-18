@@ -57,7 +57,7 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
 
   // Nombre de cada capa, junto a su frontera
   const fmt = new Intl.NumberFormat('es-EC');
-  const labels = LAYERS.slice(1, 6).map((l) => {
+  const labels = LAYERS.slice(1, -1).map((l) => {
     const mat = new THREE.SpriteMaterial({
       map: canvasTexture(1024, 128, (g, w, h) => {
         g.font = '600 46px "JetBrains Mono", monospace';

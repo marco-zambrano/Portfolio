@@ -1,4 +1,5 @@
 ---
+import { brandVars } from '../../data/logos';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -6,4 +7,4 @@ interface Props {
 }
 const { name } = Astro.props;
 ---
-<span class="sk"><Logo name={name} /><span>{name}</span></span>
+<span class="sk" style={brandVars(name)}><Logo name={name} /><span>{name}</span></span>

@@ -1,6 +1,10 @@
 ---
-import { skillsHome } from '../../data/profile';
+import { skillsAll, skillsHome } from '../../data/profile';
+import { brandVars } from '../../data/logos';
 import Logo from '../ui/Logo.astro';
+import MoreLink from '../ui/MoreLink.astro';
+
+const total = skillsAll.reduce((n, g) => n + g.items.length, 0);
 ---
 <section id="habilidades" data-name="Habilidades">
   <div class="wrap">
@@ -9,7 +13,7 @@ import Logo from '../ui/Logo.astro';
         <p class="idx" data-reveal>03 — Habilidades</p>
         <h2 data-reveal>Habilidades</h2>
       </div>
-      <a class="btn" href="/habilidades" data-reveal>Ver todas las habilidades <span aria-hidden="true">→</span></a>
+      <MoreLink href="/habilidades" kicker={`${total} habilidades`} label="Ver el stack completo" />
     </header>
     <div class="skills">
       {skillsHome.map((g, i) => (
@@ -18,7 +22,7 @@ import Logo from '../ui/Logo.astro';
           <h3>{g.title}</h3>
           <p class="sk-lede">{g.lede}</p>
           <ul class="sk-list">
-            {g.items.map((n) => <li><Logo name={n} /><span>{n}</span></li>)}
+            {g.items.map((n) => <li style={brandVars(n)}><Logo name={n} /><span>{n}</span></li>)}
           </ul>
         </div>
       ))}
