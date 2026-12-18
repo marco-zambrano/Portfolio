@@ -17,6 +17,7 @@ const total = skillsAll.reduce((n, g) => n + g.items.length, 0);
     </nav>
   </header>
 
+  <div class="skg-cols">
   {skillsAll.map((g, i) => (
     <section class="skg" id={g.id} data-reveal>
       <div class="skg-head">
@@ -29,6 +30,7 @@ const total = skillsAll.reduce((n, g) => n + g.items.length, 0);
       </ul>
     </section>
   ))}
+  </div>
 
   <section class="skg" id="entrega" data-reveal>
     <div class="skg-head">
