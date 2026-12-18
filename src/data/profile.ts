@@ -30,8 +30,8 @@ export const nav = {
     { id: 'contacto', label: 'Contacto' },
   ],
   more: [
-    { href: '/eventos#competencias', label: 'Competencias', note: 'Hackatones y podios' },
-    { href: '/eventos#eventos', label: 'Eventos', note: 'Conferencias, meetups y talleres' },
+    { href: '/competencias', label: 'Competencias', note: 'Hackatones y podios' },
+    { href: '/eventos', label: 'Eventos', note: 'Conferencias, meetups y talleres' },
   ],
 };
 
@@ -418,7 +418,8 @@ export type Evento = {
 };
 
 export const eventos = {
-  lede: 'Hackatones donde competí con un equipo y eventos de la comunidad a los que voy a aprender.',
+  ledeCompetencias: 'Hackatones en los que competí con un equipo: qué construimos en pocas horas y cómo nos fue.',
+  ledeEventos: 'Conferencias, meetups y talleres de la comunidad a los que voy a aprender.',
   competencias: [
     {
       result: '2.º',

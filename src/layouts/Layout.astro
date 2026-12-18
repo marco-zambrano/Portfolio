@@ -28,18 +28,6 @@ const {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#e8e0d0" />
     <link rel="icon" type="image/svg+xml" href={favicon} />
-    <script is:inline>
-      // Si el navegador anima el cambio de página, la entrada propia no se repite.
-      // Si lo salta (pestaña oculta, otra navegación encima), vuelve la entrada propia.
-      addEventListener('pagereveal', (e) => {
-        const t = e.viewTransition;
-        if (!t) return;
-        const h = document.documentElement;
-        h.classList.add('vt');
-        t.ready.catch(() => h.classList.remove('vt'));
-      });
-      addEventListener('pageswap', (e) => e.viewTransition?.ready.catch(() => {}));
-    </script>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,5 +39,21 @@ const {
   </head>
   <body>
     <slot />
+    <script>
+      // Marca del clic: cuatro rayas cortas en el punto donde se toca
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          const t = document.createElement('span');
+          t.className = 'tap';
+          t.setAttribute('aria-hidden', 'true');
+          t.style.left = `${e.clientX}px`;
+          t.style.top = `${e.clientY}px`;
+          t.innerHTML = '<i></i><i></i><i></i><i></i>';
+          document.body.append(t);
+          setTimeout(() => t.remove(), 500);
+        }, { passive: true });
+      }
+    </script>
   </body>
 </html>

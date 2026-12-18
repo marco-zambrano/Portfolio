@@ -1,0 +1,49 @@
+---
+import Page from '../layouts/Page.astro';
+import StackLogos from '../components/ui/StackLogos.astro';
+import { eventos } from '../data/profile';
+
+const c = eventos.competencias;
+const podios = c.filter((x) => x.podium).length;
+/** "2.º" → número grande y ordinal pequeño. */
+const ord = (r: string) => {
+  const m = r.match(/^(\d+)(.*)$/);
+  return m ? `${m[1]}<sup>${m[2]}</sup>` : r;
+};
+---
+<Page title="Competencias — Marco Zambrano" description="Hackatones en los que compitió Marco Zambrano, con su resultado y lo que construyó." current="/competencias">
+  <header class="page-head">
+    <a class="back" href="/">← Inicio</a>
+    <p class="idx">Más · Competencias</p>
+    <h1>Hackatones</h1>
+    <p class="lede">{eventos.ledeCompetencias}</p>
+    <dl class="page-stats">
+      <div><dt>{c.length}</dt><dd>competencias</dd></div>
+      <div><dt>{podios}</dt><dd>podios</dd></div>
+    </dl>
+  </header>
+
+  <section class="ev-sec" aria-label="Competencias">
+    <div class="comp-grid">
+      {c.map((x) => (
+        <article class={x.podium ? 'comp podium' : 'comp'} data-reveal>
+          <p class="comp-res"><Fragment set:html={ord(x.result)} />{x.podium && <small>lugar</small>}</p>
+          <h2 class="comp-t">{x.event}</h2>
+          <p class="comp-meta">{x.org} · {x.place} · {x.when}</p>
+          <p class="comp-proj">
+            {x.link ? <a href={x.link} target="_blank" rel="noopener">{x.project} ↗</a> : <span>{x.project}</span>}
+          </p>
+          <p class="comp-sum">{x.summary}</p>
+          <StackLogos items={x.stack} />
+          {x.pending && <p class="ph"><b>Pendiente:</b> {x.pending}</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <aside class="page-end">
+    <p>¿Organizas una hackatón?</p>
+    <a class="btn" href="/eventos">Eventos a los que fui</a>
+    <a class="btn primary" href="/#contacto">Escríbeme <span aria-hidden="true">→</span></a>
+  </aside>
+</Page>
