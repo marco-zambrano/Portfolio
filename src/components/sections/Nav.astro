@@ -3,9 +3,9 @@ import { nav, profile } from '../../data/profile';
 import Icon from '../ui/Icon.astro';
 
 /**
- * Barra superior. Las páginas (proyectos, experiencia, habilidades) van juntas
- * en una cápsula con ↗; las secciones de la portada (agente, contacto) bajan
- * con ↓. "Más" abre un menú con competencias y eventos. En móvil, un menú.
+ * Barra superior. Las páginas (proyectos, experiencia, habilidades) llevan ↗ y
+ * una raya las separa de las secciones de la portada (agente, contacto), que
+ * llevan ↓: así se sabe qué enlace cambia de página y cuál baja. "Más" abre un menú con competencias y eventos. En móvil, un menú.
  */
 interface Props {
   /** En la portada las secciones se enlazan con #ancla (scroll suave). */
@@ -30,6 +30,7 @@ const sec = (id: string) => (home ? `#${id}` : `/#${id}`);
     {profile.cv && <a class="nav-cv" href={profile.cv} download>CV <Icon name="download" /></a>}
     <a class="nav-ic" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
     {profile.linkedin && <a class="nav-ic" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
+    {profile.instagram && <a class="nav-ic" href={profile.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>}
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
   </div>
 </nav>

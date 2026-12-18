@@ -11,6 +11,10 @@ export default function ScrollAnimations() {
 
     const ctx = gsap.context(() => {
       if (document.querySelector('.hero')) heroIntro();
+      // Páginas interiores: entrada del encabezado cuando el navegador no anima el cambio de página
+      if (document.querySelector('.page-head') && !document.documentElement.classList.contains('vt')) {
+        gsap.from('.page-head > *', { y: 26, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, delay: 0.05 });
+      }
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         if (el.closest('.hero')) return;
         gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } });

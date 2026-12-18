@@ -1,7 +1,10 @@
 ---
 /**
- * Curvas de nivel estáticas para el fondo de las páginas interiores: el mismo
- * trazo fino de la portada, sin WebGL. Se generan en el build con una semilla fija.
+ * Curvas de nivel del fondo de las páginas interiores: el mismo trazo fino de
+ * la portada, sin WebGL. Responden al mouse de tres formas: las curvas se
+ * desplazan con profundidad (las de afuera más), una copia en naranja se
+ * enciende alrededor del cursor y un clic en el fondo suelta una onda.
+ * Con movimiento reducido quedan quietas.
  */
 const W = 1600;
 const H = 1000;
@@ -19,9 +22,81 @@ const rings = Array.from({ length: 22 }, (_, i) => {
     const rr = r * (1 + wob);
     pts.push(`${(cx + Math.cos(t) * rr * 1.25).toFixed(1)},${(cy + Math.sin(t) * rr).toFixed(1)}`);
   }
-  return { d: 'M' + pts.join('L') + 'Z', acc: i === 6 };
+  return 'M' + pts.join('L') + 'Z';
 });
 ---
 <svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  {rings.map((r) => <path d={r.d} class={r.acc ? 'acc' : undefined} />)}
+  <defs>
+    <radialGradient id="ct-glow">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="ct-lens" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+      <circle class="ct-lens" cx="-999" cy="-999" r="230" fill="url(#ct-glow)" />
+    </mask>
+  </defs>
+  <g class="ct-base">{rings.map((d, i) => <path d={d} data-i={i} class={i === 6 ? 'acc' : undefined} />)}</g>
+  <g class="ct-lit" mask="url(#ct-lens)">{rings.map((d, i) => <path d={d} data-i={i} />)}</g>
+  <g class="ct-ripples"></g>
 </svg>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('svg.contours');
+  if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const paths = [...svg.querySelectorAll<SVGPathElement>('path[data-i]')];
+    const lens = svg.querySelector<SVGCircleElement>('.ct-lens')!;
+    const ripples = svg.querySelector<SVGGElement>('.ct-ripples')!;
+    const pt = svg.createSVGPoint();
+    const toSvg = (x: number, y: number) => {
+      pt.x = x;
+      pt.y = y;
+      return pt.matrixTransform(svg.getScreenCTM()!.inverse());
+    };
+    // Objetivo y valor actual del desplazamiento (-1..1) y del lente
+    let tx = 0, ty = 0, x = 0, y = 0;
+    let lx = -999, ly = -999, gx = -999, gy = -999;
+    let raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      gx += (lx - gx) * 0.18;
+      gy += (ly - gy) * 0.18;
+      for (const p of paths) {
+        const k = (Number(p.dataset.i) + 2) * 1.1;
+        p.setAttribute('transform', `translate(${(x * k).toFixed(2)} ${(y * k).toFixed(2)})`);
+      }
+      lens.setAttribute('cx', gx.toFixed(1));
+      lens.setAttribute('cy', gy.toFixed(1));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(lx - gx) + Math.abs(ly - gy) > 0.05 ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = (e.clientX / innerWidth) * 2 - 1;
+      ty = (e.clientY / innerHeight) * 2 - 1;
+      const p = toSvg(e.clientX, e.clientY);
+      lx = p.x;
+      ly = p.y;
+      if (gx < -900) (gx = lx), (gy = ly);
+      kick();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => {
+      tx = ty = 0;
+      lx = ly = -999;
+      kick();
+    });
+    // Clic en el fondo (no en un enlace, botón o tarjeta): una onda que se abre
+    addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('a,button,input,label,[data-portal],#portal,.more-menu,.mnav')) return;
+      const p = toSvg(e.clientX, e.clientY);
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', String(p.x));
+      c.setAttribute('cy', String(p.y));
+      c.setAttribute('r', '1');
+      ripples.append(c);
+      c.addEventListener('animationend', () => c.remove());
+    });
+  }
+</script>
