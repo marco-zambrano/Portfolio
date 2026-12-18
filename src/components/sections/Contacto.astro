@@ -12,6 +12,7 @@ import CopyEmail from '../react/CopyEmail';
       <a class="btn" href={profile.github} rel="noopener">GitHub</a>
       <a class="btn" href={profile.linkedin ?? '#contacto'} id="li" data-pending={profile.linkedin ? undefined : ''}>LinkedIn</a>
       {profile.instagram && <a class="btn" href={profile.instagram} rel="noopener">Instagram</a>}
+      {profile.whatsapp && <a class="btn" href={profile.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
       <a class="btn" href={profile.cv ?? '#contacto'} download={profile.cv ? '' : undefined} id="cv" data-pending={profile.cv ? undefined : ''}>Descargar CV</a>
     </div>
     <p class="mailrow" data-reveal><span id="mail">{profile.email}</span></p>
