@@ -5,7 +5,7 @@ import { projectCats, projects } from '../data/profile';
 
 const count = (id: string) => projects.filter((p) => p.cats.includes(id as never)).length;
 ---
-<Page title="Proyectos — Marco Zambrano" description="Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones." current="/proyectos" portal>
+<Page title="Proyectos · Marco Zambrano" description="Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones." current="/proyectos" portal>
   <header class="page-head">
     <a class="back" href="/#muestras">← Inicio</a>
     <p class="idx">Proyectos · {projects.length}</p>

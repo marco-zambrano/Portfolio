@@ -10,8 +10,7 @@ export const profile = {
   status: 'Ecuador · remoto · tiempo completo, medio tiempo o freelance',
   intro:
     'Desarrollador frontend, DevOps y agentes de IA. Construyo productos completos: desde el píxel que ves hasta la infraestructura y los agentes que los mantienen vivos.',
-  // Pendiente: reemplazar por datos reales
-  email: 'tu-correo@dominio.com',
+  email: 'marcoadrianzambra@gmail.com',
   github: 'https://github.com/marco-zambrano',
   linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
   instagram: 'https://www.instagram.com/marcoadzm/' as string | null,
@@ -72,7 +71,7 @@ export type Project = {
   year?: string;
   role: string;
   cats: ProjectCat[];
-  /** Los destacados salen en la portada (tres). */
+  /** Los destacados salen en la portada (seis). */
   featured?: boolean;
   award?: string;
   /** Vista previa 16:10. Las actuales son de ejemplo: reemplázalas por capturas reales. */
@@ -85,6 +84,8 @@ export type Project = {
   /** Nombres de habilidades: se muestran con su logo. */
   stack: string[];
   links?: { repo?: string; demo?: string };
+  /** Proyectos con más de un repositorio: cada uno con lo que contiene. */
+  sources?: { label: string; url: string; note: string }[];
   pending?: string;
 };
 
@@ -168,6 +169,90 @@ export const projects: Project[] = [
     pending: 'tu rol en el equipo y una captura real del tablero.',
   },
   {
+    slug: 'dinogame',
+    name: 'Dino Game',
+    hook: 'Un runner que se juega con el cuerpo',
+    summary: 'Saltas y te agachas frente a la cámara y el dinosaurio hace lo mismo: detección de pose en tiempo real con MediaPipe y OpenCV.',
+    context: 'Visión por computadora',
+    role: 'Visión por computadora y juego',
+    cats: ['ia'],
+    featured: true,
+    image: '/projects/dinogame.svg',
+    stats: [
+      { value: '3 s', label: 'de calibración por jugador' },
+      { value: '4', label: 'tipos de obstáculo' },
+      { value: 'SQLite', label: 'récord de cada jugador' },
+    ],
+    paragraphs: [
+      'Un juego de correr infinito con estética cyberpunk que se controla con el cuerpo: saltas en la vida real para saltar y doblas el torso para agacharte. La cámara web hace de mando.',
+      'MediaPipe detecta la pose en cada cuadro. Una calibración de tres segundos mide hombros, cadera y rodillas para tener una línea base; desde ahí el juego reconoce el salto por cuánto y qué tan rápido subes, y el agachado por cuánto se acorta el torso. Corre en Pygame y guarda el mejor puntaje de cada jugador en SQLite.',
+    ],
+    architecture: ['Cámara web', 'OpenCV', 'MediaPipe Pose', 'Pygame', 'SQLite'],
+    stack: ['Python', 'OpenCV', 'MediaPipe', 'Pygame', 'SQLite'],
+    links: { repo: GH + 'DinoGame-ComputerVision' },
+    pending: 'el año y un GIF o captura real del juego.',
+  },
+  {
+    slug: 'cinestream',
+    name: 'CineStream',
+    hook: 'Reservas de cine en tres lenguajes',
+    summary: 'Microservicios en Python, Go y TypeScript, un bus de eventos con n8n y un servidor MCP para que agentes de IA reserven.',
+    context: 'Proyecto universitario en equipo',
+    year: '2026',
+    role: 'Frontend y tiempo real',
+    cats: ['fullstack', 'ia'],
+    featured: true,
+    image: '/projects/cinestream.svg',
+    stats: [
+      { value: '6', label: 'servicios' },
+      { value: '3', label: 'lenguajes' },
+      { value: '4', label: 'herramientas MCP' },
+    ],
+    paragraphs: [
+      'Cartelera, funciones, selección de asientos, reservas y facturación, con un panel de administración que se actualiza en tiempo real por WebSocket.',
+      'Hice el frontend en Next.js y el servicio de tiempo real en Go. El resto: autenticación y REST en FastAPI, consultas GraphQL en NestJS, n8n como bus de eventos y un servidor MCP con herramientas para buscar películas y crear reservas.',
+    ],
+    architecture: ['Next.js', 'FastAPI · NestJS GraphQL · Go WebSocket', 'n8n', 'Supabase'],
+    stack: ['Next.js', 'FastAPI', 'NestJS', 'Go', 'GraphQL', 'n8n', 'MCP', 'Docker'],
+    links: { repo: GH + 'cinestream-microservices' },
+  },
+  {
+    slug: 'midas',
+    name: 'Midas',
+    hook: 'Un equipo de agentes que analiza el mercado',
+    summary: 'Un supervisor reparte cada pregunta entre seis agentes especialistas y responde en streaming, con sus fuentes.',
+    context: 'Hackatón TAWS · ESPOL',
+    award: '3.er lugar',
+    role: 'Full stack + agentes',
+    cats: ['ia', 'fullstack', 'hackaton'],
+    featured: true,
+    image: '/projects/midas.svg',
+    stats: [
+      { value: '7', label: 'agentes: un supervisor y seis especialistas' },
+      { value: 'SSE', label: 'respuestas en streaming' },
+      { value: '2', label: 'repositorios: backend y frontend' },
+    ],
+    paragraphs: [
+      'Asistente de análisis de mercado hecho en la hackatón TAWS de la ESPOL, donde quedamos en tercer lugar. Le preguntas por un activo o una noticia y un supervisor en LangGraph decide qué especialistas consultar: analista, cuantitativo, macro, sentimiento, consecuencias y asesor. Un sintetizador junta sus aportes en una sola respuesta con citas.',
+      'El proyecto vive en dos repositorios que se hablan por HTTP y SSE: el backend razona y trae los datos; el frontend los muestra y conversa con el usuario.',
+    ],
+    sources: [
+      {
+        label: 'Backend',
+        url: GH + 'Midas-backend--TAWS-hackathon',
+        note: 'FastAPI con arquitectura hexagonal: dominio, casos de uso, adaptadores y API. Los agentes de LangGraph, el proveedor de LLM y los datos de mercado van detrás de puertos intercambiables, y el chat responde token a token por SSE.',
+      },
+      {
+        label: 'Frontend',
+        url: GH + 'Midas-frontend--TAWS-hackathon',
+        note: 'Angular 21 con componentes standalone y Signals, sin NgRx. Tableros con ECharts, sesión con Supabase y vistas de chat, radar de señales, escenarios, watchlists y briefings.',
+      },
+    ],
+    architecture: ['Angular 21 + ECharts', 'SSE', 'FastAPI', 'LangGraph: supervisor y 6 especialistas', 'Supabase'],
+    stack: ['Angular', 'TypeScript', 'ECharts', 'Python', 'FastAPI', 'LangGraph', 'OpenAI API', 'Supabase'],
+    pending: 'tu rol exacto en el equipo y una captura real.',
+  },
+  {
     slug: 'microcred',
     name: 'MicroCred',
     hook: 'Certificados que cualquiera puede verificar',
@@ -189,29 +274,6 @@ export const projects: Project[] = [
     ],
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'React Query', 'Zod'],
     links: { repo: GH + 'Microcred--Supabase-hackathon' },
-  },
-  {
-    slug: 'cinestream',
-    name: 'CineStream',
-    hook: 'Reservas de cine en tres lenguajes',
-    summary: 'Microservicios en Python, Go y TypeScript, un bus de eventos con n8n y un servidor MCP para que agentes de IA reserven.',
-    context: 'Proyecto universitario en equipo',
-    year: '2026',
-    role: 'Frontend y tiempo real',
-    cats: ['fullstack', 'ia'],
-    image: '/projects/cinestream.svg',
-    stats: [
-      { value: '6', label: 'servicios' },
-      { value: '3', label: 'lenguajes' },
-      { value: '4', label: 'herramientas MCP' },
-    ],
-    paragraphs: [
-      'Cartelera, funciones, selección de asientos, reservas y facturación, con un panel de administración que se actualiza en tiempo real por WebSocket.',
-      'Hice el frontend en Next.js y el servicio de tiempo real en Go. El resto: autenticación y REST en FastAPI, consultas GraphQL en NestJS, n8n como bus de eventos y un servidor MCP con herramientas para buscar películas y crear reservas.',
-    ],
-    architecture: ['Next.js', 'FastAPI · NestJS GraphQL · Go WebSocket', 'n8n', 'Supabase'],
-    stack: ['Next.js', 'FastAPI', 'NestJS', 'Go', 'GraphQL', 'n8n', 'MCP', 'Docker'],
-    links: { repo: GH + 'cinestream-microservices' },
   },
   {
     slug: 'financer',
@@ -324,7 +386,7 @@ export const experiencia = {
   lede: 'Software en producción para clientes reales, una universidad y fines de semana de hackatón.',
   items: [
     {
-      period: '2025 — hoy',
+      period: '2025 – hoy',
       current: true,
       org: 'Club de IA · ULEAM',
       role: 'Desarrollador, grupo de desarrolladores',
@@ -351,7 +413,7 @@ export const experiencia = {
       pending: 'fechas reales y tu rol exacto en el equipo.',
     },
     {
-      period: '2025 — 2026',
+      period: '2025 – 2026',
       org: 'RQB-593 Inmobiliaria',
       role: 'Desarrollador frontend · freelance',
       kind: 'Cliente',
@@ -374,7 +436,7 @@ export const experiencia = {
       pending: 'fechas, stack exacto y cuántos mensajes o clientes atiende.',
     },
     {
-      period: '2025 — 2026',
+      period: '2025 – 2026',
       org: 'Hackatones',
       role: 'Desarrollador en equipo',
       kind: 'Competencias',
@@ -441,9 +503,10 @@ export const eventos = {
       org: 'ESPOL',
       when: '2026',
       place: 'Guayaquil',
-      project: 'Asistente de análisis de mercado',
-      summary: 'Agentes que analizan el mercado y responden en un chat con streaming, sobre una arquitectura hexagonal.',
+      project: 'Midas',
+      summary: 'Un supervisor y seis agentes especialistas que analizan el mercado y responden en un chat con streaming, sobre una arquitectura hexagonal.',
       stack: ['FastAPI', 'LangGraph', 'Python', 'Angular', 'Supabase'],
+      link: GH + 'Midas-backend--TAWS-hackathon',
       pending: 'fecha exacta y tu rol en el equipo.',
     },
     {
@@ -472,14 +535,13 @@ export const eventos = {
 export const sobreMi = {
   lead: 'Construyo agentes LLM, automatizo procesos y llevo machine learning y APIs a productos que la gente usa.',
   lines: [
-    'Soy parte del grupo de desarrolladores del <b>Club de IA de la ULEAM</b> e hice la plataforma con la que el <b>Comité de Ética de Investigación</b> de la universidad evalúa proyectos.',
-    'Compito en hackatones de Supabase, de Codex y nacionales. Siempre con algo que funciona al final.',
+    'Programo desde pequeño, desde que quise saber cómo funcionaban por dentro los juegos y las páginas que usaba. Hoy estoy en el <b>último semestre de Ingeniería de Software</b> en la ULEAM, en Manta.',
+    'Soy parte del grupo de desarrolladores del <b>Club de IA de la ULEAM</b> e hice la plataforma con la que el <b>Comité de Ética de Investigación</b> de la universidad evalúa proyectos. Fuera de clases hago trabajo freelance: sitios en producción para clientes y bots que corren solos.',
+    'Me muevo entre las tres capas de un producto: la interfaz en React o Angular, las APIs y los contenedores que la sostienen, y los agentes que usan herramientas reales. Lo que más disfruto es ver algo funcionando de punta a punta el mismo fin de semana en que nació.',
+    'Voy a todos los eventos de tecnología que puedo. Ahí aprendo de gente que ya resolvió lo que yo estoy intentando, y conozco a la gente con la que después construyo en las hackatones.',
   ],
-  awards: [
-    { place: '2.º', event: 'Hackatón Supabase × Cursor' },
-    { place: '3.º', event: 'Hackatón TAWS · ESPOL' },
-    { place: 'Codex', event: 'Buildathon de OpenAI' },
-  ],
+  /** Comunidades y eventos a los que va. */
+  events: ['AWS', 'Google for Developers', 'DevFest', 'Cursor', 'Supabase', 'Codex'],
   location: {
     title: 'Ingeniero de IA y full stack',
     city: 'Manta, EC',
@@ -488,12 +550,11 @@ export const sobreMi = {
     lat: -0.967,
     lon: -80.709,
   },
-  education: { title: 'Ingeniería de Software', place: 'ULEAM, Manta', when: 'Graduación: ago. 2027' },
+  education: { title: 'Ingeniería de Software', place: 'ULEAM, Manta', when: 'Último semestre' },
 };
 
 export const contacto = {
   lede: 'Busco un equipo donde construir producto de punta a punta: interfaz, infraestructura y agentes. Respondo rápido.',
-  pending: 'Pendiente: correo público.',
 };
 
 /** Base de conocimiento del agente simulado de la terminal */
@@ -502,13 +563,13 @@ export type AgentEntry = { tool: string | null; a: string };
 export const agentKB: Record<string, AgentEntry> = {
   quien: { tool: 'leer_perfil()', a: 'Soy Marco Zambrano, desarrollador en Ecuador. Trabajo en las tres capas: frontend con React y TypeScript, infraestructura con Docker y CI/CD, y agentes de IA que usan herramientas reales.' },
   stack: { tool: "consultar_stack('interfaz','infra')", a: 'Frontend: React 19, TypeScript, Next.js, Vite, Tailwind, Zustand, Three.js y GSAP. Backend e infra: NestJS, Prisma, PostgreSQL, Docker Compose, Nginx, GitHub Actions y Supabase.' },
-  proyectos: { tool: 'buscar_proyectos()', a: 'Destacados: CEISH Platform, para el comité de ética de la ULEAM (React 19 + NestJS + PostgreSQL + MinIO); RQB Inmobiliaria, un sitio de bienes raíces en producción con su panel (Next.js + Supabase); y HidroVista, un tablero de hidroeléctricas con pronósticos de caudal hecho en el Buildathon de OpenAI. Hay más en /proyectos: MicroCred (2.º lugar en la hackatón de Supabase), CineStream, Financer, InfoCaudales y un agente DQN.' },
+  proyectos: { tool: 'buscar_proyectos()', a: 'Destacados: CEISH Platform, para el comité de ética de la ULEAM (React 19 + NestJS + PostgreSQL + MinIO); RQB Inmobiliaria, un sitio de bienes raíces en producción con su panel (Next.js + Supabase); y HidroVista, un tablero de hidroeléctricas con pronósticos de caudal hecho en el Buildathon de OpenAI. También están Dino Game, un runner que se juega con el cuerpo frente a la cámara (MediaPipe + OpenCV); CineStream, reservas de cine con microservicios en Python, Go y TypeScript; y Midas, un supervisor con seis agentes de LangGraph que analizan el mercado (3.er lugar en TAWS). Hay más en /proyectos: MicroCred, Financer, InfoCaudales y un agente DQN.' },
   bot: { tool: "abrir_proyecto('infocaudales')", a: 'InfoCaudales consulta CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal de seis centrales, genera tarjetas con Puppeteer y las publica en X por cron. Se prueba con Vitest y se despliega con GitHub Actions por SSH a un VPS con PM2.' },
   devops: { tool: 'inspeccionar_pipeline()', a: 'Cada servicio va en su contenedor. En CEISH, Docker Compose levanta PostgreSQL, MinIO, la API, el frontend servido por Nginx y un servidor de correo de pruebas. Lint, build y pruebas corren antes de cada revisión.' },
   agentes: { tool: "listar_capacidades('agentes')", a: 'Construyo agentes con tool use y MCP, búsqueda con RAG y flujos multiagente. Lo importante: herramientas bien definidas, límites claros y evaluación de resultados.' },
   experiencia: { tool: 'leer_experiencia()', a: 'Grupo de desarrolladores del Club de IA de la ULEAM, la plataforma del CEISH de la ULEAM y trabajo freelance: RQB-593 (rqb-593.com) y Club Entre Panas, una bandeja que une Facebook, WhatsApp e Instagram con respuestas con IA. En hackatones: 2.º lugar con Supabase y Cursor, 3.º en TAWS de la ESPOL. La línea de tiempo completa está en /experiencia.' },
-  estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre y me gradúo en agosto de 2027.' },
-  contacto: { tool: "abrir_canal('contacto')", a: 'Baja hasta el final de la página: ahí están GitHub y LinkedIn. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
+  estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre.' },
+  contacto: { tool: "abrir_canal('contacto')", a: 'Escríbeme a marcoadrianzambra@gmail.com, o baja hasta el final de la página: ahí también están GitHub, LinkedIn e Instagram. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
   ayuda: { tool: null, a: 'Prueba: quien, experiencia, estudios, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
 };
 

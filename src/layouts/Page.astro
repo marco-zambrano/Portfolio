@@ -2,12 +2,12 @@
 import Layout from './Layout.astro';
 import Nav from '../components/sections/Nav.astro';
 import Footer from '../components/sections/Footer.astro';
-import Contours from '../components/ui/Contours.astro';
+import TerrainBg from '../components/ui/TerrainBg.astro';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
 import ProjectPortal from '../components/react/ProjectPortal';
 
-/** Páginas interiores (proyectos, experiencia, habilidades): sin escena 3D, con curvas de nivel fijas. */
+/** Páginas interiores (proyectos, experiencia, habilidades…): sin la escena 3D, con el terreno de la portada de fondo. */
 interface Props {
   title: string;
   description: string;
@@ -20,7 +20,7 @@ const { title, description, current, portal = false } = Astro.props;
 ---
 <Layout title={title} description={description}>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <Contours />
+  <TerrainBg />
   <Nav current={current} />
   <main class="page" id="contenido">
     <slot />

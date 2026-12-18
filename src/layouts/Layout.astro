@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Transport from '../components/ui/Transport.astro';
 import { CONCEPT } from '../scene/concept';
 
 interface Props {
@@ -15,7 +16,7 @@ const favicon =
   );
 
 const {
-  title = 'Marco Zambrano — Portafolio',
+  title = 'Marco Zambrano · Portafolio',
   description = 'Marco Zambrano: desarrollador frontend, DevOps y agentes de IA en Ecuador.',
 } = Astro.props;
 ---
@@ -38,22 +39,7 @@ const {
     />
   </head>
   <body>
+    <Transport />
     <slot />
-    <script>
-      // Marca del clic: cuatro rayas cortas en el punto donde se toca
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        addEventListener('pointerdown', (e) => {
-          if (e.button !== 0) return;
-          const t = document.createElement('span');
-          t.className = 'tap';
-          t.setAttribute('aria-hidden', 'true');
-          t.style.left = `${e.clientX}px`;
-          t.style.top = `${e.clientY}px`;
-          t.innerHTML = '<i></i><i></i><i></i><i></i>';
-          document.body.append(t);
-          setTimeout(() => t.remove(), 500);
-        }, { passive: true });
-      }
-    </script>
   </body>
 </html>

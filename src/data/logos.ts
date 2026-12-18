@@ -5,7 +5,7 @@
  * queda en el HTML y no llega JavaScript al navegador.
  */
 import {
-  siAngular, siAstro, siClaude, siCursor, siDocker, siExpo, siExpress, siFastapi, siFigma, siGit, siGithub,
+  siAngular, siApacheecharts, siAstro, siClaude, siCursor, siDocker, siExpo, siExpress, siFastapi, siFigma, siGit, siGithub,
   siGithubactions, siGo, siGraphql, siGsap, siHuggingface, siJavascript, siJest, siJupyter, siKeras, siLangchain,
   siLanggraph, siLaravel, siLinux, siMediapipe, siMeta, siMinio, siModelcontextprotocol, siN8n, siNestjs,
   siNextdotjs, siNginx, siNodedotjs, siNumpy, siOllama, siOpencv, siPandas, siPm2, siPostgresql, siPostman, siPrisma,
@@ -51,6 +51,7 @@ const LOGOS: Record<string, Logo> = {
   TypeScript: si(siTypescript),
   JavaScript: si(siJavascript),
   Angular: si(siAngular),
+  ECharts: si(siApacheecharts),
   Vue: si(siVuedotjs),
   Astro: si(siAstro),
   Vite: si(siVite),

@@ -9,17 +9,15 @@ const loc = sobreMi.location;
   <div class="wrap about">
     <div class="about-text">
       <header class="sec-head">
-        <p class="idx" data-reveal>02 — Sobre mí</p>
+        <p class="idx" data-reveal>02 · Sobre mí</p>
         <h2 data-reveal>Sobre mí</h2>
       </header>
       <p class="about-lead" data-reveal>{sobreMi.lead}</p>
       {sobreMi.lines.map((l) => <p class="about-line" data-reveal set:html={l} />)}
-      <ul class="awards" data-reveal aria-label="Hackatones">
-        {sobreMi.awards.map((a) => {
-          const m = a.place.match(/^(\d+)(.*)$/);
-          return <li><b>{m ? <Fragment>{m[1]}<small>{m[2]}</small></Fragment> : a.place}</b><span>{a.event}</span></li>;
-        })}
-      </ul>
+      <div class="about-ev" data-reveal>
+        <p class="about-ev-k">Eventos y comunidades donde me encuentras</p>
+        <ul>{sobreMi.events.map((e) => <li>{e}</li>)}</ul>
+      </div>
       <p class="about-edu" data-reveal><b>{sobreMi.education.title}</b> · {sobreMi.education.place} · {sobreMi.education.when}</p>
     </div>
     <figure class="globe-card" data-reveal aria-label={`Ubicación: ${loc.city}`}>

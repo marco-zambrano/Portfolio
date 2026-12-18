@@ -1,0 +1,182 @@
+---
+/**
+ * Fondo de las páginas interiores: el mismo terreno con curvas de nivel que se
+ * ve desde arriba en la portada, dibujado con un solo shader (WebGL 1, un
+ * triángulo que cubre la pantalla). Como en la portada, las curvas se doblan en
+ * ondas alrededor del mouse, y cerca de él se tiñen de naranja.
+ *
+ * En los cambios de página se acerca o se aleja desde el punto donde se hizo
+ * clic, para que el viaje se lea como entrar y salir del mismo agujero.
+ */
+---
+<canvas class="terrain" aria-hidden="true"></canvas>
+
+<script>
+  import { NOISE } from '../../scene/shaders';
+  import { markSceneReady } from '../../lib/sceneEvents';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.terrain');
+  const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  const ext = gl?.getExtension('OES_standard_derivatives');
+
+  if (!canvas || !gl || !ext) {
+    canvas?.remove();
+    markSceneReady();
+  } else {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = /* glsl */ `#extension GL_OES_standard_derivatives : enable
+      precision highp float;
+      uniform vec2 uRes,uMouse,uFocus,uCrater;uniform float uT,uScale,uZoom,uMouseA,uFade;
+      ${NOISE}
+      // El terreno de la portada con un octavo menos de ruido: a esta escala no se nota y cuesta menos
+      float fbm4(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+17.1;a*=.5;}return v;}
+      float terrain(vec2 p,float t){float r=length(p);
+        float h=fbm4(p*.045+vec2(0.,t*.012))*11.-5.5;
+        h-=9.*exp(-r*r/42.);h+=2.2*exp(-pow(r-7.5,2.)/7.);return h;}
+      const vec3 SAND=vec3(.910,.878,.816);const vec3 INK=vec3(.106,.086,.071);const vec3 ACC=vec3(1.,.353,.122);
+      void main(){
+        vec2 px=uFocus+(gl_FragCoord.xy-uFocus)/uZoom;
+        vec2 p=(px-uRes*.5)*uScale;
+        vec2 q=p-uCrater;
+        float h=terrain(q,uT);
+        float md=length(p-uMouse);
+        h+=sin(md*.85-uT*3.2)*.75*exp(-md*.11)*uMouseA;
+        float k=h*1.15;float ln=1.-min(abs(fract(k)-.5)/fwidth(k),1.);
+        float k2=h*.23;float mj=1.-min(abs(fract(k2)-.5)/fwidth(k2)*.55,1.);
+        float near=exp(-md*md/160.)*uMouseA;
+        float r=length(q);float ring=smoothstep(.4,0.,abs(r-5.2-sin(uT*1.5)*.4))*.75;
+        vec3 col=mix(SAND,INK,clamp(ln*.12+mj*.17,0.,1.)*uFade);
+        col=mix(col,ACC,clamp((ln*.75+mj*.5)*near+ring*.4,0.,1.)*uFade);
+        gl_FragColor=vec4(col,1.);
+      }`;
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    const u = { res: U('uRes'), mouse: U('uMouse'), focus: U('uFocus'), crater: U('uCrater'), t: U('uT'), scale: U('uScale'), zoom: U('uZoom'), mouseA: U('uMouseA'), fade: U('uFade') };
+
+    // Tamaño: densidad de píxeles limitada para que el costo no crezca con pantallas grandes
+    let W = 0, H = 0, dpr = 1, scale = 1;
+    const resize = () => {
+      W = innerWidth;
+      H = innerHeight;
+      dpr = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1.8e6 / (W * H)));
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      // Unas 78 unidades del terreno a lo largo del lado mayor, como la vista desde arriba de la portada
+      scale = 78 / Math.max(W, H) / dpr;
+      draw.queued = true;
+    };
+    /** De coordenadas de la pantalla (CSS, y hacia abajo) a píxeles del shader (y hacia arriba). */
+    const toPx = (x: number, y: number) => [x * dpr, (H - y) * dpr] as const;
+    const toWorld = (x: number, y: number) => {
+      const [a, b] = toPx(x, y);
+      return [(a - canvas.width / 2) * scale, (b - canvas.height / 2) * scale] as const;
+    };
+
+    // Estado animado
+    let T = 0;
+    let mouse = [999, 999], target = [999, 999];
+    let mouseA = 0, mouseTarget = 0;
+    let zoom = 1, fade = 1;
+    let focus = [W / 2, H / 2];
+    let tween: { from: number; to: number; fadeFrom: number; fadeTo: number; t0: number; dur: number; ease: (t: number) => number } | null = null;
+    const draw = { queued: true };
+
+    const frame = (now: number, dt: number) => {
+      if (!reduced) T += dt;
+      mouse = [mouse[0] + (target[0] - mouse[0]) * 0.12, mouse[1] + (target[1] - mouse[1]) * 0.12];
+      mouseA += (mouseTarget - mouseA) * 0.06;
+      if (tween) {
+        const k = Math.min(1, (now - tween.t0) / tween.dur);
+        const e = tween.ease(k);
+        zoom = tween.from + (tween.to - tween.from) * e;
+        fade = tween.fadeFrom + (tween.fadeTo - tween.fadeFrom) * e;
+        if (k >= 1) tween = null;
+      }
+      const [cx, cy] = toWorld(W * 0.76, H * 0.27);
+      gl.uniform2f(u.res, canvas.width, canvas.height);
+      gl.uniform2f(u.mouse, mouse[0], mouse[1]);
+      gl.uniform2f(u.focus, focus[0], focus[1]);
+      gl.uniform2f(u.crater, cx, cy);
+      gl.uniform1f(u.t, T);
+      gl.uniform1f(u.scale, scale);
+      gl.uniform1f(u.zoom, zoom);
+      gl.uniform1f(u.mouseA, mouseA);
+      gl.uniform1f(u.fade, fade);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    let last = performance.now();
+    let first = true;
+    let moved = 0;
+    let tick = 0;
+    const loop = (now: number) => {
+      requestAnimationFrame(loop);
+      tick++;
+      // Cada cuadro mientras el mouse se mueve o hay transición; si no, la deriva lenta
+      // del terreno se dibuja a un tercio (o a la mitad con el mouse quieto encima)
+      const active = tween || draw.queued || now - moved < 400 || Math.abs(mouseTarget - mouseA) > 0.01;
+      const every = active ? 1 : mouseA > 0.05 ? 2 : 3;
+      if (reduced ? !active : tick % every) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      {
+        frame(now, dt);
+        draw.queued = false;
+        if (first) {
+          first = false;
+          markSceneReady();
+        }
+      }
+    };
+
+    addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(loop);
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      target = [...toWorld(e.clientX, e.clientY)];
+      moved = performance.now();
+      if (mouseA < 0.01) mouse = [...target];
+      mouseTarget = 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => (mouseTarget = 0));
+
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeIn = (t: number) => t * t * t;
+    // Llegada: el terreno se aleja desde el punto del viaje mientras el velo se abre
+    addEventListener('transport:open', (e) => {
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      focus = [...toPx(x * W, y * H)];
+      tween = { from: 5, to: 1, fadeFrom: 0, fadeTo: 1, t0: performance.now(), dur: 1100, ease: easeOut };
+    });
+    if (document.documentElement.classList.contains('tp-in')) (zoom = 5), (fade = 0);
+    // Salida: el terreno se hunde hacia el punto del clic
+    addEventListener('transport:leave', (e) => {
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      focus = [...toPx(x * W, y * H)];
+      tween = { from: zoom, to: 4, fadeFrom: fade, fadeTo: fade, t0: performance.now(), dur: 560, ease: easeIn };
+    });
+    // Al volver con "atrás" la página se restaura tal como quedó
+    addEventListener('pageshow', (e) => {
+      if (e.persisted) (zoom = 1), (fade = 1), (tween = null), (draw.queued = true);
+    });
+  }
+</script>
