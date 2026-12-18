@@ -80,7 +80,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   const measure = () => {
     depth.measure();
     const H = innerHeight;
-    // Fuera del pozo durante habilidades y experiencia; vuelve a entrar en agentes
+    // Fuera del pozo durante habilidades; vuelve a entrar en agentes
     const st = top('habilidades');
     const sm = top('agente');
     shots.out0 = st - 0.95 * H;

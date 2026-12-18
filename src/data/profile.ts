@@ -28,6 +28,10 @@ export const nav = {
     { id: 'agente', label: 'Agente' },
     { id: 'contacto', label: 'Contacto' },
   ],
+  more: [
+    { href: '/eventos#competencias', label: 'Competencias', note: 'Hackatones y podios' },
+    { href: '/eventos#eventos', label: 'Eventos', note: 'Conferencias, meetups y talleres' },
+  ],
 };
 
 /** Entrega: lo usa la página de habilidades. */
@@ -384,6 +388,81 @@ export const experiencia = {
       pending: 'fechas de cada evento.',
     },
   ] as ExperienceItem[],
+};
+
+/* ------------------------------------------------ competencias y eventos */
+
+export type Competencia = {
+  /** Resultado: "2.º", "3.º" o "Finalista", "Participante"… */
+  result: string;
+  podium?: boolean;
+  event: string;
+  org: string;
+  when: string;
+  place: string;
+  project: string;
+  summary: string;
+  stack: string[];
+  link?: string;
+  pending?: string;
+};
+
+export type Evento = {
+  name: string;
+  kind: string;
+  when: string;
+  place: string;
+  note: string;
+  placeholder?: boolean;
+};
+
+export const eventos = {
+  lede: 'Hackatones donde competí con un equipo y eventos de la comunidad a los que voy a aprender.',
+  competencias: [
+    {
+      result: '2.º',
+      podium: true,
+      event: 'Hackatón Supabase × Cursor',
+      org: 'Supabase y Cursor',
+      when: '2026',
+      place: 'En línea',
+      project: 'MicroCred',
+      summary: 'Certificados académicos con hash y firma digital que cualquiera verifica con un código o un QR.',
+      stack: ['React', 'TypeScript', 'Supabase', 'Cursor'],
+      link: GH + 'Microcred--Supabase-hackathon',
+      pending: 'fecha exacta y tu rol en el equipo.',
+    },
+    {
+      result: '3.º',
+      podium: true,
+      event: 'Hackatón TAWS',
+      org: 'ESPOL',
+      when: '2026',
+      place: 'Guayaquil',
+      project: 'Asistente de análisis de mercado',
+      summary: 'Agentes que analizan el mercado y responden en un chat con streaming, sobre una arquitectura hexagonal.',
+      stack: ['FastAPI', 'LangGraph', 'Python', 'Angular', 'Supabase'],
+      pending: 'fecha exacta y tu rol en el equipo.',
+    },
+    {
+      result: 'Builder',
+      event: 'Buildathon de OpenAI',
+      org: 'OpenAI · Codex',
+      when: '2026',
+      place: 'Ecuador',
+      project: 'HidroVista',
+      summary: 'Tablero de hidroeléctricas de Ecuador con pronósticos de caudal que muestran su incertidumbre.',
+      stack: ['OpenAI API', 'React', 'Vite', 'Supabase'],
+      link: GH + 'HidroVista--buildathon-openai',
+      pending: 'fecha, ciudad y resultado.',
+    },
+  ] as Competencia[],
+  // Pendiente: eventos reales a los que asististe
+  asistidos: [
+    { name: 'Nombre del evento', kind: 'Conferencia', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
+    { name: 'Nombre del evento', kind: 'Meetup', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
+    { name: 'Nombre del evento', kind: 'Taller', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
+  ] as Evento[],
 };
 
 /* ----------------------------------------------------------------- sobre mí */

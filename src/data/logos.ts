@@ -94,3 +94,24 @@ const mono = (name: string): Logo => {
 };
 
 export const logoFor = (name: string): Logo => LOGOS[name] ?? mono(name);
+
+/** Luminancia relativa aproximada (0 negro, 1 blanco). */
+const lum = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+
+/**
+ * Variables CSS con el color de la marca: --brand sobre fondo claro y
+ * --brand-d sobre fondo oscuro (las marcas casi negras pasan a hueso ahí).
+ */
+export const brandVars = (name: string) => {
+  const l = LOGOS[name];
+  if (!l || l.kind === 'mono') return '';
+  const dark = lum(l.hex) < 0.04 ? '#efe7da' : l.hex;
+  return `--brand:${l.hex};--brand-d:${dark}`;
+};

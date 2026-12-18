@@ -25,8 +25,7 @@ export const LAYERS: Layer[] = [
   { id: 'muestras', name: 'Corteza', km: 1, tempC: 40, gpa: 0.03, rock: '#b7a588', glow: '#ff7a3a' },
   { id: 'sobre-mi', name: 'Manto superior', km: 35, tempC: 500, gpa: 1, rock: '#8a5a3c', glow: '#ff6a24' },
   { id: 'habilidades', name: 'Manto inferior', km: 670, tempC: 1900, gpa: 24, rock: '#5e3424', glow: '#ff5a1f' },
-  { id: 'experiencia', name: 'Núcleo externo', km: 2890, tempC: 4000, gpa: 136, rock: '#3a1d14', glow: '#ffb070' },
-  { id: 'agente', name: 'Núcleo interno', km: 5150, tempC: 5400, gpa: 330, rock: '#2a140d', glow: '#ffd9a8' },
+  { id: 'agente', name: 'Núcleo externo', km: 2890, tempC: 4000, gpa: 136, rock: '#3a1d14', glow: '#ffb070' },
   { id: 'contacto', name: 'Centro', km: 6371, tempC: 6000, gpa: 360, rock: '#1b0f0a', glow: '#fff1dc' },
 ];
 

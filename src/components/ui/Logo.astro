@@ -1,7 +1,7 @@
 ---
-import { logoFor } from '../../data/logos';
+import { brandVars, logoFor } from '../../data/logos';
 
-/** Logo de una habilidad en tinta; al pasar el mouse toma el color de la marca. */
+/** Logo de una habilidad con el color de su marca. */
 interface Props {
   name: string;
 }
@@ -11,7 +11,7 @@ const l = logoFor(name);
 {l.kind === 'mono' ? (
   <span class="lg lg-mono" aria-hidden="true">{l.text}</span>
 ) : (
-  <svg class="lg" viewBox="0 0 24 24" aria-hidden="true" style={`--brand:${l.hex}`}>
+  <svg class="lg" viewBox="0 0 24 24" aria-hidden="true" style={brandVars(name)}>
     {l.kind === 'path' ? <path d={l.d} /> : <Fragment set:html={l.body} />}
   </svg>
 )}

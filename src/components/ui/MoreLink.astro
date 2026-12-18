@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+
+/** Enlace "ver todo" de una sección: cifra arriba, acción abajo y una flecha que gira. */
+interface Props {
+  href: string;
+  kicker: string;
+  label: string;
+}
+const { href, kicker, label } = Astro.props;
+---
+<a class="more" href={href} data-reveal>
+  <span class="more-txt">
+    <span class="more-k">{kicker}</span>
+    <span class="more-l">{label}</span>
+  </span>
+  <span class="more-a"><Icon name="arrow" /></span>
+</a>
