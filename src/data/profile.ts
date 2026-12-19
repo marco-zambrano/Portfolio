@@ -60,9 +60,9 @@ export type Project = {
   /** Los destacados salen en la portada (seis). */
   featured?: boolean;
   award?: string;
-  /** Vista previa 16:10. Las actuales son de ejemplo: reemplázalas por capturas reales. */
+  /** Captura real 16:10 en public/projects/. Sin ella la tarjeta muestra solo el nombre en ASCII. */
   image?: string;
-  /** Las tres primeras van en la tarjeta; todas en el detalle. */
+  /** Se muestran en el detalle del proyecto. */
   stats: { value: string; label: string }[];
   /** HTML confiable (contenido propio): se renderiza con set:html. */
   paragraphs: string[];
@@ -88,7 +88,6 @@ export const projects: Project[] = [
     role: 'Full stack + DevOps',
     cats: ['fullstack'],
     featured: true,
-    image: '/projects/ceish.svg',
     stats: [
       { value: '4', label: 'roles con su propio flujo' },
       { value: '8', label: 'módulos de dominio' },
@@ -114,7 +113,6 @@ export const projects: Project[] = [
     role: 'Frontend',
     cats: ['frontend'],
     featured: true,
-    image: '/projects/rqb.svg',
     stats: [
       { value: '2', label: 'apps: sitio y panel' },
       { value: '3', label: 'tipos de propiedad' },
@@ -139,7 +137,6 @@ export const projects: Project[] = [
     role: 'Frontend + datos',
     cats: ['ia', 'frontend', 'hackaton'],
     featured: true,
-    image: '/projects/hidrovista.svg',
     stats: [
       { value: '6', label: 'centrales hidroeléctricas' },
       { value: '4', label: 'fuentes públicas' },
@@ -163,7 +160,6 @@ export const projects: Project[] = [
     role: 'Visión por computadora y juego',
     cats: ['ia'],
     featured: true,
-    image: '/projects/dinogame.svg',
     stats: [
       { value: '3 s', label: 'de calibración por jugador' },
       { value: '4', label: 'tipos de obstáculo' },
@@ -188,7 +184,6 @@ export const projects: Project[] = [
     role: 'Frontend y tiempo real',
     cats: ['fullstack', 'ia'],
     featured: true,
-    image: '/projects/cinestream.svg',
     stats: [
       { value: '6', label: 'servicios' },
       { value: '3', label: 'lenguajes' },
@@ -212,7 +207,6 @@ export const projects: Project[] = [
     role: 'Full stack + agentes',
     cats: ['ia', 'fullstack', 'hackaton'],
     featured: true,
-    image: '/projects/midas.svg',
     stats: [
       { value: '7', label: 'agentes: un supervisor y seis especialistas' },
       { value: 'SSE', label: 'respuestas en streaming' },
@@ -248,7 +242,6 @@ export const projects: Project[] = [
     year: '2026',
     role: 'Full stack',
     cats: ['fullstack', 'hackaton'],
-    image: '/projects/microcred.svg',
     stats: [
       { value: '3', label: 'paneles por rol' },
       { value: '2', label: 'Edge Functions' },
@@ -269,7 +262,6 @@ export const projects: Project[] = [
     context: 'Proyecto personal',
     role: 'Frontend + Supabase',
     cats: ['frontend', 'fullstack'],
-    image: '/projects/financer.svg',
     stats: [
       { value: 'PWA', label: 'instalable y offline' },
       { value: 'RLS', label: 'datos aislados por usuario' },
@@ -290,7 +282,6 @@ export const projects: Project[] = [
     context: 'Bot en producción',
     role: 'Bot + DevOps',
     cats: ['ia'],
-    image: '/projects/infocaudales.svg',
     stats: [
       { value: '6', label: 'centrales vigiladas' },
       { value: '3×', label: 'reportes al día' },
@@ -311,7 +302,6 @@ export const projects: Project[] = [
     context: 'IA aplicada a negocios',
     role: 'Machine learning',
     cats: ['ia'],
-    image: '/projects/dqn.svg',
     stats: [
       { value: '5', label: 'acciones de control' },
       { value: '1 año', label: 'de operación simulada' },
@@ -535,21 +525,3 @@ export const sobreMi = {
 export const contacto = {
   lede: 'Busco un equipo donde construir producto de punta a punta: interfaz, infraestructura y agentes. Respondo rápido.',
 };
-
-/** Base de conocimiento del agente simulado de la terminal */
-export type AgentEntry = { tool: string | null; a: string };
-
-export const agentKB: Record<string, AgentEntry> = {
-  quien: { tool: 'leer_perfil()', a: 'Soy Marco Zambrano, desarrollador en Ecuador. Trabajo en las tres capas: frontend con React y TypeScript, infraestructura con Docker y CI/CD, y agentes de IA que usan herramientas reales.' },
-  stack: { tool: "consultar_stack('interfaz','infra')", a: 'Frontend: React 19, TypeScript, Next.js, Vite, Tailwind, Zustand, Three.js y GSAP. Backend e infra: NestJS, Prisma, PostgreSQL, Docker Compose, Nginx, GitHub Actions y Supabase.' },
-  proyectos: { tool: 'buscar_proyectos()', a: 'Destacados: CEISH Platform, para el comité de ética de la ULEAM (React 19 + NestJS + PostgreSQL + MinIO); RQB Inmobiliaria, un sitio de bienes raíces en producción con su panel (Next.js + Supabase); y HidroVista, un tablero de hidroeléctricas con pronósticos de caudal hecho en el Buildathon de OpenAI. También están Dino Game, un runner que se juega con el cuerpo frente a la cámara (MediaPipe + OpenCV); CineStream, reservas de cine con microservicios en Python, Go y TypeScript; y Midas, un supervisor con seis agentes de LangGraph que analizan el mercado (3.er lugar en TAWS). Hay más en /proyectos: MicroCred, Financer, InfoCaudales y un agente DQN.' },
-  bot: { tool: "abrir_proyecto('infocaudales')", a: 'InfoCaudales consulta CELEC, CENACE, INAMHI y GEOGLOWS, pronostica el caudal de seis centrales, genera tarjetas con Puppeteer y las publica en X por cron. Se prueba con Vitest y se despliega con GitHub Actions por SSH a un VPS con PM2.' },
-  devops: { tool: 'inspeccionar_pipeline()', a: 'Cada servicio va en su contenedor. En CEISH, Docker Compose levanta PostgreSQL, MinIO, la API, el frontend servido por Nginx y un servidor de correo de pruebas. Lint, build y pruebas corren antes de cada revisión.' },
-  agentes: { tool: "listar_capacidades('agentes')", a: 'Construyo agentes con tool use y MCP, búsqueda con RAG y flujos multiagente. Lo importante: herramientas bien definidas, límites claros y evaluación de resultados.' },
-  experiencia: { tool: 'leer_experiencia()', a: 'Grupo de desarrolladores del Club de IA de la ULEAM, la plataforma del CEISH de la ULEAM y trabajo freelance: RQB-593 (rqb-593.com) y Club Entre Panas, una bandeja que une Facebook, WhatsApp e Instagram con respuestas con IA. En hackatones: 2.º lugar con Supabase y Cursor, 3.º en TAWS de la ESPOL. La línea de tiempo completa está en /experiencia.' },
-  estudios: { tool: 'leer_estudios()', a: 'Estudio Ingeniería de Software en la ULEAM, en Manta. Estoy en el último semestre.' },
-  contacto: { tool: "abrir_canal('contacto')", a: 'Escríbeme a marcoadrianzambra@gmail.com, o baja hasta el final de la página: ahí también están GitHub, LinkedIn, Instagram y WhatsApp. Estoy disponible para trabajo remoto, tiempo completo, medio tiempo o freelance.' },
-  ayuda: { tool: null, a: 'Prueba: quien, experiencia, estudios, stack, proyectos, devops, agentes, contacto o limpiar. También entiendo preguntas normales.' },
-};
-
-export const agentSuggestions = ['¿Quién eres?', 'Experiencia', '¿Qué stack usas?', 'Proyectos', '¿Cómo despliegas?', 'Agentes'];
