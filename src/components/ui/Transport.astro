@@ -1,14 +1,22 @@
 ---
 /**
- * Viaje entre páginas. Al hacer clic en un enlace a otra página del sitio, la
- * página se encoge hacia el punto del clic mientras un círculo de tinta crece
- * desde ese mismo punto y muestra el nombre del destino. La página nueva
- * arranca con ese mismo cuadro (tinta y nombre) y el círculo se cierra hacia el
- * punto del clic mientras el contenido llega a su tamaño. Si la página nueva
- * tarda (la portada carga su escena 3D), una línea bajo el nombre avanza para
- * que se note que está cargando.
+ * Viaje entre páginas, siempre desde el punto exacto del clic.
+ *
+ * Salida (expansión): desde el clic crece una mancha de tinta con el borde
+ * vivo, como lava que se abre paso. Unos anillos finos de acento corren
+ * delante de ella, los mismos estratos del pozo. Mientras tanto la página se
+ * encoge hacia ese punto, como si la tragara. Al cubrir todo aparece el
+ * nombre del destino.
+ *
+ * Llegada (implosión): la página nueva arranca tapada y la tinta se contrae
+ * acelerando hacia el mismo punto del clic. Al cerrarse suelta un pulso de
+ * anillos hacia afuera, y el contenido nuevo se expande desde ahí.
+ *
+ * Si la página nueva tarda (la portada carga su escena 3D), una línea bajo
+ * el nombre avanza para que se note que está cargando.
  */
 ---
+<canvas class="tp-cv" aria-hidden="true"></canvas>
 <div class="tp-veil" aria-hidden="true">
   <p class="tp-name"><span></span><i></i></p>
 </div>
@@ -23,10 +31,7 @@
     var tp;
     try { tp = JSON.parse(raw); } catch (e) { return; }
     if (!tp || Date.now() - tp.t > 8000) return;
-    var root = document.documentElement;
-    root.style.setProperty('--tp-x', tp.x * 100 + '%');
-    root.style.setProperty('--tp-y', tp.y * 100 + '%');
-    root.classList.add('tp-in');
+    document.documentElement.classList.add('tp-in');
     var name = document.querySelector('.tp-name span');
     if (name) name.textContent = tp.label || '';
     window.__tp = { x: tp.x, y: tp.y };
@@ -49,33 +54,130 @@
     '/competencias': 'Competencias',
     '/eventos': 'Eventos',
   };
-  const EASE = 'cubic-bezier(.76,0,.24,1)';
+  const INK = '#1b1612';
+  const ACC = '255,90,31';
+  const OUT_MS = 720;
+  const IN_MS = 950;
 
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const veil = document.querySelector<HTMLElement>('.tp-veil')!;
-  const nameEl = veil.querySelector<HTMLElement>('.tp-name span')!;
-  /** El contenido que se mueve con el viaje: lo que hay en main y el pie. */
-  const content = () => [...document.querySelectorAll<HTMLElement>('main, body > footer')];
+  const cv = document.querySelector<HTMLCanvasElement>('.tp-cv')!;
+  const g = cv.getContext('2d')!;
+  const nameEl = document.querySelector<HTMLElement>('.tp-name span')!;
+  /** El contenido que se mueve con el viaje. */
+  const content = () => [...document.querySelectorAll<HTMLElement>('main')];
   /** Origen de la transformación de cada bloque: el punto del clic, en sus propias coordenadas. */
   const origin = (el: HTMLElement, x: number, y: number) => {
     const r = el.getBoundingClientRect();
     return `${x * innerWidth - r.left}px ${y * innerHeight - r.top}px`;
   };
   let running: Animation[] = [];
+  let raf = 0;
 
-  /* ---------- llegada: el círculo se cierra cuando la escena ya pintó ---------- */
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeIn = (t: number) => t * t * t * t;
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
+  function fit() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth * dpr;
+    cv.height = innerHeight * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  /** Radio que cubre toda la pantalla desde (px, py), con margen para el borde vivo. */
+  const cover = (px: number, py: number) => Math.hypot(Math.max(px, innerWidth - px), Math.max(py, innerHeight - py)) * 1.18;
+
+  /** Mancha de tinta: un círculo con el borde ondulado por tres armónicos que giran. */
+  function blob(px: number, py: number, r: number, t: number, wob: number) {
+    if (r <= 0.5) return;
+    const N = 120;
+    g.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const k = 1 + wob * (0.05 * Math.sin(3 * a + t * 2.1) + 0.035 * Math.sin(5 * a - t * 2.7 + 1.3) + 0.02 * Math.sin(8 * a + t * 3.4 + 2.1));
+      const x = px + Math.cos(a) * r * k;
+      const y = py + Math.sin(a) * r * k;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.closePath();
+    g.fillStyle = INK;
+    g.fill();
+  }
+  /** Anillos finos de acento: los estratos que corren delante de la tinta. */
+  function rings(px: number, py: number, rs: number[], alpha: number, t: number) {
+    rs.forEach((r, i) => {
+      if (r <= 1) return;
+      g.beginPath();
+      const N = 96;
+      for (let j = 0; j <= N; j++) {
+        const a = (j / N) * Math.PI * 2;
+        const k = 1 + 0.02 * Math.sin(4 * a + t * 2 + i);
+        const x = px + Math.cos(a) * r * k;
+        const y = py + Math.sin(a) * r * k;
+        j ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.strokeStyle = `rgba(${ACC},${alpha * (1 - i * 0.28)})`;
+      g.lineWidth = 1.6 - i * 0.35;
+      g.stroke();
+    });
+  }
+
+  function play(fn: (k: number, t: number) => void, ms: number) {
+    cancelAnimationFrame(raf);
+    const t0 = performance.now();
+    return new Promise<void>((done) => {
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        g.clearRect(0, 0, innerWidth, innerHeight);
+        fn(k, (now - t0) / 1000);
+        if (k < 1) raf = requestAnimationFrame(tick);
+        else done();
+      };
+      raf = requestAnimationFrame(tick);
+    });
+  }
+
+  /* ---------- llegada: implosión hacia el punto del clic ---------- */
   const open = () => {
     if (!root.classList.contains('tp-in') || root.classList.contains('tp-open')) return;
     const p = window.__tp ?? { x: 0.5, y: 0.5 };
+    const px = p.x * innerWidth;
+    const py = p.y * innerHeight;
+    const R = cover(px, py);
+    fit();
+    // El lienzo toma el relevo del velo con la pantalla aún tapada
+    blob(px, py, R, 0, 1);
     root.classList.add('tp-open');
     dispatchEvent(new CustomEvent('transport:open', { detail: p }));
     content().forEach((el) => {
       el.style.transformOrigin = origin(el, p.x, p.y);
-      el.animate([{ transform: 'scale(1.06)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)', delay: 120, fill: 'backwards' })
+      el.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, easing: 'cubic-bezier(.16,1,.3,1)', delay: IN_MS * 0.45, fill: 'backwards' })
         .finished.then(() => (el.style.transformOrigin = ''), () => {});
     });
-    veil.addEventListener('transitionend', () => root.classList.remove('tp-in', 'tp-open'), { once: true });
+    const BURST = 520;
+    play((k, t) => {
+      const kk = (k * (IN_MS + BURST)) / IN_MS;
+      if (kk < 1) {
+        // La tinta se contrae acelerando: los anillos van por dentro, arrastrados
+        const r = R * (1 - easeIn(kk));
+        blob(px, py, r, t, 1 + kk);
+        rings(px, py, [r * 0.82, r * 0.64], 0.55 * kk, t);
+      } else {
+        // Al cerrarse suelta un pulso hacia afuera
+        const b = Math.min(1, (kk - 1) * (IN_MS / BURST));
+        const e = easeOut(b);
+        rings(px, py, [e * 220, e * 150, e * 90], 1 - b, t);
+      }
+    }, IN_MS + BURST).then(finish);
+    let ended = false;
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cancelAnimationFrame(raf);
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      root.classList.remove('tp-in', 'tp-open');
+    }
+    setTimeout(finish, IN_MS + BURST + 400);
   };
   if (root.classList.contains('tp-in')) {
     let done = false;
@@ -83,13 +185,15 @@
       if (done) return;
       done = true;
       requestAnimationFrame(open);
+      // Pestaña en segundo plano: sin cuadros, se abre igual
+      setTimeout(open, 120);
     };
     onSceneReady(go);
     // Si la escena tarda demasiado, se abre igual
     setTimeout(go, 1600);
   }
 
-  /* ---------- salida: la página se encoge hacia el clic y la tinta la cubre ---------- */
+  /* ---------- salida: expansión desde el punto del clic ---------- */
   let leaving = false;
   document.addEventListener('click', (e) => {
     if (reduced || leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -100,32 +204,56 @@
     if (url.origin !== location.origin || url.pathname === location.pathname || /\.\w+$/.test(url.pathname)) return;
     e.preventDefault();
     leaving = true;
-    const x = e.clientX ? e.clientX / innerWidth : 0.5;
-    const y = e.clientY ? e.clientY / innerHeight : 0.5;
+    // Clic con teclado (sin coordenadas): desde el centro del enlace
+    let cx = e.clientX;
+    let cy = e.clientY;
+    if (!cx && !cy) {
+      const r = a.getBoundingClientRect();
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+    }
+    const x = cx / innerWidth;
+    const y = cy / innerHeight;
     const label = NAMES[url.pathname.replace(/\/$/, '') || '/'] ?? '';
     sessionStorage.setItem('tp', JSON.stringify({ x, y, label, t: Date.now() }));
     nameEl.textContent = label;
-    root.style.setProperty('--tp-x', x * 100 + '%');
-    root.style.setProperty('--tp-y', y * 100 + '%');
     root.classList.remove('tp-in', 'tp-open');
     root.classList.add('tp-out');
     running = content().map((el) => {
       el.style.transformOrigin = origin(el, x, y);
-      return el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.92)', opacity: 0.35 }], { duration: 650, easing: EASE, fill: 'forwards' });
+      return el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.88)', opacity: 0.2 }], { duration: OUT_MS, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' });
     });
     dispatchEvent(new CustomEvent('transport:leave', { detail: { x, y } }));
-    // En la portada, el pulso baja por el pozo mientras se cierra la tinta
+    // En la portada, el pulso baja por el pozo mientras crece la tinta
     emitQuake({ x: x * 2 - 1, y: 1 - y * 2 });
-    setTimeout(() => location.assign(url.href), 640);
+    fit();
+    const R = cover(cx, cy);
+    play((k, t) => {
+      const r = R * easeInOut(k);
+      // Los anillos van delante del borde y se apagan al final
+      rings(cx, cy, [r * 1.08 + 14, r * 1.17 + 26, r * 1.27 + 40], 1 - k * 0.8, t);
+      blob(cx, cy, r, t, 1.4 - k * 0.6);
+    }, OUT_MS).then(nav);
+    // Si la pestaña frena los cuadros de animación, se navega igual
+    let gone = false;
+    function nav() {
+      if (gone) return;
+      gone = true;
+      root.classList.add('tp-covered');
+      location.assign(url.href);
+    }
+    setTimeout(nav, OUT_MS + 200);
   });
 
   // Al volver con "atrás" la página anterior se restaura tal como quedó: se deshace el viaje
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     leaving = false;
+    cancelAnimationFrame(raf);
+    g.clearRect(0, 0, innerWidth, innerHeight);
     running.forEach((an) => an.cancel());
     running = [];
     content().forEach((el) => (el.style.transformOrigin = ''));
-    root.classList.remove('tp-out', 'tp-in', 'tp-open');
+    root.classList.remove('tp-out', 'tp-in', 'tp-open', 'tp-covered');
   });
 </script>

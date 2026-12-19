@@ -277,21 +277,23 @@ p{margin:0 0 1em}
 .terrain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 
 /* viaje entre páginas: un círculo de tinta que crece desde el clic con el nombre del destino */
-.tp-veil{position:fixed;inset:0;z-index:29;pointer-events:none;visibility:hidden;display:grid;place-items:center;background:var(--ink);color:var(--bone);
-  clip-path:circle(0 at var(--tp-x,50%) var(--tp-y,50%))}
+/* viaje entre páginas: la tinta se dibuja en un canvas; el velo solo tapa antes de que cargue el JS y lleva el nombre */
+.tp-cv{position:fixed;inset:0;width:100%;height:100%;z-index:29;pointer-events:none}
+.tp-veil{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden;display:grid;place-items:center;color:var(--bone)}
 .tp-name{margin:0;display:grid;justify-items:center;gap:18px;overflow:hidden;padding:0 24px .1em}
 .tp-name span{font:800 clamp(40px,9vw,132px)/1 var(--f-d);letter-spacing:-.05em}
 .tp-name i{display:block;width:min(160px,30vw);height:2px;background:var(--molten);transform:scaleX(0);transform-origin:left}
-html.tp-out .tp-veil{visibility:visible;clip-path:circle(150% at var(--tp-x,50%) var(--tp-y,50%));transition:clip-path .65s cubic-bezier(.76,0,.24,1)}
-html.tp-out .tp-name span{animation:tp-rise .5s .18s cubic-bezier(.2,.7,.2,1) backwards}
-html.tp-out .tp-name i{transform:scaleX(.3);transition:transform .5s .3s}
+html.tp-out .tp-veil{visibility:visible}
+html.tp-out .tp-name span{animation:tp-rise .45s .4s cubic-bezier(.2,.7,.2,1) backwards}
+html.tp-out .tp-name i{transform:scaleX(.3);transition:transform .4s .5s}
+html.tp-covered .tp-veil{background:var(--ink)}
 @keyframes tp-rise{from{transform:translateY(105%)}}
-/* en la página nueva: mismo cuadro, y la línea avanza mientras carga */
-html.tp-in .tp-veil{visibility:visible;clip-path:circle(150% at var(--tp-x,50%) var(--tp-y,50%))}
+html.tp-in .tp-veil{visibility:visible;background:var(--ink)}
 html.tp-in .tp-name i{animation:tp-load 1.6s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes tp-load{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
-html.tp-in.tp-open .tp-veil{clip-path:circle(0 at var(--tp-x,50%) var(--tp-y,50%));transition:clip-path .85s cubic-bezier(.76,0,.24,1)}
-html.tp-in.tp-open .tp-name{transform:translateY(-24px);opacity:0;transition:transform .5s cubic-bezier(.76,0,.24,1),opacity .4s}
+/* al implosionar, el canvas ya pintó la tinta: el velo se vuelve transparente y el nombre se recoge */
+html.tp-in.tp-open .tp-veil{background:transparent}
+html.tp-in.tp-open .tp-name{transform:scale(.7);opacity:0;transition:transform .55s cubic-bezier(.7,0,.84,0),opacity .45s}
 html.tp-in #loader{display:none}
 .page{position:relative;z-index:1;padding:clamp(110px,16vh,150px) clamp(16px,6vw,96px) 40px}
 .page>*{max-width:1120px;margin-left:auto;margin-right:auto}
