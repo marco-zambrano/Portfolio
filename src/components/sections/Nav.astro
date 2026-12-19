@@ -17,7 +17,7 @@ const { home = false, current } = Astro.props;
   <a class="logo" href={home ? '#top' : '/'} aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
   <div class="nav-links">
     <ul class="nav-pages" aria-label="Páginas">
-      {nav.pages.map((p) => <li><a href={p.href} aria-current={current === p.href ? 'page' : undefined}>{p.label}<span aria-hidden="true">↗</span></a></li>)}
+      {nav.pages.map((p) => <li><a href={p.href} aria-current={current === p.href ? 'page' : undefined}><span class="nav-t">{p.label}</span><span class="nav-ar" aria-hidden="true">↗</span></a></li>)}
     </ul>
   </div>
   <div class="nav-quick">

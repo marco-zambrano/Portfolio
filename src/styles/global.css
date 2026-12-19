@@ -40,8 +40,9 @@ main,footer{position:relative;z-index:1}
 .nav-quick::before{content:"";flex:none;width:1px;height:18px;background:rgba(255,255,255,.35)}
 .nav-quick::before{margin-right:calc(var(--nav-gap) - 4px)}
 .nav-pages a{display:inline-flex;align-items:center;gap:4px;padding:8px 2px;text-decoration:none}
-.nav-pages a span{font-size:11px;opacity:.6}
-.nav-pages a:hover,.nav-pages a[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
+/* El subrayado va solo en el texto: la flecha queda limpia */
+.nav-pages .nav-ar{font-size:11px;opacity:.6}
+.nav-pages a:hover .nav-t,.nav-pages a:focus-visible .nav-t,.nav-pages a[aria-current=page] .nav-t{text-decoration:underline;text-underline-offset:5px}
 .nav-quick{display:flex;align-items:center;gap:4px;margin-left:calc(var(--nav-gap) - 16px)}
 .nav-cv{display:inline-flex;align-items:center;gap:6px;border:1.5px solid currentColor;border-radius:999px;padding:5px 12px;margin-right:6px;font:600 13px var(--f-m);text-decoration:none;transition:background .2s,color .2s}
 .nav-cv:hover{background:#fff;color:#000}
