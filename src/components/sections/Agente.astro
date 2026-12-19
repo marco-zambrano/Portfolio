@@ -1,6 +1,6 @@
 ---
 import { nucleo } from '../../data/profile';
-import AgentTerminal from '../react/AgentTerminal';
+import Shell from '../react/Shell';
 ---
 <section id="agente" data-name="Agente">
   <div class="wrap">
@@ -14,8 +14,8 @@ import AgentTerminal from '../react/AgentTerminal';
         <ol class="caps">{nucleo.chips.map((c) => <li>{c}</li>)}</ol>
       </div>
       <div data-reveal>
-        <AgentTerminal client:visible />
-        <p class="note">Agente de demostración: responde con los datos de este portafolio, sin conexión a un modelo.</p>
+        <Shell client:visible />
+        <p class="note">Una terminal de juguete: corre en tu navegador y lee los mismos datos de este portafolio.</p>
       </div>
     </div>
   </div>
