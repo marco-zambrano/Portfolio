@@ -1,6 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import ProjectCard from '../components/ui/ProjectCard.astro';
+import TopoDefs from '../components/ui/TopoDefs.astro';
 import { projectCats, projects } from '../data/profile';
 
 const count = (id: string) => projects.filter((p) => p.cats.includes(id as never)).length;
@@ -18,8 +19,9 @@ const count = (id: string) => projects.filter((p) => p.cats.includes(id as never
     {projectCats.map((c) => <button type="button" data-filter={c.id} aria-pressed="false">{c.label} <span>{count(c.id)}</span></button>)}
   </div>
 
+  <TopoDefs />
   <div class="pj-list">
-    {projects.map((p, i) => <ProjectCard p={p} i={i} variant="row" />)}
+    {projects.map((p, i) => <ProjectCard p={p} i={i} />)}
   </div>
 
   <aside class="page-end">
