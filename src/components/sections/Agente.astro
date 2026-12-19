@@ -2,16 +2,16 @@
 import { nucleo } from '../../data/profile';
 import Shell from '../react/Shell';
 ---
-<section id="agente" data-name="Agente">
+<section id="agente" data-name="Sala de máquinas">
   <div class="wrap">
     <header class="sec-head">
       <p class="idx" data-reveal>04 · Núcleo externo · 2.890 km</p>
-      <h2 data-reveal>Agentes</h2>
+      <h2 data-reveal>Sala de máquinas</h2>
     </header>
     <div class="agent">
       <aside class="ag-side" data-reveal>
         <p class="idx">Pruébala</p>
-        <p class="ag-k">Explora el portafolio como si fuera un servidor</p>
+        <p class="ag-k">Recorre el portafolio como si fuera un servidor</p>
         <ul class="ag-try">
           {nucleo.tryCmds.map(([c, d]) => <li><code>{c}</code><span>{d}</span></li>)}
         </ul>
@@ -21,7 +21,7 @@ import Shell from '../react/Shell';
         <p class="note">Una terminal de juguete: corre en tu navegador y lee los mismos datos de este portafolio.</p>
       </div>
       <aside class="ag-side" data-reveal>
-        <p class="idx">Por qué existe</p>
+        <p class="idx">Bajo el capó</p>
         <p class="ag-k">{nucleo.why.title}</p>
         {nucleo.why.lines.map((l) => <p class="ag-p">{l}</p>)}
       </aside>
