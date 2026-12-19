@@ -8,8 +8,9 @@ import SkillChip from './SkillChip.astro';
  * vista ampliada ([data-portal]), que clona este HTML y muestra .work-detail.
  *
  * La portada es una muestra de perforación: curvas de nivel (#topos, de
- * TopoDefs), el nombre y un punto naranja. Al pasar el mouse un anillo se
- * abre desde ese punto y detrás llega la captura (image), si la hay.
+ * TopoDefs), el nombre y un pozo con su broca naranja. Al pasar el mouse
+ * una onda naranja y tinta se abre desde la broca y detrás llega la captura
+ * (image), si la hay.
  */
 interface Props {
   p: Project;
@@ -35,6 +36,7 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
     <span class="pj-name" aria-hidden="true">{p.name}</span>
     <span class="pj-drill" aria-hidden="true"></span>
     {p.image && <span class="pj-rim" aria-hidden="true"></span>}
+    {p.image && <span class="pj-ink" aria-hidden="true"></span>}
     {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
     {p.award && <span class="pj-award">{p.award}</span>}
   </figure>
@@ -81,3 +83,7 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
   </div>
 </article>
 
+<script>
+  import { initCoverBlobs } from '../../lib/coverBlob';
+  initCoverBlobs();
+</script>

@@ -135,32 +135,46 @@ p{margin:0 0 1em}
 .pj-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .pj-award{position:absolute;top:12px;left:12px;z-index:1;background:var(--molten);color:#140806;font:700 12px var(--f-m);padding:5px 10px;border-radius:4px}
 /* Portada de la tarjeta (inicio): muestra de perforación. Curvas de nivel, el
-   nombre y un punto; al pasar, un anillo naranja se abre desde el punto y la
+   nombre y un pozo con su broca; al pasar, una onda naranja y tinta se abre desde la broca y la
    captura llega detrás. */
 .pj--card .pj-img{background:var(--bone);border-bottom-color:var(--line)}
-.pj--card .pj-img::before{content:"";position:absolute;left:80%;top:30%;width:44px;height:44px;margin:-22px 0 0 -22px;
-  background:linear-gradient(rgba(27,22,18,.35),rgba(27,22,18,.35)) center/100% 1px no-repeat,linear-gradient(rgba(27,22,18,.35),rgba(27,22,18,.35)) center/1px 100% no-repeat}
+/* El pozo: una línea que baja desde el borde hasta la broca, en lugar de una
+   cruz alrededor del punto (que se leía como una mira). */
+.pj--card .pj-img::before{content:"";position:absolute;left:80%;top:0;height:30%;width:0;border-left:1.5px dashed rgba(27,22,18,.4);transition:opacity .3s}
+.pj--card:hover .pj-img::before,.pj--card:focus-visible .pj-img::before{opacity:0}
 .pj--card .pj-award{left:auto;right:14px}
 .pj-topo{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-opacity:.2}
 .pj-no{position:absolute;left:16px;top:14px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pj-name{position:absolute;left:16px;bottom:18px;max-width:74%;font:800 clamp(24px,2.2vw,30px)/1 var(--f-d);letter-spacing:-.035em;color:var(--ink)}
-.pj-drill{position:absolute;left:80%;top:30%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--molten);box-shadow:0 0 0 6px rgba(255,90,31,.22);transition:transform .5s,opacity .3s}
-.pj-rim,.pj--card .pj-shot{clip-path:circle(0% at 80% 30%);transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
-.pj-rim{position:absolute;inset:0;background:var(--molten);transition-delay:.1s}
-.pj--card:hover .pj-rim,.pj--card:focus-visible .pj-rim{clip-path:circle(140% at 80% 30%);transition-delay:0s}
-.pj--card:hover .pj-shot,.pj--card:focus-visible .pj-shot{clip-path:circle(140% at 80% 30%);transition-delay:.1s}
-.pj--card:hover .pj-drill,.pj--card:focus-visible .pj-drill{transform:scale(2.4);opacity:0}
-.portal-body .pj-rim,.portal-body .pj-drill{display:none}
-.portal-body .pj-shot{clip-path:none}
+/* La broca: un rombo naranja en la punta del pozo. */
+.pj-drill{position:absolute;left:80%;top:30%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--molten);transform:rotate(45deg);transition:transform .45s,opacity .3s}
+/* Una mancha de tres capas (filo naranja, tinta, captura) sale de la broca con
+   el mismo borde orgánico que la transición entre páginas. La dibuja
+   src/lib/coverBlob.ts; aquí solo el estado en reposo. */
+.pj-rim,.pj-ink,.pj--card .pj-shot{clip-path:circle(0 at 80% 30%)}
+.pj-rim,.pj-ink{position:absolute;inset:0}
+.pj-rim{background:var(--molten)}
+.pj-ink{background:#1b1612}
+.pj--card:hover .pj-drill,.pj--card:focus-visible .pj-drill{transform:rotate(45deg) scale(1.8);opacity:0}
+.portal-body .pj-rim,.portal-body .pj-ink,.portal-body .pj-drill{display:none}
+.portal-body .pj-shot{clip-path:none!important}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 .fp-lede{margin:0;max-width:40ch;color:var(--mute);font-size:16px;line-height:1.55}
 .fp-more{display:flex;justify-content:flex-end;margin:28px 0 0}
-.fp-all{display:inline-flex;align-items:baseline;gap:12px;padding:10px 14px;border-bottom:1.5px solid var(--ink);color:var(--ink);text-decoration:none;
-  background:linear-gradient(var(--ink),var(--ink)) 0 0/0 100% no-repeat;transition:background-size .6s cubic-bezier(.2,.7,.2,1),color .3s}
+/* Al pasar, el enlace se escribe como un comando de la Sala de máquinas:
+   "cd " se teclea letra a letra, aparece el cursor y la línea de suelo se
+   vuelve naranja y más gruesa. El espacio de "cd " ya está reservado para que
+   el enlace no cambie de ancho. */
+.fp-all{display:inline-flex;align-items:baseline;gap:6px;padding:10px 4px;border-bottom:1.5px solid var(--ink);color:var(--ink);text-decoration:none;
+  box-shadow:inset 0 0 0 var(--molten);transition:border-color .3s,box-shadow .3s}
 .fp-all span{font:700 17px/1.2 var(--f-d);letter-spacing:-.015em}
-.fp-all code{font:600 12px var(--f-m);color:var(--acc);transition:color .3s}
-.fp-all:hover,.fp-all:focus-visible{background-size:100% 100%;color:var(--bone)}
-.fp-all:hover code,.fp-all:focus-visible code{color:var(--ember)}
+.fp-all code{display:inline-flex;align-items:baseline;font:600 12px var(--f-m);color:var(--acc)}
+.fp-cd{display:inline-block;white-space:pre;font-style:normal;clip-path:inset(0 100% 0 0);transition:clip-path .3s steps(3,end)}
+.fp-caret{display:inline-block;width:.55em;height:1.05em;margin-left:2px;align-self:center;background:var(--acc);opacity:0}
+.fp-all:hover,.fp-all:focus-visible{border-color:var(--molten);box-shadow:inset 0 -2px 0 var(--molten)}
+.fp-all:hover .fp-cd,.fp-all:focus-visible .fp-cd{clip-path:inset(0)}
+.fp-all:hover .fp-caret,.fp-all:focus-visible .fp-caret{animation:fp-blink 1s steps(1) .3s infinite}
+@keyframes fp-blink{0%{opacity:1}50%{opacity:0}}
 .pj-body{padding:15px 17px 16px}
 .pj-top{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pj h3{font-size:clamp(19px,1.7vw,23px)}
@@ -459,7 +473,7 @@ main,.nav,.gauge,footer{transition:opacity .6s ease .1s}
 /* fallback estático: solo si el navegador no puede crear un contexto WebGL */
 html.static #gl{display:none}
 
-@media (prefers-reduced-motion:reduce){.pj-rim,.pj--card .pj-shot,.pj-drill,.fp-all{transition:none}}
+@media (prefers-reduced-motion:reduce){.pj-drill,.pj--card .pj-img::before,.fp-all,.fp-cd{transition:none}.fp-all:hover .fp-caret,.fp-all:focus-visible .fp-caret{animation:none;opacity:1}}
 
 @media (max-width:1100px){
   .nav-links{font-size:14px}
