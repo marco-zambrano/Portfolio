@@ -35,13 +35,13 @@ export const nucleo = {
     ['help', 'todos los comandos'],
     ['cd proyectos', 'entra a una carpeta'],
     ['cat sobre-mi.txt', 'lee un archivo'],
-    ['gato', 'tres en raya contra el agente'],
+    ['gato', 'tres en raya contra la máquina'],
   ],
   why: {
-    title: 'Un agente pequeño, hecho como los grandes',
+    title: 'Cada carpeta sale de este portafolio',
     lines: [
-      'Tiene un sistema de archivos con mis proyectos, experiencia y habilidades, y comandos con límites claros: lee, abre enlaces, y no ejecuta nada fuera de esta página.',
-      'Es la misma idea que aplico a los agentes de verdad: herramientas acotadas sobre datos reales.',
+      'Proyectos, experiencia y habilidades son archivos que se generan de los mismos datos de la página: si algo cambia aquí, cambia allá.',
+      'Los comandos solo leen y abren enlaces. Y hay un archivo oculto para quien sepa buscarlo.',
     ],
   },
 };

@@ -72,7 +72,7 @@ const ROOT = dir({
   ),
   'contacto.txt': file([`correo     ${profile.email}`, ...socials.map(([n, u]) => `${n.padEnd(10)} ${u}`)].join('\n')),
   ...(profile.cv ? { 'cv.pdf': file('', profile.cv) } : {}),
-  '.secreto': file('Bien visto: los archivos que empiezan con punto no salen en un ls normal.\nComo premio, un reto: escribe gato y gánale al agente. (Spoiler: no se puede.)'),
+  '.secreto': file('Bien visto: los archivos que empiezan con punto no salen en un ls normal.\nComo premio, un reto: escribe gato y gánale a la máquina. (Spoiler: no se puede.)'),
 });
 
 const HOME = ['home', 'visitante'];
@@ -109,7 +109,7 @@ const winner = (b: Cell[]) => {
   for (const [a, c, d] of WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return { who: b[a]!, line: [a, c, d] };
   return null;
 };
-/** Minimax completo: el agente nunca pierde. */
+/** Minimax completo: la máquina nunca pierde. */
 function best(b: Cell[]): number {
   let bestScore = -Infinity;
   let move = -1;
@@ -153,7 +153,7 @@ const COMMANDS: [string, string][] = [
   ['email', 'copia mi correo'],
   ['cv', 'descarga mi CV'],
   ['neofetch', 'la ficha del sistema'],
-  ['gato', 'tres en raya contra el agente'],
+  ['gato', 'tres en raya contra la máquina'],
   ['clear', 'limpia la pantalla'],
 ];
 const EXTRA = ['pwd', 'whoami', 'echo', 'date', 'history', 'uname', 'sudo', 'rm', 'exit', 'salir'];
@@ -253,7 +253,7 @@ export default function Shell() {
         w = winner(nb);
       }
       if (w || nb.every(Boolean)) {
-        const msg = w?.who === 'O' ? 'gana el agente.' : w ? 'ganaste. Esto no debería pasar.' : 'empate. Es lo mejor que se puede hacer.';
+        const msg = w?.who === 'O' ? 'gana la máquina.' : w ? 'ganaste. Esto no debería pasar.' : 'empate. Es lo mejor que se puede hacer.';
         setTimeout(() => {
           print(
             <span className="sh-pre">
