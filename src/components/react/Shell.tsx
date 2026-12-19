@@ -288,10 +288,10 @@ export default function Shell() {
       // Mientras hay partida, los números juegan
       if (boardRef.current) {
         if (/^[1-9]$/.test(line)) return play(Number(line) - 1);
-        if (/^(quit|salir|q)$/.test(line)) {
-          setBoard(null);
-          return print(<span className="sh-dim">partida cancelada.</span>);
-        }
+        setBoard(null);
+        if (/^(quit|salir|q)$/.test(line)) return print(<span className="sh-dim">partida cancelada.</span>);
+        // Cualquier otro comando deja la partida y se ejecuta igual
+        if (line !== 'clear') print(<span className="sh-dim">partida cancelada.</span>);
       }
 
       const [cmd, ...args] = line.split(/\s+/);
@@ -405,6 +405,7 @@ export default function Shell() {
         }
         case 'clear':
           setLog([]);
+          setBoard(null);
           return;
         case 'history':
           return print(<span className="sh-pre">{hist.current.map((h, i) => `${String(i + 1).padStart(3)}  ${h}`).join('\n')}</span>);
@@ -505,7 +506,7 @@ export default function Shell() {
         <span>visitante@mz: {pretty(cwd)}</span>
         <span className="sh-tag">msh</span>
       </header>
-      <div className="sh-screen" ref={screen} onClick={focus} role="log" aria-live="polite" aria-label="Salida de la terminal">
+      <div className="sh-screen" ref={screen} onClick={focus} data-lenis-prevent role="log" aria-live="polite" aria-label="Salida de la terminal">
         {log.map((l) => (
           <div className="sh-line" key={l.id}>
             {l.node}
