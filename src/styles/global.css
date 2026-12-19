@@ -285,16 +285,16 @@ p{margin:0 0 1em}
 .tp-name span{font:800 clamp(40px,9vw,132px)/1 var(--f-d);letter-spacing:-.05em}
 .tp-name i{display:block;width:min(160px,30vw);height:2px;background:var(--molten);transform:scaleX(0);transform-origin:left}
 html.tp-out .tp-veil{visibility:visible}
-html.tp-out .tp-name span{animation:tp-rise .45s .4s cubic-bezier(.2,.7,.2,1) backwards}
-html.tp-out .tp-name i{transform:scaleX(.3);transition:transform .4s .5s}
+html.tp-out .tp-name span{animation:tp-rise .35s .26s cubic-bezier(.2,.7,.2,1) backwards}
+html.tp-out .tp-name i{transform:scaleX(.3);transition:transform .3s .32s}
 html.tp-covered .tp-veil{background:var(--ink)}
 @keyframes tp-rise{from{transform:translateY(105%)}}
 html.tp-in .tp-veil{visibility:visible;background:var(--ink)}
-html.tp-in .tp-name i{animation:tp-load 1.6s cubic-bezier(.2,.7,.2,1) forwards}
+html.tp-in .tp-name i{animation:tp-load .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes tp-load{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
 /* al implosionar, el canvas ya pintó la tinta: el velo se vuelve transparente y el nombre se recoge */
 html.tp-in.tp-open .tp-veil{background:transparent}
-html.tp-in.tp-open .tp-name{transform:scale(.7);opacity:0;transition:transform .55s cubic-bezier(.7,0,.84,0),opacity .45s}
+html.tp-in.tp-open .tp-name{transform:scale(.7);opacity:0;transition:transform .32s cubic-bezier(.7,0,.84,0),opacity .26s}
 html.tp-in #loader{display:none}
 .page{position:relative;z-index:1;padding:clamp(110px,16vh,150px) clamp(16px,6vw,96px) 40px}
 .page>*{max-width:1120px;margin-left:auto;margin-right:auto}

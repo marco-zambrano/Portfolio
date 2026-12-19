@@ -56,8 +56,10 @@
   };
   const INK = '#1b1612';
   const ACC = '255,90,31';
-  const OUT_MS = 720;
-  const IN_MS = 950;
+  const OUT_MS = 520;
+  const IN_MS = 560;
+/** Cuánto se queda el nombre del destino a la vista en la página nueva. */
+const HOLD_MS = 150;
 
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,10 +153,10 @@
     dispatchEvent(new CustomEvent('transport:open', { detail: p }));
     content().forEach((el) => {
       el.style.transformOrigin = origin(el, p.x, p.y);
-      el.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, easing: 'cubic-bezier(.16,1,.3,1)', delay: IN_MS * 0.45, fill: 'backwards' })
+      el.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)', delay: IN_MS * 0.35, fill: 'backwards' })
         .finished.then(() => (el.style.transformOrigin = ''), () => {});
     });
-    const BURST = 520;
+    const BURST = 340;
     play((k, t) => {
       const kk = (k * (IN_MS + BURST)) / IN_MS;
       if (kk < 1) {
@@ -177,20 +179,21 @@
       g.clearRect(0, 0, innerWidth, innerHeight);
       root.classList.remove('tp-in', 'tp-open');
     }
-    setTimeout(finish, IN_MS + BURST + 400);
+    setTimeout(finish, IN_MS + BURST + 250);
   };
   if (root.classList.contains('tp-in')) {
     let done = false;
     const go = () => {
       if (done) return;
       done = true;
-      requestAnimationFrame(open);
+      // El nombre del destino se queda un momento a la vista antes de implosionar
+      setTimeout(() => requestAnimationFrame(open), HOLD_MS);
       // Pestaña en segundo plano: sin cuadros, se abre igual
-      setTimeout(open, 120);
+      setTimeout(open, HOLD_MS + 120);
     };
     onSceneReady(go);
     // Si la escena tarda demasiado, se abre igual
-    setTimeout(go, 1600);
+    setTimeout(go, 900);
   }
 
   /* ---------- salida: expansión desde el punto del clic ---------- */
@@ -242,7 +245,7 @@
       root.classList.add('tp-covered');
       location.assign(url.href);
     }
-    setTimeout(nav, OUT_MS + 200);
+    setTimeout(nav, OUT_MS + 150);
   });
 
   // Al volver con "atrás" la página anterior se restaura tal como quedó: se deshace el viaje
