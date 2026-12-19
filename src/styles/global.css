@@ -131,8 +131,6 @@ p{margin:0 0 1em}
 .pj:focus-visible{outline:2px solid var(--molten);outline-offset:3px}
 .pj[hidden]{display:none}
 .pj-img{margin:0;position:relative;aspect-ratio:16/10;overflow:hidden;background:#1b1612;border-bottom:1px solid var(--ink)}
-/* Portada: el nombre dibujado con estratos (canvas), como las líneas del pozo */
-.pj-cover{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* Captura real: debajo de los estratos; el pulso la descubre al pasar */
 .pj-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .pj-award{position:absolute;top:12px;left:12px;z-index:1;background:var(--molten);color:#140806;font:700 12px var(--f-m);padding:5px 10px;border-radius:4px}
@@ -165,28 +163,14 @@ p{margin:0 0 1em}
 .fp-all:hover code,.fp-all:focus-visible code{color:var(--ember)}
 .pj-body{padding:15px 17px 16px}
 .pj-top{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.pj-year{margin-left:auto}
 .pj h3{font-size:clamp(19px,1.7vw,23px)}
-.pj-hook{margin:5px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}
 .pj-foot{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .pj-go{margin-left:auto;font:600 13px var(--f-m);white-space:nowrap;transition:color .3s}
 .pj:hover .pj-go{color:var(--acc)}
+.pj-sum{margin:8px 0 0;color:var(--mute);font-size:14.5px;line-height:1.5;min-height:4.5em}
 .work-detail{display:none}
 /* página de proyectos: dos columnas; cada tarjeta con imagen arriba y el resumen completo debajo */
 .pj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,20px);align-items:stretch}
-.pj--row{display:flex;flex-direction:column}
-.pj--row .pj-body{flex:1;display:flex;flex-direction:column;padding:15px 17px 16px}
-.pj--row h3{font-size:clamp(18px,1.5vw,21px)}
-.pj--row .pj-hook{font-size:14px;color:var(--ink);min-height:0}
-.pj-sum{margin:8px 0 0;color:var(--mute);font-size:14.5px;line-height:1.5;min-height:4.5em}
-.pj--row .pj-sum{font-size:13.5px;min-height:0}
-.pj--row .pj-sum{margin-bottom:16px}
-.pj--row .pj-foot{margin-top:auto}
-.pj--row .pj-foot{flex-wrap:wrap;row-gap:12px}
-.pj--row .stack-logos{width:100%}
-.pj-links{display:flex;gap:14px;font:600 13px var(--f-m)}
-.pj-links a{text-underline-offset:4px;white-space:nowrap}
-.pj-links a:hover{color:var(--acc)}
 
 /* sobre mí: la foto medida como una muestra y lo justo de texto */
 .about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(36px,6vw,80px);align-items:center}
@@ -447,7 +431,6 @@ main,.nav,.gauge,footer{transition:opacity .6s ease .1s}
 .portal-body .pj-img img{transform:none}
 .portal-body .pj-body{padding:20px 0 0}
 .portal-body h3{font-size:clamp(32px,4.4vw,56px)}
-.portal-body .pj-hook{font-size:20px;color:var(--ink);min-height:0}
 .portal-body .pj-sum,.portal-body .pj-foot{display:none}
 
 .portal-body .work-detail{display:block;margin-top:22px}
@@ -496,7 +479,7 @@ html.static #gl{display:none}
   .pj-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .skg-home{display:block;columns:2}
   .skg-col{display:contents}
-  .pj-hook,.pj-sum{min-height:0}
+  .pj-sum{min-height:0}
   .portal-body .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .skg{grid-template-columns:minmax(0,1fr)}
   .comp-grid{grid-template-columns:minmax(0,1fr)}
@@ -511,5 +494,4 @@ html.static #gl{display:none}
   .pd-sources{grid-template-columns:minmax(0,1fr)}
   .nav-cv{padding:5px 10px}
   .pj-foot{flex-wrap:wrap;row-gap:14px}
-  .pj--row .stack-logos{width:100%}
 }

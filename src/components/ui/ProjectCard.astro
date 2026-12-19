@@ -4,27 +4,24 @@ import StackLogos from './StackLogos.astro';
 import SkillChip from './SkillChip.astro';
 
 /**
- * Un proyecto. "card" es la tarjeta compacta de la portada; "row" la fila de
- * la página de proyectos. Las dos se abren en la vista ampliada ([data-portal]),
- * que clona este HTML y muestra el bloque .work-detail.
+ * Un proyecto, igual en la portada y en la página de proyectos. Se abre en la
+ * vista ampliada ([data-portal]), que clona este HTML y muestra .work-detail.
  *
- * En "card" la portada es una muestra de perforación: curvas de nivel, el
- * nombre y un punto naranja; al pasar el mouse un anillo se abre desde ese
- * punto y detrás llega la captura. En "row" la portada es el nombre dibujado
- * con estratos y el pulso del túnel descubre la captura.
+ * La portada es una muestra de perforación: curvas de nivel (#topos, de
+ * TopoDefs), el nombre y un punto naranja. Al pasar el mouse un anillo se
+ * abre desde ese punto y detrás llega la captura (image), si la hay.
  */
-
-/** Giro de las curvas de nivel por tarjeta, para que no se repitan. */
-const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate(300 90) rotate(40)', 'translate(200 200) rotate(90)', 'translate(90 80) rotate(160)', 'translate(260 170) rotate(-60)'];
 interface Props {
   p: Project;
   i: number;
-  variant?: 'card' | 'row';
 }
-const { p, i, variant = 'card' } = Astro.props;
+const { p, i } = Astro.props;
+
+/** Giro de las curvas de nivel por tarjeta, para que no se repitan. */
+const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate(300 90) rotate(40)', 'translate(200 200) rotate(90)', 'translate(90 80) rotate(160)', 'translate(260 170) rotate(-60)'];
 ---
 <article
-  class={`pj pj--${variant}${p.image ? ' has-shot' : ''}`}
+  class={`pj pj--card${p.image ? ' has-shot' : ''}`}
   data-portal={String(i)}
   data-cats={p.cats.join(' ')}
   data-reveal
@@ -33,40 +30,22 @@ const { p, i, variant = 'card' } = Astro.props;
   aria-label={`Abrir el caso de ${p.name}`}
 >
   <figure class="pj-img">
-    {variant === 'card' ? (
-      <Fragment>
-        <svg class="pj-topo" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#topos" transform={TOPO[i % TOPO.length]} /></svg>
-        <span class="pj-no" aria-hidden="true">M-{String(i + 1).padStart(2, '0')} · 1 km</span>
-        <span class="pj-name" aria-hidden="true">{p.name}</span>
-        <span class="pj-drill" aria-hidden="true"></span>
-        <span class="pj-rim" aria-hidden="true"></span>
-        {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
-      </Fragment>
-    ) : (
-      <Fragment>
-        {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
-        <canvas class="pj-cover" data-name={p.name} aria-hidden="true"></canvas>
-      </Fragment>
-    )}
+    <svg class="pj-topo" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#topos" transform={TOPO[i % TOPO.length]} /></svg>
+    <span class="pj-no" aria-hidden="true">M-{String(i + 1).padStart(2, '0')} · 1 km</span>
+    <span class="pj-name" aria-hidden="true">{p.name}</span>
+    <span class="pj-drill" aria-hidden="true"></span>
+    {p.image && <span class="pj-rim" aria-hidden="true"></span>}
+    {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
     {p.award && <span class="pj-award">{p.award}</span>}
   </figure>
   <div class="pj-body">
     <p class="pj-top">
       <span class="pj-ctx">{p.context}</span>
-      {variant === 'row' && p.year && <span class="pj-year">{p.year}</span>}
     </p>
     <h3>{p.name}</h3>
-    {variant === 'row' && <p class="pj-hook">{p.hook}</p>}
     <p class="pj-sum">{p.summary}</p>
     <div class="pj-foot">
-      <StackLogos items={p.stack} max={variant === 'card' ? 4 : 6} />
-      {variant === 'row' && (p.links || p.sources) && (
-        <span class="pj-links">
-          {p.links?.demo && <a href={p.links.demo} target="_blank" rel="noopener">Sitio ↗</a>}
-          {p.links?.repo && <a href={p.links.repo} target="_blank" rel="noopener">Código ↗</a>}
-          {p.sources?.map((s) => <a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a>)}
-        </span>
-      )}
+      <StackLogos items={p.stack} max={4} />
       <span class="pj-go">Ver caso <span aria-hidden="true">↗</span></span>
     </div>
   </div>
@@ -102,7 +81,3 @@ const { p, i, variant = 'card' } = Astro.props;
   </div>
 </article>
 
-<script>
-  import { initStrataCovers } from '../../lib/strataCover';
-  initStrataCovers();
-</script>
