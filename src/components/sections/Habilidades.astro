@@ -3,26 +3,38 @@ import { skillsAll } from '../../data/profile';
 import Logo from '../ui/Logo.astro';
 import { brandVars } from '../../data/logos';
 
-/** Portada: todo el stack, área por área, en tres columnas. */
+/**
+ * Portada: todo el stack en tres columnas. Los grupos tienen alturas muy
+ * distintas (4 a 16 tecnologías), así que se reparten a mano para que las
+ * tres columnas terminen casi a la misma altura: sin huecos ni fila suelta.
+ */
+const COLS = [['ia', 'backend'], ['db', 'devops', 'tools'], ['frontend', 'datos']];
+const byId = new Map(skillsAll.map((g) => [g.id, g]));
+const cols = COLS.map((ids) => ids.map((id) => byId.get(id)!));
+const no = new Map(cols.flat().map((g, i) => [g.id, String(i + 1).padStart(2, '0')]));
 ---
 <section id="habilidades" data-name="Habilidades">
   <div class="wrap">
     <header class="sec-head">
-      <p class="idx" data-reveal>03 · Habilidades</p>
+      <p class="idx" data-reveal>03 · Manto inferior · 670 km</p>
       <h2 data-reveal>Habilidades</h2>
     </header>
-    <div class="skg-cols skg-home">
-      {skillsAll.map((g, i) => (
-        <section class="skg" data-reveal>
-          <div class="skg-head">
-            <p class="sk-no">{String(i + 1).padStart(2, '0')}</p>
-            <h3>{g.title}</h3>
-            <p>{g.lede}</p>
-          </div>
-          <ul class="skg-grid">
-            {g.items.map((n) => <li style={brandVars(n)}><Logo name={n} /><span>{n}</span></li>)}
-          </ul>
-        </section>
+    <div class="skg-home">
+      {cols.map((col) => (
+        <div class="skg-col">
+          {col.map((g) => (
+            <section class="skg" data-reveal>
+              <div class="skg-head">
+                <p class="sk-no">{no.get(g.id)}</p>
+                <h3>{g.title}</h3>
+                <p>{g.lede}</p>
+              </div>
+              <ul class="skg-grid">
+                {g.items.map((n) => <li style={brandVars(n)}><Logo name={n} /><span>{n}</span></li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
       ))}
     </div>
   </div>
