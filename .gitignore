@@ -4,16 +4,14 @@ dist/
 .astro/
 
 # entorno
-.env
-.env.*
 !.env.example
 
 # sistema y editores
 .DS_Store
-.vscode/*
 !.vscode/extensions.json
 .idea/
 npm-debug.log*
 bun-debug.log*
 
 docs/
+config.bat
