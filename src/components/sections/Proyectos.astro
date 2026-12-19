@@ -8,13 +8,13 @@ const featured = projects.filter((p) => p.featured).slice(0, 6);
 ---
 <section id="muestras" data-name="Proyectos">
   <div class="wrap">
-    <header class="sec-head">
+    <header class="sec-head corner">
       <p class="idx" data-reveal>01 · Corteza · 1 km</p>
       <h2 data-reveal>Proyectos destacados</h2>
+      <MoreLink href="/proyectos" label={`Ver los ${projects.length} proyectos`} />
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
     </div>
-    <MoreLink href="/proyectos" label="Todos los proyectos, con filtros por área" />
   </div>
 </section>
