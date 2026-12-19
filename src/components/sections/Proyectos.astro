@@ -1,20 +1,43 @@
 ---
 import { projects } from '../../data/profile';
 import ProjectCard from '../ui/ProjectCard.astro';
-import MoreLink from '../ui/MoreLink.astro';
 
 /** Portada: seis proyectos destacados en dos filas de tres. */
 const featured = projects.filter((p) => p.featured).slice(0, 6);
 ---
 <section id="muestras" data-name="Proyectos">
+  <!-- curvas de nivel que comparten las portadas de las tarjetas -->
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <defs>
+      <path id="topo" d="M-150,-10 C-140,-90 -30,-125 60,-98 C150,-70 172,8 122,62 C72,112 -58,118 -118,72 C-160,42 -156,20 -150,-10Z" />
+      <g id="topos">
+        <use href="#topo" />
+        <use href="#topo" transform="scale(.82) rotate(6)" />
+        <use href="#topo" transform="scale(.64) rotate(12)" />
+        <use href="#topo" transform="scale(.47) rotate(18)" />
+        <use href="#topo" transform="scale(.31) rotate(24)" />
+        <use href="#topo" transform="scale(.16) rotate(30)" />
+        <use href="#topo" transform="translate(-260 -150) scale(.9) rotate(-20)" />
+        <use href="#topo" transform="translate(-260 -150) scale(.6) rotate(-14)" />
+      </g>
+    </defs>
+  </svg>
   <div class="wrap">
-    <header class="sec-head corner">
-      <p class="idx" data-reveal>01 · Corteza · 1 km</p>
-      <h2 data-reveal>Proyectos destacados</h2>
-      <MoreLink href="/proyectos" label={`Ver los ${projects.length} proyectos`} />
+    <header class="sec-head row">
+      <div>
+        <p class="idx" data-reveal>01 · Corteza · 1 km</p>
+        <h2 data-reveal>Proyectos destacados</h2>
+      </div>
+      <p class="fp-lede" data-reveal>Software en producción, para la universidad y de fines de semana de hackatón. Pasa el cursor por una tarjeta para ver el proyecto por dentro.</p>
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
     </div>
+    <p class="fp-more" data-reveal>
+      <a class="fp-all" href="/proyectos">
+        <span>Ver todos los proyectos</span>
+        <code>/proyectos</code>
+      </a>
+    </p>
   </div>
 </section>

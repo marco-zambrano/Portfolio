@@ -1,38 +1,44 @@
 ---
-import { sobreMi } from '../../data/profile';
-import Globe from '../react/Globe';
+import { profile, sobreMi } from '../../data/profile';
 import Icon from '../ui/Icon.astro';
 
 const loc = sobreMi.location;
+const ticks = ['0 m', '10', '20', '30', '35 km'];
 ---
 <section id="sobre-mi" data-name="Sobre mí">
   <div class="wrap about">
-    <div class="about-text">
+    <figure class="ab-fig" data-reveal>
+      <div class="ab-shot">
+        <div class="ab-ruler" aria-hidden="true">{ticks.map((t) => <span>{t}</span>)}</div>
+        <div class="ab-frame">
+          {sobreMi.photo ? (
+            <img src={sobreMi.photo} alt={`${profile.firstName} ${profile.lastName}`} width="800" height="1000" loading="lazy" decoding="async" />
+          ) : (
+            <span class="ab-ph" aria-hidden="true">{profile.initials}</span>
+          )}
+          <span class="ab-dot" aria-hidden="true"></span>
+          <p class="ab-badge"><strong>{profile.firstName} {profile.lastName}</strong><span>{loc.title}</span></p>
+        </div>
+      </div>
+      <figcaption class="ab-loc">
+        <span class="ab-city"><Icon name="pin" />{loc.city}</span>
+        <span>{loc.coords}</span>
+        <span>GMT−5</span>
+      </figcaption>
+    </figure>
+    <div class="ab-text">
       <header class="sec-head">
         <p class="idx" data-reveal>02 · Manto superior · 35 km</p>
         <h2 data-reveal>Sobre mí</h2>
       </header>
       <p class="about-lead" data-reveal>{sobreMi.lead}</p>
-      {sobreMi.lines.map((l) => <p class="about-line" data-reveal set:html={l} />)}
-      <div class="about-ev" data-reveal>
-        <p class="about-ev-k">Eventos y comunidades donde me encuentras</p>
-        <ul>{sobreMi.events.map((e) => <li>{e}</li>)}</ul>
-      </div>
-      <p class="about-edu" data-reveal><b>{sobreMi.education.title}</b> · {sobreMi.education.place} · {sobreMi.education.when}</p>
+      <p class="about-line" data-reveal set:html={sobreMi.short} />
+      <dl class="ab-facts" data-reveal>
+        {sobreMi.facts.map((f) => (
+          <div><dt>{f.k}</dt><dd><strong>{f.v}</strong><span>{f.d}</span></dd></div>
+        ))}
+      </dl>
+      <p class="ab-ev" data-reveal><b>Me encuentras en</b> · {sobreMi.events.join(' · ')}</p>
     </div>
-    <figure class="globe-card" data-reveal aria-label={`Ubicación: ${loc.city}`}>
-      <p class="gc-title"><i></i>{loc.title}</p>
-      <div class="globe-float"><Globe client:visible lat={loc.lat} lon={loc.lon} /></div>
-      <figcaption class="gc-foot">
-        <span class="gc-loc">
-          <span class="gc-pin"><Icon name="pin" /></span>
-          <span><small>Ubicado en</small><strong>{loc.city}</strong></span>
-        </span>
-        <span class="gc-meta">
-          <span><Icon name="clock" /> {loc.zone}</span>
-          <span>{loc.coords}</span>
-        </span>
-      </figcaption>
-    </figure>
   </div>
 </section>

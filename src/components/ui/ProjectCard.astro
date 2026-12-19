@@ -8,10 +8,14 @@ import SkillChip from './SkillChip.astro';
  * la página de proyectos. Las dos se abren en la vista ampliada ([data-portal]),
  * que clona este HTML y muestra el bloque .work-detail.
  *
- * La portada es el nombre dibujado con estratos, igual para todos. Al pasar
- * el mouse baja el pulso del túnel; si el proyecto tiene captura real
- * (image), queda a la vista por donde el pulso ya pasó.
+ * En "card" la portada es una muestra de perforación: curvas de nivel, el
+ * nombre y un punto naranja; al pasar el mouse un anillo se abre desde ese
+ * punto y detrás llega la captura. En "row" la portada es el nombre dibujado
+ * con estratos y el pulso del túnel descubre la captura.
  */
+
+/** Giro de las curvas de nivel por tarjeta, para que no se repitan. */
+const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate(300 90) rotate(40)', 'translate(200 200) rotate(90)', 'translate(90 80) rotate(160)', 'translate(260 170) rotate(-60)'];
 interface Props {
   p: Project;
   i: number;
@@ -29,8 +33,21 @@ const { p, i, variant = 'card' } = Astro.props;
   aria-label={`Abrir el caso de ${p.name}`}
 >
   <figure class="pj-img">
-    {p.image && <img class="pj-shot" src={p.image} alt={`Captura de ${p.name} en funcionamiento`} width="1600" height="1000" loading="lazy" decoding="async" />}
-    <canvas class="pj-cover" data-name={p.name} aria-hidden="true"></canvas>
+    {variant === 'card' ? (
+      <Fragment>
+        <svg class="pj-topo" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#topos" transform={TOPO[i % TOPO.length]} /></svg>
+        <span class="pj-no" aria-hidden="true">M-{String(i + 1).padStart(2, '0')} · 1 km</span>
+        <span class="pj-name" aria-hidden="true">{p.name}</span>
+        <span class="pj-drill" aria-hidden="true"></span>
+        <span class="pj-rim" aria-hidden="true"></span>
+        {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
+      </Fragment>
+    ) : (
+      <Fragment>
+        {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" loading="lazy" decoding="async" />}
+        <canvas class="pj-cover" data-name={p.name} aria-hidden="true"></canvas>
+      </Fragment>
+    )}
     {p.award && <span class="pj-award">{p.award}</span>}
   </figure>
   <div class="pj-body">
