@@ -30,8 +30,20 @@ export const nav = {
 };
 
 export const nucleo = {
-  lede: 'El núcleo caliente del stack: agentes que usan herramientas, consultan datos y automatizan trabajo real. Diseño el flujo, las herramientas y los límites para que sean útiles y confiables.',
-  chips: ['Claude y OpenAI APIs', 'Tool use', 'MCP', 'RAG con embeddings', 'Orquestación multiagente', 'Bots y automatización', 'Evaluación de agentes'],
+  /** Comandos que sugiere la guía junto a la terminal. */
+  tryCmds: [
+    ['help', 'todos los comandos'],
+    ['cd proyectos', 'entra a una carpeta'],
+    ['cat sobre-mi.txt', 'lee un archivo'],
+    ['gato', 'tres en raya contra el agente'],
+  ],
+  why: {
+    title: 'Un agente pequeño, hecho como los grandes',
+    lines: [
+      'Tiene un sistema de archivos con mis proyectos, experiencia y habilidades, y comandos con límites claros: lee, abre enlaces, y no ejecuta nada fuera de esta página.',
+      'Es la misma idea que aplico a los agentes de verdad: herramientas acotadas sobre datos reales.',
+    ],
+  },
 };
 
 /* ---------------------------------------------------------------- proyectos */
@@ -60,7 +72,7 @@ export type Project = {
   /** Los destacados salen en la portada (seis). */
   featured?: boolean;
   award?: string;
-  /** Captura real 16:10 en public/projects/. Sin ella la tarjeta muestra solo el nombre en ASCII. */
+  /** Captura 16:10 (por ahora maquetas en public/mockups/). En la portada aparece al pasar el cursor. */
   image?: string;
   /** Se muestran en el detalle del proyecto. */
   stats: { value: string; label: string }[];
@@ -80,6 +92,7 @@ const GH = 'https://github.com/marco-zambrano/';
 export const projects: Project[] = [
   {
     slug: 'ceish',
+    image: '/mockups/ceish.webp',
     name: 'CEISH Platform',
     hook: 'Ética de investigación, sin papeleo',
     summary: 'El comité de ética de la ULEAM recibe, estratifica y evalúa investigaciones en un solo flujo, y emite sus anexos oficiales solo.',
@@ -105,6 +118,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'rqb',
+    image: '/mockups/rqb.webp',
     name: 'RQB Inmobiliaria',
     hook: 'Una vitrina inmobiliaria que el cliente maneja solo',
     summary: 'Terrenos, casas y departamentos con filtros, fichas en detalle y SEO; el cliente publica desde su propio panel.',
@@ -129,6 +143,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'hidrovista',
+    image: '/mockups/hidrovista.webp',
     name: 'HidroVista',
     hook: 'El río en datos, con su incertidumbre a la vista',
     summary: 'Une la generación y el caudal de seis hidroeléctricas de Ecuador con pronósticos que dicen cuánto pueden fallar.',
@@ -153,6 +168,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'dinogame',
+    image: '/mockups/dinogame.webp',
     name: 'Dino Game',
     hook: 'Un runner que se juega con el cuerpo',
     summary: 'Saltas y te agachas frente a la cámara y el dinosaurio hace lo mismo: detección de pose en tiempo real con MediaPipe y OpenCV.',
@@ -176,6 +192,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cinestream',
+    image: '/mockups/cinestream.webp',
     name: 'CineStream',
     hook: 'Reservas de cine en tres lenguajes',
     summary: 'Microservicios en Python, Go y TypeScript, un bus de eventos con n8n y un servidor MCP para que agentes de IA reserven.',
@@ -199,6 +216,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'midas',
+    image: '/mockups/midas.webp',
     name: 'Midas',
     hook: 'Un equipo de agentes que analiza el mercado',
     summary: 'Un supervisor reparte cada pregunta entre seis agentes especialistas y responde en streaming, con sus fuentes.',
@@ -509,6 +527,16 @@ export const sobreMi = {
     'Me muevo entre las tres capas de un producto: la interfaz en React o Angular, las APIs y los contenedores que la sostienen, y los agentes que usan herramientas reales. Lo que más disfruto es ver algo funcionando de punta a punta el mismo fin de semana en que nació.',
     'Voy a todos los eventos de tecnología que puedo. Ahí aprendo de gente que ya resolvió lo que yo estoy intentando, y conozco a la gente con la que después construyo en las hackatones.',
   ],
+  /** Versión corta para la portada: la sección no debe pedir leer de más. */
+  short:
+    'Me muevo entre las tres capas de un producto: la <b>interfaz</b>, las <b>APIs y contenedores</b> que la sostienen, y los <b>agentes</b> que usan herramientas reales. Lo que más disfruto es verlo funcionando de punta a punta el mismo fin de semana en que nació.',
+  facts: [
+    { k: 'Formación', v: 'Ingeniería de Software', d: 'ULEAM · último semestre' },
+    { k: 'Comunidad', v: 'Club de IA de la ULEAM', d: 'Grupo de desarrolladores' },
+    { k: 'Freelance', v: 'Clientes en producción', d: 'Sitios y bots que corren solos' },
+  ],
+  /** Foto en public/ (retrato 4:5). Sin ella se muestran las iniciales. */
+  photo: undefined as string | undefined,
   /** Comunidades y eventos a los que va. */
   events: ['AWS', 'Google for Developers', 'DevFest', 'Cursor', 'Supabase', 'Codex'],
   location: {
@@ -516,8 +544,6 @@ export const sobreMi = {
     city: 'Manta, EC',
     zone: 'Ecuador (GMT−5)',
     coords: '0.97° S, 80.71° O',
-    lat: -0.967,
-    lon: -80.709,
   },
   education: { title: 'Ingeniería de Software', place: 'ULEAM, Manta', when: 'Último semestre' },
 };

@@ -9,14 +9,22 @@ import Shell from '../react/Shell';
       <h2 data-reveal>Agentes</h2>
     </header>
     <div class="agent">
-      <div data-reveal>
-        <p class="lede">{nucleo.lede}</p>
-        <ol class="caps">{nucleo.chips.map((c) => <li>{c}</li>)}</ol>
-      </div>
-      <div data-reveal>
+      <aside class="ag-side" data-reveal>
+        <p class="idx">Pruébala</p>
+        <p class="ag-k">Explora el portafolio como si fuera un servidor</p>
+        <ul class="ag-try">
+          {nucleo.tryCmds.map(([c, d]) => <li><code>{c}</code><span>{d}</span></li>)}
+        </ul>
+      </aside>
+      <div class="ag-term" data-reveal>
         <Shell client:visible />
         <p class="note">Una terminal de juguete: corre en tu navegador y lee los mismos datos de este portafolio.</p>
       </div>
+      <aside class="ag-side" data-reveal>
+        <p class="idx">Por qué existe</p>
+        <p class="ag-k">{nucleo.why.title}</p>
+        {nucleo.why.lines.map((l) => <p class="ag-p">{l}</p>)}
+      </aside>
     </div>
   </div>
 </section>
