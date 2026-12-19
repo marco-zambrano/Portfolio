@@ -7,8 +7,8 @@ const STOPS: [number, [number, number, number]][] = [
   // Concepto pozo: siempre claro; solo se entibia un poco al acercarse al núcleo
   [0, hex('#e8e0d0')],
   [0.55, hex('#e7dccb')],
-  [0.85, hex('#e9d8c4')],
-  [1, hex('#ecd5bd')],
+  [0.85, hex('#e8dccb')],
+  [1, hex('#e9d9c6')],
 ];
 
 function hex(h: string): [number, number, number] {

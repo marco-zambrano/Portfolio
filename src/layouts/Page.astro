@@ -1,7 +1,6 @@
 ---
 import Layout from './Layout.astro';
 import Nav from '../components/sections/Nav.astro';
-import Footer from '../components/sections/Footer.astro';
 import TerrainBg from '../components/ui/TerrainBg.astro';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
@@ -25,7 +24,6 @@ const { title, description, current, portal = false } = Astro.props;
   <main class="page" id="contenido">
     <slot />
   </main>
-  <Footer />
   <SmoothScroll client:load />
   <ScrollAnimations client:load />
   {portal && <ProjectPortal client:load />}

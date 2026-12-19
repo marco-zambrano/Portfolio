@@ -102,7 +102,7 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
 
 /**
  * El núcleo, al final del pozo: una esfera de líneas (paralelos y
- * meridianos) en color de acento que gira despacio, con un halo suave.
+ * meridianos) en tinta que gira despacio; una banda de acento la recorre.
  */
 export function createCore(scene: THREE.Scene, path: Path, u: LineUniforms) {
   const end = new THREE.Vector3();
@@ -132,11 +132,15 @@ export function createCore(scene: THREE.Scene, path: Path, u: LineUniforms) {
     geo,
     new THREE.ShaderMaterial({
       uniforms: { ...u, uC: { value: center } },
-      vertexShader: /* glsl */ `varying vec3 vW,vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*position);gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: /* glsl */ `${LINE_GLSL}uniform vec3 uC;varying vec3 vW,vN;
+      vertexShader: /* glsl */ `varying vec3 vW,vN,vL;void main(){vL=position/${CORE_R.toFixed(1)};vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*position);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: /* glsl */ `${LINE_GLSL}uniform vec3 uC;varying vec3 vW,vN,vL;
         void main(){float front=step(0.,dot(vN,normalize(uCam-vW)));
-          float k=mix(.12,.45,front)*(1.-fogOf(vW)*.7);
-          gl_FragColor=vec4(mix(uBg,uAcc,k),1.);
+          // Tinta, no brasa: la esfera es de trazo oscuro y solo una banda
+          // de acento la recorre de polo a polo, como un escaneo lento.
+          float scan=exp(-pow((vL.y-sin(uT*.32)*.92)*9.,2.));
+          float k=(mix(.14,.5,front)+scan*.5)*(1.-fogOf(vW)*.7);
+          vec3 c=mix(uInk,uAcc,scan);
+          gl_FragColor=vec4(mix(uBg,c,min(k,1.)),1.);
           #include <colorspace_fragment>
         }`,
     }),
@@ -145,30 +149,12 @@ export function createCore(scene: THREE.Scene, path: Path, u: LineUniforms) {
   core.frustumCulled = false;
   scene.add(core);
 
-  const halo = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: canvasTexture(256, 256, (g, w, h) => {
-        const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-        gr.addColorStop(0, 'rgba(255,140,80,.55)');
-        gr.addColorStop(0.45, 'rgba(255,120,60,.18)');
-        gr.addColorStop(1, 'rgba(255,120,60,0)');
-        g.fillStyle = gr;
-        g.fillRect(0, 0, w, h);
-      }),
-      transparent: true,
-      depthWrite: false,
-    }),
-  );
-  halo.scale.setScalar(CORE_R * 2.6);
-  halo.position.copy(center);
-  scene.add(halo);
 
   return {
     center,
-    update(T: number, near: number) {
+    update(T: number, _near: number) {
       core.rotation.y = T * 0.06;
       core.rotation.x = Math.sin(T * 0.05) * 0.15;
-      halo.material.opacity = 0.35 + near * 0.65;
     },
   };
 }
