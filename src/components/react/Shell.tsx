@@ -163,6 +163,8 @@ export default function Shell() {
   const [cwd, setCwd] = useState<string[]>([...HOME]);
   const [value, setValue] = useState('');
   const [board, setBoard] = useState<Cell[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const hist = useRef<string[]>([]);
   const hi = useRef(-1);
   const input = useRef<HTMLInputElement>(null);
@@ -240,36 +242,57 @@ export default function Shell() {
     }
   };
 
-  const drawBoard = (b: Cell[]) => setBoard([...b]);
+  const drawBoard = (b: Cell[]) => {
+    busyRef.current = false;
+    setBusy(false);
+    setBoard([...b]);
+  };
+
+  /** Pausa entre tu jugada y la de la máquina, y antes del resultado. */
+  const THINK = 750;
+  const SETTLE = 650;
+
+  const end = (nb: Cell[]) => {
+    // Si la partida se canceló mientras tanto, no hay nada que anunciar
+    if (boardRef.current !== nb) return;
+    const w = winner(nb);
+    const msg = w?.who === 'O' ? 'gana la máquina.' : w ? 'ganaste. Esto no debería pasar.' : 'empate. Es lo mejor que se puede hacer.';
+    print(
+      <span className="sh-pre">
+        <Board b={nb} line={w?.line} still />
+        <span className={w?.who === 'O' ? 'sh-err' : 'sh-ok'}>{msg}</span>
+        {'\n'}
+        <span className="sh-dim">escribe </span>
+        <Run c="gato" />
+        <span className="sh-dim"> para otra ronda.</span>
+      </span>,
+    );
+    setBoard(null);
+  };
+
+  const over = (b: Cell[]) => !!winner(b) || b.every(Boolean);
 
   const play = (i: number) => {
-    setBoard((b) => {
-      if (!b || b[i] || winner(b)) return b;
-      const nb = [...b];
-      nb[i] = 'X';
-      let w = winner(nb);
-      if (!w && !nb.every(Boolean)) {
-        nb[best(nb)] = 'O';
-        w = winner(nb);
-      }
-      if (w || nb.every(Boolean)) {
-        const msg = w?.who === 'O' ? 'gana la máquina.' : w ? 'ganaste. Esto no debería pasar.' : 'empate. Es lo mejor que se puede hacer.';
-        setTimeout(() => {
-          print(
-            <span className="sh-pre">
-              <Board b={nb} line={w?.line} />
-              <span className={w?.who === 'O' ? 'sh-err' : 'sh-ok'}>{msg}</span>
-              {'\n'}
-              <span className="sh-dim">escribe </span>
-              <Run c="gato" />
-              <span className="sh-dim"> para otra ronda.</span>
-            </span>,
-          );
-          setBoard(null);
-        }, 450);
-      }
-      return nb;
-    });
+    const b = boardRef.current;
+    if (!b || busyRef.current || b[i] || over(b)) return;
+    const nb = [...b];
+    nb[i] = 'X';
+    boardRef.current = nb;
+    setBoard(nb);
+    if (over(nb)) return void setTimeout(() => end(nb), SETTLE);
+    // Turno de la máquina: piensa un momento y después escribe su O
+    busyRef.current = true;
+    setBusy(true);
+    setTimeout(() => {
+      busyRef.current = false;
+      setBusy(false);
+      if (boardRef.current !== nb) return;
+      const mb = [...nb];
+      mb[best(mb)] = 'O';
+      boardRef.current = mb;
+      setBoard(mb);
+      if (over(mb)) setTimeout(() => end(mb), SETTLE);
+    }, THINK);
   };
 
   const run = useCallback(
@@ -400,7 +423,7 @@ export default function Shell() {
         case 'gato':
         case 'tictactoe': {
           const b: Cell[] = Array(9).fill(null);
-          print(<span className="sh-dim">eres X. escribe 1-9 o toca una casilla. salir para dejarlo.</span>);
+          print(<span className="sh-dim">eres X y empiezas tú. toca una casilla. salir para dejarlo.</span>);
           return drawBoard(b);
         }
         case 'clear':
@@ -514,7 +537,8 @@ export default function Shell() {
         ))}
         {board && (
           <div className="sh-line">
-            <Board b={board} onPick={play} />
+            <Board b={board} onPick={busy ? undefined : play} />
+            <span className={`sh-turn${busy ? ' is-busy' : ''}`}>{busy ? 'la máquina piensa' : 'tu turno'}</span>
           </div>
         )}
         <form
@@ -531,7 +555,7 @@ export default function Shell() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKey}
-            placeholder={board ? '1-9' : 'escribe un comando'}
+            placeholder={board ? 'toca una casilla' : 'escribe un comando'}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
@@ -550,9 +574,25 @@ export default function Shell() {
   );
 }
 
-function Board({ b, line, onPick }: { b: Cell[]; line?: number[]; onPick?: (i: number) => void }) {
+/** La marca se dibuja trazo a trazo, como escrita a mano. still: sin animación. */
+function Mark({ c }: { c: 'X' | 'O' }) {
   return (
-    <span className="sh-board" role="group" aria-label="Tablero de tres en raya">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      {c === 'X' ? (
+        <>
+          <path d="M4 4 16 16" pathLength={1} />
+          <path d="M16 4 4 16" pathLength={1} style={{ animationDelay: '.14s' }} />
+        </>
+      ) : (
+        <circle cx="10" cy="10" r="6.5" pathLength={1} transform="rotate(-90 10 10)" />
+      )}
+    </svg>
+  );
+}
+
+function Board({ b, line, onPick, still }: { b: Cell[]; line?: number[]; onPick?: (i: number) => void; still?: boolean }) {
+  return (
+    <span className={`sh-board${still ? ' is-still' : ''}`} role="group" aria-label="Tablero de tres en raya">
       {b.map((c, i) => (
         <button
           key={i}
@@ -562,7 +602,7 @@ function Board({ b, line, onPick }: { b: Cell[]; line?: number[]; onPick?: (i: n
           onClick={() => onPick?.(i)}
           aria-label={c ? `Casilla ${i + 1}: ${c}` : `Casilla ${i + 1}, libre`}
         >
-          {c ?? i + 1}
+          {c ? <Mark c={c} /> : <span className="dot" aria-hidden="true" />}
         </button>
       ))}
     </span>
