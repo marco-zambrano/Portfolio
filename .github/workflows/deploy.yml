@@ -19,6 +19,8 @@ permissions:
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  # La CLI lee el token de esta variable: así no aparece en la línea de comandos
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   VERCEL_CLI: vercel@69.6.0
 
 jobs:
@@ -37,6 +39,12 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      - name: Comprobar secretos
+        run: |
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!v}" ] || { echo "::error::El secreto $v está vacío o no existe"; exit 1; }
+          done
+
       - name: Elegir entorno
         id: target
         run: |
@@ -49,14 +57,14 @@ jobs:
           fi
 
       - name: Traer la configuración del proyecto
-        run: bunx $VERCEL_CLI pull --yes --environment=${{ steps.target.outputs.env }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: bunx $VERCEL_CLI pull --yes --environment=${{ steps.target.outputs.env }}
 
       - name: Compilar
-        run: bunx $VERCEL_CLI build ${{ steps.target.outputs.flag }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: bunx $VERCEL_CLI build ${{ steps.target.outputs.flag }}
 
       - name: Desplegar
         id: deploy
         run: |
-          url=$(bunx $VERCEL_CLI deploy --prebuilt ${{ steps.target.outputs.flag }} --token=${{ secrets.VERCEL_TOKEN }})
+          url=$(bunx $VERCEL_CLI deploy --prebuilt ${{ steps.target.outputs.flag }})
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Desplegado en $url" >> "$GITHUB_STEP_SUMMARY"
