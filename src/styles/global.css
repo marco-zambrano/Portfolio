@@ -134,29 +134,27 @@ p{margin:0 0 1em}
 /* Captura real: debajo de los estratos; el pulso la descubre al pasar */
 .pj-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .pj-award{position:absolute;top:12px;left:12px;z-index:1;background:var(--molten);color:#140806;font:700 12px var(--f-m);padding:5px 10px;border-radius:4px}
-/* Portada de la tarjeta (inicio): muestra de perforación. Curvas de nivel, el
-   nombre y un pozo con su broca; al pasar, una onda naranja y tinta se abre desde la broca y la
-   captura llega detrás. */
-.pj--card .pj-img{background:var(--bone);border-bottom-color:var(--line)}
-/* El pozo: una línea que baja desde el borde hasta la broca, en lugar de una
-   cruz alrededor del punto (que se leía como una mira). */
-.pj--card .pj-img::before{content:"";position:absolute;left:80%;top:0;height:30%;width:0;border-left:1.5px dashed rgba(27,22,18,.4);transition:opacity .3s}
-.pj--card:hover .pj-img::before,.pj--card:focus-visible .pj-img::before{opacity:0}
+/* Portada de la tarjeta: una muestra en tinta. Curvas de nivel y el nombre en
+   claro; al pasar, un círculo se abre (y al salir se cierra) y trae la
+   captura, con un filo naranja fino delante. */
+.pj--card .pj-img{background:#1b1612;border-bottom-color:var(--line)}
 .pj--card .pj-award{left:auto;right:14px}
-.pj-topo{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-opacity:.2}
-.pj-no{position:absolute;left:16px;top:14px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.pj-name{position:absolute;left:16px;bottom:18px;max-width:74%;font:800 clamp(24px,2.2vw,30px)/1 var(--f-d);letter-spacing:-.035em;color:var(--ink)}
-/* La broca: un rombo naranja en la punta del pozo. */
-.pj-drill{position:absolute;left:80%;top:30%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--molten);transform:rotate(45deg);transition:transform .45s,opacity .3s}
-/* Una mancha de tres capas (filo naranja, tinta, captura) sale de la broca con
-   el mismo borde orgánico que la transición entre páginas. La dibuja
-   src/lib/coverBlob.ts; aquí solo el estado en reposo. */
-.pj-rim,.pj-ink,.pj--card .pj-shot{clip-path:circle(0 at 80% 30%)}
-.pj-rim,.pj-ink{position:absolute;inset:0}
-.pj-rim{background:var(--molten)}
-.pj-ink{background:#1b1612}
-.pj--card:hover .pj-drill,.pj--card:focus-visible .pj-drill{transform:rotate(45deg) scale(1.8);opacity:0}
-.portal-body .pj-rim,.portal-body .pj-ink,.portal-body .pj-drill{display:none}
+.pj-topo{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--bone);stroke-opacity:.22}
+.pj-no{position:absolute;left:16px;top:14px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:#a89c8e}
+.pj-name{position:absolute;left:16px;bottom:18px;max-width:74%;font:800 clamp(24px,2.2vw,30px)/1 var(--f-d);letter-spacing:-.035em;color:var(--bone)}
+.pj-rim{position:absolute;inset:0;background:var(--molten)}
+/* El origen: un punto naranja que late con ondas, como curvas de nivel que
+   se abren. La expansión sale de aquí; al pasar el cursor el punto se apaga. */
+.pj-pulse{position:absolute;left:80%;top:30%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--molten);transition:opacity .3s,transform .3s}
+.pj-pulse::before,.pj-pulse::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--molten);opacity:0;animation:pj-wave 2.8s cubic-bezier(.2,.6,.3,1) infinite}
+.pj-pulse::after{animation-delay:1.4s}
+@keyframes pj-wave{0%{transform:scale(1);opacity:.7}100%{transform:scale(5.5);opacity:0}}
+.pj--card:hover .pj-pulse,.pj--card:focus-visible .pj-pulse{opacity:0;transform:scale(.4)}
+/* El filo es el mismo círculo, 10 px más grande: un anillo fino y parejo. */
+.pj-rim,.pj--card .pj-shot{clip-path:circle(0 at 80% 30%);transition:clip-path .7s cubic-bezier(.65,0,.35,1)}
+.pj--card:hover .pj-rim,.pj--card:focus-visible .pj-rim{clip-path:circle(calc(150% + 10px) at 80% 30%)}
+.pj--card:hover .pj-shot,.pj--card:focus-visible .pj-shot{clip-path:circle(150% at 80% 30%)}
+.portal-body .pj-rim,.portal-body .pj-pulse{display:none}
 .portal-body .pj-shot{clip-path:none!important}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 .fp-lede{margin:0;max-width:40ch;color:var(--mute);font-size:16px;line-height:1.55}
@@ -484,7 +482,7 @@ main,.nav,.gauge,footer{transition:opacity .6s ease .1s}
 /* fallback estático: solo si el navegador no puede crear un contexto WebGL */
 html.static #gl{display:none}
 
-@media (prefers-reduced-motion:reduce){.sh-board svg>*{animation:none;stroke-dashoffset:0}.sh-turn.is-busy::after{animation:none;content:"..."}.pj-drill,.pj--card .pj-img::before,.fp-all,.fp-cd{transition:none}.fp-all:hover .fp-caret,.fp-all:focus-visible .fp-caret{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sh-board svg>*{animation:none;stroke-dashoffset:0}.sh-turn.is-busy::after{animation:none;content:"..."}.pj--card .pj-shot,.pj-rim,.pj-pulse,.fp-all,.fp-cd{transition:none}.pj-pulse::before,.pj-pulse::after{animation:none}.fp-all:hover .fp-caret,.fp-all:focus-visible .fp-caret{animation:none;opacity:1}}
 
 @media (max-width:1100px){
   .nav-links{font-size:14px}
