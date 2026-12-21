@@ -33,7 +33,7 @@ const socials = [
 ].filter((s): s is [string, string] => !!s[1]);
 
 const ROOT = dir({
-  'sobre-mi.txt': file([sobreMi.lead, '', ...sobreMi.lines.map(plain)].join('\n\n')),
+  'sobre-mi.txt': file([sobreMi.lead, ...sobreMi.lines.map(plain)].join('\n\n')),
   proyectos: dir(
     Object.fromEntries(
       projects.map((p) => [
@@ -45,7 +45,6 @@ const ROOT = dir({
             '',
             `contexto  ${p.context}${p.award ? ` · ${p.award}` : ''}`,
             p.year ? `año       ${p.year}` : null,
-            `rol       ${p.role}`,
             `stack     ${p.stack.join(', ')}`,
             '',
             p.summary,
@@ -361,7 +360,7 @@ export default function Shell() {
               </span>,
             );
           return print(
-            <span className="sh-pre">{n.body}</span>,
+            <span className="sh-pre sh-wrap">{n.body}</span>,
             ...(n.href ? [<span className="sh-dim">tiene enlace: <Run c={`open ${rest[0]}`} /></span>] : []),
           );
         }
@@ -397,7 +396,7 @@ export default function Shell() {
             </a>,
           );
         case 'whoami':
-          return print('visitante. El dueño de esta máquina es Marco Zambrano: frontend, DevOps y agentes de IA.');
+          return print('visitante. El dueño de esta máquina es Marco Zambrano');
         case 'neofetch':
         case 'fastfetch':
           return print(
@@ -407,13 +406,12 @@ export default function Shell() {
                 <b className="sh-acc">visitante@mz</b>
                 {'\n'}
                 {[
-                  ['os', 'MZ Linux, núcleo 6.371'],
+                  ['os', 'Omarchy (Arch Linux + Hyprland)'],
                   ['host', `${profile.firstName} ${profile.lastName}`],
                   ['ubicación', sobreMi.location.city],
-                  ['estudios', `${sobreMi.education.title}, ${sobreMi.education.when.toLowerCase()}`],
+                  ['estudios', `${sobreMi.education.title}, ${sobreMi.education.place}`],
                   ['shell', 'msh 1.0'],
                   ['proyectos', String(projects.length)],
-                  ['stack', `${skillsAll.reduce((n, g) => n + g.items.length, 0)} tecnologías`],
                 ]
                   .map(([k, v]) => `${k.padEnd(10)} ${v}`)
                   .join('\n')}

@@ -10,7 +10,7 @@ import {
   siLanggraph, siLaravel, siLinux, siMediapipe, siMeta, siMinio, siModelcontextprotocol, siN8n, siNestjs,
   siNextdotjs, siNginx, siNodedotjs, siNumpy, siOllama, siOpencv, siPandas, siPm2, siPostgresql, siPostman, siPrisma,
   siPuppeteer, siPython, siReact, siReactquery, siScikitlearn, siSqlite, siSupabase, siSwagger, siTailwindcss,
-  siTensorflow, siThreedotjs, siTypescript, siVercel, siVite, siVitest, siVuedotjs, siWhatsapp, siZod,
+  siTensorflow, siThreedotjs, siTypescript, siVercel, siVite, siVitest, siVuedotjs, siWhatsapp, siZod, siRedis, siRust, siOpencode,
 } from 'simple-icons';
 import { glyphs } from './glyphs';
 
@@ -85,6 +85,13 @@ const LOGOS: Record<string, Logo> = {
   Puppeteer: si(siPuppeteer),
   Meta: si(siMeta),
   WhatsApp: si(siWhatsapp),
+  Redis: si(siRedis),
+  Rust: si(siRust),
+  OpenCode: si(siOpencode),
+  Codex: { kind: 'body', body: glyphs.openai, hex: '#10a37f' },
+  Antigravity: { kind: 'body', body: glyphs.antigravity, hex: '#3186ff' },
+  'Power BI': { kind: 'body', body: glyphs.powerbi, hex: '#f2c811' },
+  'Linux (arch btw)': { kind: 'body', body: glyphs.tux, hex: '#fcc624' },
 };
 
 /** Glifo de dos letras para lo que no tiene logo: "RAG y embeddings" → "RA". */

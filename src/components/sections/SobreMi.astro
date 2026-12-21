@@ -35,10 +35,13 @@ const ticks = ['0 m', '10', '20', '30', '35 km'];
       <p class="about-line" data-reveal set:html={sobreMi.short} />
       <dl class="ab-facts" data-reveal>
         {sobreMi.facts.map((f) => (
-          <div><dt>{f.k}</dt><dd><strong>{f.v}</strong><span>{f.d}</span></dd></div>
+          <div><dt>{f.k}</dt><dd><strong set:html={f.v} /><span>{f.d}</span></dd></div>
         ))}
       </dl>
-      <p class="ab-ev" data-reveal><b>Me encuentras en</b> · {sobreMi.events.join(' · ')}</p>
+      <div class="ab-ev" data-reveal>
+        <p>Me encuentras en eventos de</p>
+        <ul>{sobreMi.events.map((e) => <li>{e}</li>)}</ul>
+      </div>
     </div>
   </div>
 </section>

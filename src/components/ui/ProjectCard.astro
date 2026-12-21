@@ -2,6 +2,7 @@
 import type { Project } from '../../data/profile';
 import StackLogos from './StackLogos.astro';
 import SkillChip from './SkillChip.astro';
+import ArchDiagram from './ArchDiagram.astro';
 
 /**
  * Un proyecto, igual en la portada y en la página de proyectos. Se abre en la
@@ -51,9 +52,10 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
     </div>
   </div>
   <div class="work-detail">
-    <p class="pj-role"><b>Mi rol:</b> {p.role}</p>
     {p.paragraphs.map((html) => <p set:html={html} />)}
-    <dl class="stats">{p.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}</dl>
+    <h4 class="pd-h">Cómo está construido</h4>
+    <ArchDiagram d={p.diagram} />
+    {p.build.map((html) => <p set:html={html} />)}
     {p.sources && (
       <div class="pd-sources">
         <p class="pd-sources-k">{p.sources.length} repositorios, un solo proyecto</p>
@@ -65,11 +67,6 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
           </a>
         ))}
       </div>
-    )}
-    {p.architecture && (
-      <p class="arch" aria-label="Arquitectura">
-        {p.architecture.map((step, k) => <Fragment>{k > 0 && <i>→</i>}<span>{step}</span></Fragment>)}
-      </p>
     )}
     <div class="pd-stack">{p.stack.map((n) => <SkillChip name={n} />)}</div>
     {p.links && (

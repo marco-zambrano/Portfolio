@@ -11,7 +11,6 @@ import { brandVars } from '../../data/logos';
 const COLS = [['ia', 'backend'], ['db', 'devops', 'tools'], ['frontend', 'datos']];
 const byId = new Map(skillsAll.map((g) => [g.id, g]));
 const cols = COLS.map((ids) => ids.map((id) => byId.get(id)!));
-const no = new Map(cols.flat().map((g, i) => [g.id, String(i + 1).padStart(2, '0')]));
 ---
 <section id="habilidades" data-name="Habilidades">
   <div class="wrap">
@@ -25,7 +24,6 @@ const no = new Map(cols.flat().map((g, i) => [g.id, String(i + 1).padStart(2, '0
           {col.map((g) => (
             <section class="skg" data-reveal>
               <div class="skg-head">
-                <p class="sk-no">{no.get(g.id)}</p>
                 <h3>{g.title}</h3>
                 <p>{g.lede}</p>
               </div>

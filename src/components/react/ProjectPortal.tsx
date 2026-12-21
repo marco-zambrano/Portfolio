@@ -27,8 +27,19 @@ export default function ProjectPortal() {
       const index = Number(card.dataset.portal) || 0;
       const name = card.querySelector('h3')?.textContent ?? '';
       const clone = card.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll<HTMLElement>('[style]').forEach((n) => n.removeAttribute('style'));
+      // Fuera los estilos que dejan las animaciones de la tarjeta; se quedan los
+      // que llevan el color de una marca (--brand), que son parte del contenido.
+      clone.querySelectorAll<SVGElement | HTMLElement>('[style]').forEach((n) => {
+        if (!n.style.getPropertyValue('--brand')) n.removeAttribute('style');
+      });
       clone.querySelectorAll('[data-portal-hint]').forEach((n) => n.remove());
+      // Sin captura, la portada del modal sería un recuadro negro: se quita y el
+      // premio, si lo hay, pasa a la línea de contexto.
+      if (!card.classList.contains('has-shot')) {
+        const award = clone.querySelector('.pj-award');
+        if (award) clone.querySelector('.pj-top')?.prepend(award);
+        clone.querySelector('.pj-img')?.remove();
+      }
       document.documentElement.classList.add('portal-open');
       getLenis()?.stop();
       emitPortal({

@@ -1,0 +1,75 @@
+---
+import type { Diagram } from '../../data/profile';
+import Logo from './Logo.astro';
+
+/**
+ * Diagrama de cómo está construido un proyecto: capas de arriba abajo, cada
+ * una con sus piezas, y entre capas una flecha que dice qué viaja por ahí.
+ * Un marco punteado opcional agrupa varias capas (Docker Compose, una red…).
+ * Es HTML y CSS, sin JavaScript: se lee igual en pantalla chica.
+ */
+interface Props {
+  d: Diagram;
+}
+const { d } = Astro.props;
+const last = d.lanes.length - 1;
+const f = d.frame;
+const groups: { from: number; to: number; framed: boolean }[] = f
+  ? [
+      { from: 0, to: f.from - 1, framed: false },
+      { from: f.from, to: f.to, framed: true },
+      { from: f.to + 1, to: last, framed: false },
+    ].filter((g) => g.from <= g.to)
+  : [{ from: 0, to: last, framed: false }];
+---
+{(() => {
+  const lane = (i: number) => {
+    const l = d.lanes[i];
+    return (
+      <div class="dg-lane">
+        <p class="dg-k">{l.label}</p>
+        <ul class={`dg-nodes c${l.nodes.length > 4 ? 3 : l.nodes.length}`}>
+          {l.nodes.map((n) => (
+            <li class="dg-n">
+              {n.logo ? <Logo name={n.logo} /> : <span class="dg-dot" aria-hidden="true"></span>}
+              <b>{n.name}</b>
+              {n.note && <small>{n.note}</small>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+  const via = (i: number) =>
+    i < last && (
+      <div class={`dg-via${d.lanes[i].both ? ' is-both' : ''}`} aria-hidden={d.lanes[i].via ? undefined : 'true'}>
+        <span class="dg-line"></span>
+        {d.lanes[i].via && <span class="dg-tag">{d.lanes[i].via}</span>}
+      </div>
+    );
+  const body = (from: number, to: number) => {
+    const out = [];
+    for (let i = from; i <= to; i++) {
+      out.push(lane(i));
+      if (i < to) out.push(via(i));
+    }
+    return out;
+  };
+  return (
+    <figure class="dg" aria-label="Diagrama de arquitectura">
+      {groups.map((g) => (
+        <Fragment>
+          {g.framed ? (
+            <div class="dg-frame">
+              <span class="dg-frame-k">{f!.label}</span>
+              {body(g.from, g.to)}
+            </div>
+          ) : (
+            body(g.from, g.to)
+          )}
+          {via(g.to)}
+        </Fragment>
+      ))}
+    </figure>
+  );
+})()}
