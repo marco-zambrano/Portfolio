@@ -556,13 +556,13 @@ export type SkillGroup = { id: string; title: string; lede: string; items: strin
 /** Portada: lo más pedido de cada área. */
 /** Habilidades: todo el stack por área, en la portada. */
 export const skillsAll: SkillGroup[] = [
-  { id: 'ia', title: 'IA y LLM', lede: 'Diseño agentes que usan herramientas reales, buscan en tus datos y se pueden evaluar.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Hugging Face', 'Ollama', 'n8n', 'RAG', 'Embeddings', 'Tool use', 'Multiagente', 'Evaluaciones'] },
+  { id: 'ia', title: 'IA y LLM', lede: 'Diseño agentes que usan herramientas reales, buscan en tus datos y se pueden evaluar.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Ollama', 'n8n', 'RAG', 'Embeddings', 'Tool use', 'Multiagente', 'Evaluaciones'] },
   { id: 'backend', title: 'Backend y APIs', lede: 'Servicios tipados, contratos claros y permisos aplicados en el servidor.', items: ['Node.js', 'NestJS', 'FastAPI', 'Express', 'Go', 'Rust', 'GraphQL', 'Swagger', 'WebSockets', 'Prisma'] },
   { id: 'db', title: 'Datos y almacenamiento', lede: 'Esquemas versionados, migraciones y seguridad por fila.', items: ['PostgreSQL', 'Supabase', 'Redis', 'SQLite', 'MinIO'] },
   { id: 'frontend', title: 'Frontend', lede: 'La capa que la gente toca: rápida, accesible y con movimiento que explica.', items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Angular', 'Astro', 'Vite', 'Tailwind CSS', 'Three.js', 'GSAP', 'Expo'] },
   { id: 'datos', title: 'Data science y ML', lede: 'De los datos crudos a un modelo que se puede medir.', items: ['Python', 'pandas', 'NumPy', 'scikit-learn', 'TensorFlow', 'Keras', 'OpenCV', 'MediaPipe', 'Jupyter', 'Power BI'] },
   { id: 'devops', title: 'DevOps y nube', lede: 'Contenedores reproducibles y pipelines que prueban y despliegan solos.', items: ['Docker', 'GitHub Actions', 'CI/CD', 'Linux (arch btw)', 'Nginx', 'Vercel', 'PM2', 'Git', 'GitHub'] },
-  { id: 'tools', title: 'Herramientas y pruebas', lede: 'Lo que uso a diario para ir rápido sin romper nada.', items: ['Claude Code', 'Codex', 'OpenCode', 'Cursor', 'Antigravity', 'Figma', 'Postman', 'Vitest', 'Jest', 'Puppeteer'] },
+  { id: 'tools', title: 'Herramientas y pruebas', lede: 'Lo que uso a diario para ir rápido sin romper nada.', items: ['Claude Code', 'Codex', 'OpenCode', 'Cursor', 'Antigravity', 'Figma', 'Postman', 'Jest', 'Puppeteer'] },
 ];
 
 /* --------------------------------------------------------------- experiencia */
