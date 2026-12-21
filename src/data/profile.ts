@@ -9,7 +9,7 @@ export const profile = {
   initials: 'MZ',
   status: 'Ecuador · remoto · tiempo completo, medio tiempo o freelance',
   intro:
-    'Desarrollador frontend, DevOps y agentes de IA. Construyo productos completos: desde el píxel que ves hasta la infraestructura y los agentes que los mantienen vivos.',
+    'Desarrollador FullStack, DevOps y agentes de IA. Construyo productos completos: desde el píxel que ves hasta la infraestructura y los agentes que los mantienen vivos.',
   email: 'marcoadrianzambra@gmail.com',
   github: 'https://github.com/marco-zambrano',
   linkedin: 'https://www.linkedin.com/in/marco-zambrano-4a2b1523a/' as string | null,
