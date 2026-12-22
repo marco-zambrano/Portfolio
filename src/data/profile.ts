@@ -210,7 +210,7 @@ export const projects: Project[] = [
     featured: true,
     paragraphs: [
       'Un juego de correr infinito con estética cyberpunk que no usa teclado: saltas en la vida real para saltar y doblas el torso para agacharte. La cámara web hace de mando.',
-      'Hay cactus y computadoras que se saltan, drones bajos que también, y drones altos que obligan a agacharse. La velocidad sube con el tiempo, la meta está en 250 puntos y el mejor puntaje de cada jugador queda guardado.',
+      'Hay cactus y computadoras que se saltan, drones bajos que también, y drones altos que obligan a agacharse. La velocidad sube con el tiempo, la meta está en 750 puntos y el mejor puntaje de cada jugador queda guardado.',
     ],
     build: [
       'OpenCV captura la cámara y MediaPipe Pose ubica hombros, cadera y rodillas en cada cuadro. El juego no trabaja con posiciones absolutas: arranca con una calibración de tres segundos en la que mide al jugador quieto, y desde esa línea base compara cada movimiento, así funciona igual para alguien alto o bajo, cerca o lejos de la cámara.',
@@ -229,7 +229,7 @@ export const projects: Project[] = [
         ] },
         { label: 'Juego', via: 'puntaje final', nodes: [
           { name: 'Máquina de estados', logo: 'Python', note: 'intro → calibración → juego' },
-          { name: 'Obstáculos y colisiones', logo: 'Python', note: '4 tipos, velocidad creciente, meta en 250' },
+          { name: 'Obstáculos y colisiones', logo: 'Python', note: '4 tipos, velocidad creciente, meta en 750' },
         ] },
         { label: 'Datos', nodes: [
           { name: 'SQLite', logo: 'SQLite', note: 'récord de cada jugador' },
