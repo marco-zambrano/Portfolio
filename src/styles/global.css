@@ -146,6 +146,20 @@ p{margin:0 0 1em}
 .hero .hint{margin-top:clamp(28px,6vh,64px);font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;opacity:.75}
 .hero .hint i{width:1.5px;height:34px;background:var(--ink);position:relative;overflow:hidden}
 .hero .hint i::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--molten);animation:drip 1.8s ease-in infinite}
+/* entrada: en CSS para que el texto nazca escondido desde el primer cuadro y no parpadee al cargar el JS */
+@media(prefers-reduced-motion:no-preference){
+.hero h1 .ln>span{animation:hero-rise 1.3s cubic-bezier(.16,1,.3,1) .35s backwards}
+.hero h1 .ln+.ln>span{animation-delay:.47s}
+.hero .wrap>:not(h1){animation:hero-in 1s cubic-bezier(.165,.84,.44,1) .7s backwards}
+.hero .wrap>.lede{animation-delay:.78s}
+.hero .wrap>.cta{animation-delay:.86s}
+.hero .wrap>.hero-mail{animation-delay:.94s}
+.hero .wrap>.hint{animation-delay:1.02s}
+/* en el viaje entre páginas espera a que se abra la tinta */
+html.tp-in:not(.tp-open) .hero .wrap *{animation-play-state:paused}
+}
+@keyframes hero-rise{from{transform:translateY(110%)}}
+@keyframes hero-in{from{transform:translateY(24px);opacity:0}}
 @keyframes drip{to{top:110%}}
 
 
