@@ -40,7 +40,7 @@ src/
 ├── components/
 │   ├── sections/*.astro       Secciones estáticas (sin JavaScript)
 │   └── react/*.tsx            Islas: Scene3D, Atmosphere, SmoothScroll, ScrollAnimations,
-│                              AgentTerminal, CopyEmail, Loader, DepthGauge
+│                              AgentTerminal, CopyEmail, DepthGauge
 ├── lib/
 │   ├── motion.ts              GSAP, Lenis compartido y media queries
 │   ├── atmosphere.ts          Color del fondo según el scroll y tono del texto

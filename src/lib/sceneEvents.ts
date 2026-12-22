@@ -1,5 +1,5 @@
 /**
- * Canal mínimo entre la escena 3D y otras islas (loader, medidor, portal de proyectos).
+ * Canal mínimo entre la escena 3D y otras islas (medidor, portal de proyectos).
  * Cada isla es un bundle independiente, así que se comunican con eventos de window.
  */
 export type DepthDetail = {

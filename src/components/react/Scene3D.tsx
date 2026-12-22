@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createWorld } from '../../scene/world';
 import { isSmallScreen, scrollPosition } from '../../lib/motion';
-import { markSceneReady } from '../../lib/sceneEvents';
+import { markSceneReady, onSceneReady } from '../../lib/sceneEvents';
 
 /**
  * Lienzo WebGL fijo detrás de la página. La cámara baja por los estratos según
@@ -30,7 +30,12 @@ export default function Scene3D() {
       fallback(err instanceof Error ? err.message : String(err));
       return;
     }
-    return () => world.dispose();
+    const el = canvas.current;
+    const off = onSceneReady(() => el.classList.add('on'));
+    return () => {
+      off();
+      world.dispose();
+    };
   }, []);
 
   return <canvas id="gl" ref={canvas} aria-hidden="true" />;

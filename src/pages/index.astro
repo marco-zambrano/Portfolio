@@ -7,7 +7,6 @@ import Agente from '../components/sections/Agente.astro';
 import Proyectos from '../components/sections/Proyectos.astro';
 import SobreMi from '../components/sections/SobreMi.astro';
 import Contacto from '../components/sections/Contacto.astro';
-import Loader from '../components/react/Loader';
 import DepthGauge from '../components/react/DepthGauge';
 import Scene3D from '../components/react/Scene3D';
 import Atmosphere from '../components/react/Atmosphere';
@@ -17,7 +16,6 @@ import ProjectPortal from '../components/react/ProjectPortal';
 ---
 <Layout>
   <a class="skip" href="#muestras">Saltar al contenido</a>
-  <Loader client:load />
   <Scene3D client:only="react" />
   <Nav home />
   <DepthGauge client:load />
