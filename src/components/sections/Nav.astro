@@ -4,7 +4,8 @@ import Icon from '../ui/Icon.astro';
 
 /**
  * Barra superior: las páginas (proyectos, experiencia, competencias, eventos)
- * con ↗, porque cambian de página. En móvil, un menú.
+ * con ↗, porque cambian de página. En móvil, un menú. El botón del sol y la
+ * luna cambia el tema (lib/themeSwitch.ts).
  */
 interface Props {
   /** En la portada las secciones se enlazan con #ancla (scroll suave). */
@@ -26,6 +27,13 @@ const { home = false, current } = Astro.props;
     {profile.linkedin && <a class="nav-ic" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
     {profile.instagram && <a class="nav-ic" href={profile.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>}
     {profile.whatsapp && <a class="nav-ic" href={profile.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>}
+    <button class="nav-ic nav-theme" type="button" aria-label="Tema oscuro" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <mask id="moon"><rect width="24" height="24" fill="#fff" /><circle class="th-bite" cx="17" cy="7" r="7.5" fill="#000" /></mask>
+        <circle class="th-core" cx="12" cy="12" r="8.5" mask="url(#moon)" />
+        <path class="th-rays" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7" />
+      </svg>
+    </button>
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
   </div>
 </nav>
@@ -41,6 +49,21 @@ const { home = false, current } = Astro.props;
 </div>
 
 <script>
+  import { getTheme } from '../../lib/theme';
+  import { switchTheme, syncTheme } from '../../lib/themeSwitch';
+
+  // Tema claro / oscuro
+  const themeBtn = document.querySelector<HTMLButtonElement>('.nav-theme')!;
+  const mark = () => themeBtn.setAttribute('aria-pressed', String(getTheme() === 'dark'));
+  mark();
+  addEventListener('theme:change', mark);
+  addEventListener('storage', syncTheme);
+  addEventListener('pageshow', (e) => e.persisted && syncTheme());
+  themeBtn.addEventListener('click', () => {
+    const r = themeBtn.getBoundingClientRect();
+    switchTheme(r.left + r.width / 2, r.top + r.height / 2);
+  });
+
   // Menú móvil
   const btn = document.querySelector<HTMLButtonElement>('.nav-menu');
   const menu = document.getElementById('mnav');

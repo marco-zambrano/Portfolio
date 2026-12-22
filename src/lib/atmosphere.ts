@@ -1,14 +1,22 @@
+import type { Theme } from './theme';
+
 /**
  * Color del fondo según cuánto se ha recorrido la página (0 = portada, 1 = final).
- * Siempre en tonos arena: se entibia apenas hacia el final (el núcleo).
+ * En tonos arena (o en tinta, con el tema oscuro): se entibia apenas hacia el final (el núcleo).
  * Lo usan la escena 3D (fondo y niebla) y la isla Atmosphere (fondo del body y tono del texto).
  */
-const STOPS: [number, [number, number, number]][] = [
-  // Concepto pozo: siempre claro; solo se entibia un poco al acercarse al núcleo
+type Stop = [number, [number, number, number]];
+const LIGHT: Stop[] = [
   [0, hex('#e8e0d0')],
   [0.55, hex('#e7dccb')],
   [0.85, hex('#e8dccb')],
   [1, hex('#e9d9c6')],
+];
+const DARK: Stop[] = [
+  [0, hex('#1b1612')],
+  [0.55, hex('#1c1511')],
+  [0.85, hex('#1f1510')],
+  [1, hex('#24160f')],
 ];
 
 function hex(h: string): [number, number, number] {
@@ -17,7 +25,8 @@ function hex(h: string): [number, number, number] {
 }
 
 /** Color RGB (0-255) del fondo para un progreso dado. */
-export function backgroundAt(p: number): [number, number, number] {
+export function backgroundAt(p: number, theme: Theme): [number, number, number] {
+  const STOPS = theme === 'dark' ? DARK : LIGHT;
   p = Math.min(1, Math.max(0, p));
   let i = 0;
   while (i < STOPS.length - 2 && p > STOPS[i + 1][0]) i++;

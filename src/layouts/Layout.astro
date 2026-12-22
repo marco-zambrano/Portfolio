@@ -28,6 +28,12 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#e8e0d0" />
+    <script is:inline>
+      // Antes del primer cuadro: el claro es el predeterminado y el oscuro solo entra si se eligió
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href={favicon} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

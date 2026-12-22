@@ -39,7 +39,9 @@
 </script>
 
 <script>
+  import { ahead, cover, drawRings, easeInOut, inkEdge } from '../../lib/ink';
   import { emitQuake, onSceneReady } from '../../lib/sceneEvents';
+  import { getTheme } from '../../lib/theme';
 
   declare global {
     interface Window {
@@ -54,7 +56,6 @@
     '/competencias': 'Competencias',
     '/eventos': 'Eventos',
   };
-  const INK = '#1b1612';
   const ACC = '255,90,31';
   const OUT_MS = 520;
   const IN_MS = 560;
@@ -78,7 +79,6 @@ const HOLD_MS = 150;
   /** La llegada en curso. Si se hace clic antes de que termine, la salida la corta. */
   let arrival: { stop: () => void } | null = null;
 
-  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const easeIn = (t: number) => t * t * t * t;
   const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -88,43 +88,22 @@ const HOLD_MS = 150;
     cv.height = innerHeight * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  /** Radio que cubre toda la pantalla desde (px, py), con margen para el borde vivo. */
-  const cover = (px: number, py: number) => Math.hypot(Math.max(px, innerWidth - px), Math.max(py, innerHeight - py)) * 1.18;
-
-  /** Mancha de tinta: un círculo con el borde ondulado por tres armónicos que giran. */
+  /** Mancha de tinta del color del velo. */
   function blob(px: number, py: number, r: number, t: number, wob: number) {
     if (r <= 0.5) return;
-    const N = 120;
     g.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const a = (i / N) * Math.PI * 2;
-      const k = 1 + wob * (0.05 * Math.sin(3 * a + t * 2.1) + 0.035 * Math.sin(5 * a - t * 2.7 + 1.3) + 0.02 * Math.sin(8 * a + t * 3.4 + 2.1));
-      const x = px + Math.cos(a) * r * k;
-      const y = py + Math.sin(a) * r * k;
-      i ? g.lineTo(x, y) : g.moveTo(x, y);
-    }
+    inkEdge(px, py, r, t, wob).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     g.closePath();
-    g.fillStyle = INK;
+    // La tinta del velo; sobre fondo oscuro lleva un filo de acento para que se vea avanzar
+    g.fillStyle = getComputedStyle(root).getPropertyValue('--veil');
     g.fill();
-  }
-  /** Anillos finos de acento: los estratos que corren delante de la tinta. */
-  function rings(px: number, py: number, rs: number[], alpha: number, t: number) {
-    rs.forEach((r, i) => {
-      if (r <= 1) return;
-      g.beginPath();
-      const N = 96;
-      for (let j = 0; j <= N; j++) {
-        const a = (j / N) * Math.PI * 2;
-        const k = 1 + 0.02 * Math.sin(4 * a + t * 2 + i);
-        const x = px + Math.cos(a) * r * k;
-        const y = py + Math.sin(a) * r * k;
-        j ? g.lineTo(x, y) : g.moveTo(x, y);
-      }
-      g.strokeStyle = `rgba(${ACC},${alpha * (1 - i * 0.28)})`;
-      g.lineWidth = 1.6 - i * 0.35;
+    if (getTheme() === 'dark') {
+      g.strokeStyle = `rgba(${ACC},.8)`;
+      g.lineWidth = 1.5;
       g.stroke();
-    });
+    }
   }
+  const rings = (px: number, py: number, rs: number[], alpha: number, t: number) => drawRings(g, px, py, rs, alpha, t);
 
   function play(fn: (k: number, t: number) => void, ms: number) {
     cancelAnimationFrame(raf);
@@ -251,7 +230,7 @@ const HOLD_MS = 150;
     play((k, t) => {
       const r = R * easeInOut(k);
       // Los anillos van delante del borde y se apagan al final
-      rings(cx, cy, [r * 1.08 + 14, r * 1.17 + 26, r * 1.27 + 40], 1 - k * 0.8, t);
+      rings(cx, cy, ahead(r), 1 - k * 0.8, t);
       blob(cx, cy, r, t, 1.4 - k * 0.6);
     }, OUT_MS).then(nav);
     // Si la pestaña frena los cuadros de animación, se navega igual

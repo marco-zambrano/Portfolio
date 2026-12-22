@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ACC, INK } from '../palette';
+import { ACC, themed } from '../palette';
 import { LENGTH, TUBE_R, type Path } from './path';
 
 const RING_STEP = 2.6;
@@ -18,7 +18,8 @@ export function lineUniforms() {
     uT: { value: 0 },
     uCam: { value: new THREE.Vector3() },
     uBg: { value: new THREE.Color('#e8e0d0') },
-    uInk: { value: INK.clone() },
+    uInk: themed.uInk,
+    uDark: themed.uDark,
     uAcc: { value: ACC.clone() },
     uFogD: { value: 0.02 },
     uB: { value: new Array<number>(MAX_B).fill(-1e5) },
@@ -34,7 +35,7 @@ export type LineUniforms = ReturnType<typeof lineUniforms>;
 
 /** Trozos de GLSL comunes: niebla hacia el fondo y lado del texto más suave. */
 export const LINE_GLSL = /* glsl */ `
-uniform float uT,uFogD,uCamS,uWave,uWaveA,uScrim,uOut;uniform vec3 uCam,uBg,uInk,uAcc;uniform vec2 uRes;
+uniform float uDark,uT,uFogD,uCamS,uWave,uWaveA,uScrim,uOut;uniform vec3 uCam,uBg,uInk,uAcc;uniform vec2 uRes;
 uniform float uB[${MAX_B}];
 float boundary(float s){float b=0.;${Array.from({ length: MAX_B }, (_, k) => `b=max(b,exp(-abs(s-uB[${k}])*.9));`).join('')}return b;}
 float fogOf(vec3 w){float d=length(w-uCam);return 1.-exp(-pow(uFogD*d,2.));}
@@ -130,7 +131,7 @@ export function createTunnel(scene: THREE.Scene, path: Path, u: LineUniforms) {
       float front=exp(-pow(ahead*.085,2.));
       float w=vW8;
       float acc=${isCopy ? 'w' : 'max(b,w)'};
-      float k=${isCopy ? 'w*(1.-abs(vO)*.25)' : 'mix(.42,.2,vK)*(1.-acc)+acc'};
+      float k=${isCopy ? 'w*(1.-abs(vO)*.25)' : 'mix(mix(.42,.2,vK),mix(.13,.06,vK),uDark)*(1.-acc)+acc'};
       vec3 c=mix(uInk,uAcc,acc);
       c=mix(c,vec3(1.,.8,.55),front*uWaveA*.55);
       float a=k*(1.-fogOf(vW))*textSide();

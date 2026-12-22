@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { backgroundAt, isDark, pageProgress } from '../../lib/atmosphere';
 import { scrollPosition } from '../../lib/motion';
+import { getTheme } from '../../lib/theme';
 import { createDepthModel } from '../../lib/geology';
 import { emitDepth, emitQuake } from '../../lib/sceneEvents';
 
@@ -26,6 +27,7 @@ export default function Atmosphere() {
     const ro = new ResizeObserver(remeasure);
     ro.observe(document.body);
     addEventListener('load', remeasure);
+    addEventListener('theme:change', remeasure);
 
     let lastKey = '';
     let raf = 0;
@@ -39,7 +41,7 @@ export default function Atmosphere() {
       if (scroll === lastScroll) return;
       lastScroll = scroll;
       const p = pageProgress(scroll);
-      const rgb = backgroundAt(p);
+      const rgb = backgroundAt(p, getTheme());
       const key = rgb.join(',');
       if (key !== lastKey) {
         lastKey = key;
@@ -70,6 +72,7 @@ export default function Atmosphere() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       removeEventListener('load', remeasure);
+      removeEventListener('theme:change', remeasure);
       removeEventListener('click', onClick);
     };
   }, []);

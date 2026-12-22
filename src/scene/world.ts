@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import type { SceneContext } from './types';
 import { markSceneReady, type PortalDetail, type QuakeDetail } from '../lib/sceneEvents';
 import { backgroundAt, pageProgress } from '../lib/atmosphere';
+import { getTheme, switching } from '../lib/theme';
 import { createDepthModel, LAYERS } from '../lib/geology';
 import { clamp01, createRenderer, damp, disposeScene, lerp, reducedMotion, smooth } from './kit';
 import { createSurface } from './layers/surface';
+import { paint } from './palette';
 import { createPath, LENGTH } from './pozo/path';
 import { createTunnel, lineUniforms } from './pozo/lines';
 import { createCore, createStrata, OUT_DIR } from './pozo/strata';
@@ -65,6 +67,19 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   const tunnel = createTunnel(scene, path, u);
   const strata = createStrata(scene, path, u);
   const core = createCore(scene, path, u);
+
+  /** Dibuja la escena con los colores del tema actual. */
+  const draw = () => {
+    const theme = getTheme();
+    // Fondo: arena (o tinta) que se entibia muy poco hacia el núcleo
+    const rgb = backgroundAt(pageProgress(getScroll()), theme);
+    bg.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
+    paint(theme);
+    strata.paint(theme);
+    renderer.render(scene, camera);
+  };
+  // En el acto, sin esperar al siguiente cuadro: la página nueva se descubre ya con su fondo
+  addEventListener('theme:change', draw);
 
   const depth = createDepthModel();
   const entry = () => innerHeight * 0.9;
@@ -160,6 +175,11 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
+    // Durante el cambio de tema la escena se queda quieta y deja la GPU libre
+    if (switching.active) {
+      last = now;
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     T += reduced ? 0 : dt;
@@ -192,10 +212,6 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     camera.position.copy(pos);
     camera.lookAt(look);
 
-    // Fondo: arena que se entibia muy poco hacia el núcleo
-    const rgb = backgroundAt(pageProgress(scroll));
-    bg.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
-
     wave.s += wave.speed * dt;
     wave.a = damp(wave.a, 0, 0.55, dt);
     u.uWave.value = wave.s;
@@ -213,7 +229,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
     surface.setVisible(camera.position.y > -60);
     surface.update({ T, dt, cy: camera.position.y, scroll, velocity: 0, camera, pointer });
 
-    renderer.render(scene, camera);
+    draw();
     if (first) {
       first = false;
       markSceneReady();
@@ -230,6 +246,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
       removeEventListener('scene:portal', onPortal);
       removeEventListener('scene:quake', onQuake);
       ro.disconnect();
+      removeEventListener('theme:change', draw);
       disposeScene(scene);
       renderer.dispose();
     },

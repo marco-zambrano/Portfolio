@@ -14,6 +14,7 @@
 <script>
   import { NOISE } from '../../scene/shaders';
   import { markSceneReady } from '../../lib/sceneEvents';
+  import { getTheme, switching } from '../../lib/theme';
 
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.terrain');
   const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -27,22 +28,23 @@
     const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs = /* glsl */ `#extension GL_OES_standard_derivatives : enable
       precision highp float;
-      uniform vec2 uRes,uMouse,uFocus;uniform float uT,uScale,uZoom,uMouseA,uFade;
+      uniform vec2 uRes,uMouse,uFocus;uniform float uT,uScale,uZoom,uMouseA,uFade,uDark;
       ${NOISE}
       // Solo el ruido del terreno de la portada, sin cráter: curvas sueltas, sin anillos
       float fbm4(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+17.1;a*=.5;}return v;}
       float terrain(vec2 p,float t){return fbm4(p*.045+vec2(0.,t*.012))*11.-5.5;}
-      const vec3 SAND=vec3(.910,.878,.816);const vec3 INK=vec3(.106,.086,.071);const vec3 ACC=vec3(1.,.353,.122);
+      const vec3 SAND=vec3(.910,.878,.816);const vec3 INK=vec3(.106,.086,.071);const vec3 ACC=vec3(1.,.353,.122);const vec3 BONE=vec3(.937,.906,.855);
       void main(){
         vec2 px=uFocus+(gl_FragCoord.xy-uFocus)/uZoom;
         vec2 p=(px-uRes*.5)*uScale;
         float h=terrain(p,uT);
         float md=length(p-uMouse);
         h+=sin(md*.85-uT*3.2)*.375*exp(-md*.22)*uMouseA;
+        vec3 bg=mix(SAND,INK,uDark),ink=mix(INK,BONE,uDark);
         float k=h*.58;float ln=1.-min(abs(fract(k)-.5)/fwidth(k),1.);
         float k2=h*.145;float mj=1.-min(abs(fract(k2)-.5)/fwidth(k2)*.55,1.);
         float near=exp(-md*md/40.)*uMouseA;
-        vec3 col=mix(SAND,INK,clamp(ln*.12+mj*.17,0.,1.)*uFade);
+        vec3 col=mix(bg,ink,clamp(ln*.12+mj*.17,0.,1.)*uFade);
         col=mix(col,ACC,clamp((ln*.75+mj*.5)*near,0.,1.)*uFade);
         gl_FragColor=vec4(col,1.);
       }`;
@@ -63,7 +65,7 @@
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const u = { res: U('uRes'), mouse: U('uMouse'), focus: U('uFocus'), t: U('uT'), scale: U('uScale'), zoom: U('uZoom'), mouseA: U('uMouseA'), fade: U('uFade') };
+    const u = { res: U('uRes'), mouse: U('uMouse'), focus: U('uFocus'), t: U('uT'), scale: U('uScale'), zoom: U('uZoom'), mouseA: U('uMouseA'), fade: U('uFade'), dark: U('uDark') };
 
     // Tamaño: densidad de píxeles limitada para que el costo no crezca con pantallas grandes
     let W = 0, H = 0, dpr = 1, scale = 1;
@@ -113,6 +115,7 @@
       gl.uniform1f(u.zoom, zoom);
       gl.uniform1f(u.mouseA, mouseA);
       gl.uniform1f(u.fade, fade);
+      gl.uniform1f(u.dark, getTheme() === 'dark' ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -122,6 +125,11 @@
     let tick = 0;
     const loop = (now: number) => {
       requestAnimationFrame(loop);
+      // Durante el cambio de tema se queda quieto y deja la GPU libre
+      if (switching.active) {
+        last = now;
+        return;
+      }
       tick++;
       // Cada cuadro mientras el mouse se mueve o hay transición; si no, la deriva lenta
       // del terreno se dibuja a un tercio (o a la mitad con el mouse quieto encima)
@@ -141,6 +149,8 @@
     };
 
     addEventListener('resize', resize);
+    // En el acto: la página nueva se descubre ya con su fondo
+    addEventListener('theme:change', () => frame(performance.now(), 0));
     resize();
     requestAnimationFrame(loop);
 

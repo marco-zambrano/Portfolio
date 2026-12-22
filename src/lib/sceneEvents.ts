@@ -40,6 +40,8 @@ declare global {
     'scene:portal': CustomEvent<PortalDetail>;
     'scene:travel': CustomEvent<TravelDetail>;
     'scene:quake': CustomEvent<QuakeDetail>;
+    /** El tema ya cambió en el DOM (<html data-theme>): quien dibuja sus propios colores redibuja en el acto. */
+    'theme:change': Event;
   }
 }
 

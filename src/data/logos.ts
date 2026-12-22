@@ -113,13 +113,22 @@ const lum = (hex: string) => {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
 
+const CARD_DARK = lum('#26201b');
+/** Aclara un color hasta que contraste 3:1 con una tarjeta oscura. */
+const lift = (hex: string) => {
+  let c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const str = () => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  while ((lum(str()) + 0.05) / (CARD_DARK + 0.05) < 3) c = c.map((v) => Math.min(255, Math.ceil(v + (255 - v) * 0.08)));
+  return str();
+};
 /**
  * Variables CSS con el color de la marca: --brand sobre fondo claro y
- * --brand-d sobre fondo oscuro (las marcas casi negras pasan a hueso ahí).
+ * --brand-d sobre fondo oscuro (las marcas casi negras pasan a hueso ahí, y las
+ * muy apagadas se aclaran).
  */
 export const brandVars = (name: string) => {
   const l = LOGOS[name];
   if (!l || l.kind === 'mono') return '';
-  const dark = lum(l.hex) < 0.04 ? '#efe7da' : l.hex;
+  const dark = lum(l.hex) < 0.04 ? '#efe7da' : lift(l.hex);
   return `--brand:${l.hex};--brand-d:${dark}`;
 };

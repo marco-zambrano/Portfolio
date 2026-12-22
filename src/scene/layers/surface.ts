@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { NOISE, TERRAIN } from '../shaders';
-import { ACC, INK, SAND } from '../palette';
+import { ACC, themed } from '../palette';
 import type { Layer, SceneContext } from '../types';
 
 /**
@@ -18,21 +18,21 @@ export function createSurface(ctx: SceneContext): Layer & { setCut(z: number): v
     geo,
     new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
-      uniforms: { ...ctx.uniforms, ...ctx.fogUniforms, uMouse: { value: mouse }, uCut: { value: 999 }, uHole: { value: 0 }, uSand: { value: SAND }, uInk: { value: INK }, uAcc: { value: ACC } },
+      uniforms: { ...ctx.uniforms, ...ctx.fogUniforms, uMouse: { value: mouse }, uCut: { value: 999 }, uHole: { value: 0 }, ...themed, uAcc: { value: ACC } },
       vertexShader: /* glsl */ `${NOISE}${TERRAIN}
       uniform float uT;uniform vec2 uMouse;varying float vH;varying float vD;varying vec2 vXZ;
       void main(){vec3 p=position;
         float h=terrain(p.xz,uT);
         float md=length(p.xz-uMouse);h+=sin(md*.85-uT*3.2)*.75*exp(-md*.11);
         p.y=h;vH=h;vXZ=p.xz;vec4 mv=modelViewMatrix*vec4(p,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
-      fragmentShader: /* glsl */ `uniform vec3 uFog,uSand,uInk,uAcc;uniform float uFogD,uT,uCut,uHole;varying float vH;varying float vD;varying vec2 vXZ;
+      fragmentShader: /* glsl */ `uniform vec3 uFog,uSand,uInk,uAcc;uniform float uDark,uFogD,uT,uCut,uHole;varying float vH;varying float vD;varying vec2 vXZ;
       void main(){if(vXZ.y>uCut||length(vXZ)<uHole)discard;float k=vH*1.15;float l=abs(fract(k)-.5)/fwidth(k);float ln=1.-min(l,1.);
         float k2=vH*.23;float l2=abs(fract(k2)-.5)/fwidth(k2);float mj=1.-min(l2*.55,1.);
         vec3 col=mix(uSand,uSand*.93,smoothstep(-8.,6.,-vH));
-        col=mix(col,uInk,clamp(ln*.5+mj*.45,0.,1.));
+        col=mix(col,uInk,clamp(ln*mix(.5,.12,uDark)+mj*mix(.45,.2,uDark),0.,1.));
         float r=length(vXZ);float ring=smoothstep(.35,0.,abs(r-5.2-sin(uT*1.5)*.4));
         col=mix(col,uAcc,clamp((1.-smoothstep(1.,3.2,r))+ring*.85,0.,1.));
-        if(!gl_FrontFacing)col=vec3(.17,.14,.12);
+        if(!gl_FrontFacing)col=mix(vec3(.17,.14,.12),vec3(.08,.065,.055),uDark);
         float f=1.-exp(-uFogD*uFogD*vD*vD);gl_FragColor=vec4(mix(col,uFog,clamp(f,0.,1.)),1.);
         #include <colorspace_fragment>
       }`,

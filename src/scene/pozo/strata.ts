@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LAYERS } from '../../lib/geology';
+import type { Theme } from '../../lib/theme';
 import { canvasTexture } from '../kit';
 import { LINE_GLSL, MAX_B, type LineUniforms } from './lines';
 import { LENGTH, type Path } from './path';
@@ -36,7 +37,7 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
           // Curvas de estrato tenues
           float c=vW.y*.32+wave(h,0.)*.4;
           float ln=1.-min(abs(fract(c)-.5)/fwidth(c)*.9,1.);
-          float a=ln*.13;
+          float a=ln*mix(.13,.05,uDark);
           vec3 col=uInk;
           // Fronteras de capa: línea de acento
           float bd=0.;${Array.from({ length: MAX_B }, (_, k) => `{float d=vW.y-(uBY[${k}]+wave(h,${k}.));bd=max(bd,1.-min(abs(d)/fwidth(vW.y)*.6,1.));}`).join('')}
@@ -58,17 +59,21 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
   // Nombre de cada capa, junto a su frontera
   const fmt = new Intl.NumberFormat('es-EC');
   const labels = LAYERS.slice(1, -1).map((l) => {
-    const mat = new THREE.SpriteMaterial({
-      map: canvasTexture(1024, 128, (g, w, h) => {
+    /** El rótulo se dibuja una vez por tema: tinta sobre claro y hueso sobre oscuro. */
+    const label = (km: string, name: string) =>
+      canvasTexture(1024, 128, (g, w, h) => {
         g.font = '600 46px "JetBrains Mono", monospace';
         g.textBaseline = 'middle';
         g.textAlign = 'right';
-        const km = `${fmt.format(l.km)} km`;
-        g.fillStyle = '#b63c0c';
-        g.fillText(km, w - 4, h / 2 - 2);
-        g.fillStyle = '#1b1612';
-        g.fillText(l.name.toUpperCase(), w - 4 - g.measureText(km + '   ').width, h / 2 - 2);
-      }),
+        const depth = `${fmt.format(l.km)} km`;
+        g.fillStyle = km;
+        g.fillText(depth, w - 4, h / 2 - 2);
+        g.fillStyle = name;
+        g.fillText(l.name.toUpperCase(), w - 4 - g.measureText(depth + '   ').width, h / 2 - 2);
+      });
+    const maps = { light: label('#b63c0c', '#1b1612'), dark: label('#ff8a4c', '#efe7da') };
+    const mat = new THREE.SpriteMaterial({
+      map: maps.light,
       transparent: true,
       depthWrite: false,
     });
@@ -76,7 +81,7 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
     sp.center.set(1, 0);
     sp.scale.set(24, 3, 1);
     scene.add(sp);
-    return sp;
+    return { sp, maps };
   });
 
   return {
@@ -84,14 +89,18 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
     setBounds(ys: number[], at: (i: number, out: THREE.Vector3) => THREE.Vector3) {
       ys.forEach((y, i) => (uY.value[i] = y));
       const p = new THREE.Vector3();
-      labels.forEach((sp, k) => {
+      labels.forEach(({ sp }, k) => {
         at(k + 1, p);
         sp.position.copy(p).addScaledVector(right, -8).addScaledVector(OUT_DIR, -PLANE_BACK * 0.5);
         sp.position.y += 0.9;
       });
     },
+    /** Rótulos con los colores del tema que se va a dibujar. */
+    paint(theme: Theme) {
+      labels.forEach(({ sp, maps }) => (sp.material.map = maps[theme]));
+    },
     update(out: number) {
-      labels.forEach((sp) => {
+      labels.forEach(({ sp }) => {
         sp.visible = out > 0.01;
         sp.material.opacity = out;
       });
@@ -138,7 +147,7 @@ export function createCore(scene: THREE.Scene, path: Path, u: LineUniforms) {
           // Tinta, no brasa: la esfera es de trazo oscuro y solo una banda
           // de acento la recorre de polo a polo, como un escaneo lento.
           float scan=exp(-pow((vL.y-sin(uT*.32)*.92)*9.,2.));
-          float k=(mix(.14,.5,front)+scan*.5)*(1.-fogOf(vW)*.7);
+          float k=(mix(mix(.14,.5,front),mix(.03,.15,front),uDark)+scan*.5)*(1.-fogOf(vW)*.7);
           vec3 c=mix(uInk,uAcc,scan);
           gl_FragColor=vec4(mix(uBg,c,min(k,1.)),1.);
           #include <colorspace_fragment>
