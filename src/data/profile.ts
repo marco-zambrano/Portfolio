@@ -244,19 +244,19 @@ export const projects: Project[] = [
     slug: 'dqn',
     video: true,
     name: 'Refrigeración con DQN',
-    hook: 'Un agente que aprende a enfriar un servidor gastando menos',
-    summary: 'Aprendizaje por refuerzo que controla la temperatura de un servidor y ahorra energía frente a un sistema convencional.',
+    hook: 'Un agente que aprende a refrigerar un servidor simulado',
+    summary: 'Aprendizaje por refuerzo que decide, minuto a minuto, cuándo enfriar o calentar un servidor simulado, y se compara con un sistema convencional.',
     context: 'IA aplicada a negocios',
     cats: ['ia'],
     featured: true,
     paragraphs: [
-      'Enfriar un servidor cuesta energía, y un sistema tradicional solo reacciona cuando la temperatura ya salió del rango óptimo de 18 a 24 °C. Este proyecto entrena un agente que se anticipa: decide en cada minuto si calentar o enfriar, y con qué intensidad, para gastar menos.',
+      'Enfriar un servidor cuesta energía, y un sistema tradicional solo reacciona cuando la temperatura ya salió del rango óptimo de 18 a 24 °C. Este proyecto entrena un agente que decide en cada minuto si calentar, enfriar o no hacer nada, y con qué intensidad, con el objetivo de gastar menos.',
       'Al final se simula un año completo de operación con los dos sistemas en paralelo y se compara cuánta energía consumió cada uno.',
     ],
     build: [
-      'Todo está hecho desde cero. El entorno simula la temperatura del servidor a partir de la temperatura del mes, los usuarios conectados (10 a 100) y el tráfico de datos (20 a 300), que cambian al azar. La recompensa es la energía que el agente ahorra frente al sistema sin IA, y si la temperatura se sale de control el episodio termina.',
+      'Todo está hecho desde cero. El entorno simula la temperatura del servidor a partir de la temperatura del mes, los usuarios conectados (10 a 100) y el tráfico de datos (20 a 300), que cambian al azar. La recompensa es la energía que gasta el sistema sin IA menos la que gasta el agente, y si la temperatura sale de los límites (de −20 a 80 °C) el episodio de entrenamiento termina.',
       'El agente es una Deep Q-Network en Keras: recibe tres variables, pasa por capas de 64 y 32 neuronas y elige entre cinco acciones, de enfriar fuerte a calentar fuerte en pasos de 1,5 °C. Aprende con experience replay y un factor de descuento de 0,9, y explora con una política ε-greedy partiendo de un mes al azar en cada época.',
-      'La evaluación recorre 12 meses de 30 días, minuto a minuto, con el modelo entrenado, y reporta la energía con y sin IA y el porcentaje de ahorro.',
+      'La evaluación recorre 12 meses de 30 días, minuto a minuto, con el modelo entrenado, y suma la energía de cada sistema. También muestra el límite del diseño: la recompensa mide solo energía y no castiga los minutos fuera del rango óptimo, así que el agente aprende a intervenir muy poco. Gastar menos, así, todavía no significa enfriar mejor.',
     ],
     diagram: {
       lanes: [
