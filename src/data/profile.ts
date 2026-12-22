@@ -77,8 +77,12 @@ export type Project = {
   /** Los destacados salen en la portada (seis). */
   featured?: boolean;
   award?: string;
-  /** Captura 16:10 (por ahora maquetas en public/mockups/). En la portada aparece al pasar el cursor. */
-  image?: string;
+  /**
+   * Tiene video promocional 16:10 en public/videos/: <slug>.mp4 (completo, con
+   * música), <slug>-preview.mp4 (ligero y mudo, para la tarjeta) y <slug>.webp
+   * (la portada). Hay tres imágenes sueltas más en <slug>-1.webp a <slug>-3.webp.
+   */
+  video?: boolean;
   /** Qué es y qué resuelve. HTML confiable (contenido propio): se renderiza con set:html. */
   paragraphs: string[];
   /** Cómo está construido: decisiones de arquitectura y técnicas, también en HTML. */
@@ -98,7 +102,7 @@ const GH = 'https://github.com/marco-zambrano/';
 export const projects: Project[] = [
   {
     slug: 'ceish',
-    image: '/mockups/ceish.webp',
+    video: true,
     name: 'CEISH Platform',
     hook: 'Ética de investigación, sin papeleo',
     summary: 'El comité de ética de la ULEAM recibe, estratifica y evalúa investigaciones en un solo flujo, y emite sus anexos oficiales solo.',
@@ -139,7 +143,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'midas',
-    image: '/mockups/midas.webp',
+    video: true,
     name: 'Midas',
     hook: 'Un equipo de agentes que analiza el mercado',
     summary: 'Un supervisor reparte cada pregunta entre seis agentes especialistas y responde en streaming, con sus fuentes.',
@@ -197,7 +201,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'dinogame',
-    image: '/mockups/dinogame.webp',
+    video: true,
     name: 'Dino Game',
     hook: 'Un runner que se juega con el cuerpo',
     summary: 'Saltas y te agachas frente a la cámara y el dinosaurio hace lo mismo: detección de pose en tiempo real con MediaPipe y OpenCV.',
@@ -238,6 +242,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'dqn',
+    video: true,
     name: 'Refrigeración con DQN',
     hook: 'Un agente que aprende a enfriar un servidor gastando menos',
     summary: 'Aprendizaje por refuerzo que controla la temperatura de un servidor y ahorra energía frente a un sistema convencional.',
@@ -276,7 +281,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'hidrovista',
-    image: '/mockups/hidrovista.webp',
+    video: true,
     name: 'HidroVista',
     hook: 'El río en datos, con su incertidumbre a la vista',
     summary: 'Une la generación y el caudal de seis hidroeléctricas de Ecuador con pronósticos que dicen cuánto pueden fallar.',
@@ -317,7 +322,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cinestream',
-    image: '/mockups/cinestream.webp',
+    video: true,
     name: 'CineStream',
     hook: 'Una plataforma de cine hecha de microservicios',
     summary: 'Arquitectura de microservicios en Python, Go y TypeScript, un bus de eventos con n8n y un servidor MCP para que agentes de IA reserven.',
@@ -360,6 +365,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'pulso',
+    video: true,
     name: 'Pulso',
     hook: 'Lo que pasa en tu ciudad, reportado por la gente',
     summary: 'Reportas un incidente con una foto, la IA arma el reporte, el mapa lo comparte en vivo y un agente de voz te cuenta qué pasa cerca.',
@@ -399,6 +405,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'microcred',
+    video: true,
     name: 'MicroCred',
     hook: 'Certificados que cualquiera puede verificar',
     summary: 'Certificados con hash criptográfico y firma digital, inspirados en blockchain, que cualquiera valida con un código o un QR.',
@@ -437,6 +444,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'finsegur',
+    video: true,
     name: 'FinSegur',
     hook: 'Una base financiera repartida en tres nodos',
     summary: 'Tres nodos PostgreSQL replicados con SymmetricDS, acceso restringido por IP y una API que separa escrituras y lecturas.',
@@ -476,6 +484,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'siap',
+    video: true,
     name: 'SIAP Autofill',
     hook: 'Un formulario que se llena con un solo número',
     summary: 'Userscript que, con el peso total, calcula y rellena el formulario de producción de harina y aceite de pescado del SIAP.',
@@ -513,6 +522,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'school-grades',
+    video: true,
     name: 'Libreta Docente',
     hook: 'El libro de notas en Excel, ahora en la web',
     summary: 'Notas por trimestre con las fórmulas oficiales, asistencia, libretas listas para imprimir y exportación a Excel.',

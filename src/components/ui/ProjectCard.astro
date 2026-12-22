@@ -10,8 +10,9 @@ import ArchDiagram from './ArchDiagram.astro';
  *
  * La portada es una muestra en tinta: curvas de nivel (#topos, de TopoDefs)
  * y el nombre, con un punto naranja que late arriba a la derecha. Al pasar el
- * mouse un círculo se abre desde ese punto con un filo naranja y trae la
- * captura (image), si la hay; al salir se cierra.
+ * mouse un círculo se abre desde ese punto con un filo naranja y trae el video
+ * del proyecto (video), mudo y en bucle; al salir se cierra. El video se pide
+ * recién en ese momento. En la vista ampliada va el completo, con controles.
  */
 interface Props {
   p: Project;
@@ -23,8 +24,9 @@ const { p, i } = Astro.props;
 const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate(300 90) rotate(40)', 'translate(200 200) rotate(90)', 'translate(90 80) rotate(160)', 'translate(260 170) rotate(-60)'];
 ---
 <article
-  class={`pj pj--card${p.image ? ' has-shot' : ''}`}
+  class={`pj pj--card${p.video ? ' has-shot' : ''}`}
   data-portal={String(i)}
+  data-video={p.video ? p.slug : undefined}
   data-cats={p.cats.join(' ')}
   data-reveal
   tabindex="0"
@@ -36,8 +38,13 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
     <span class="pj-no" aria-hidden="true">M-{String(i + 1).padStart(2, '0')} · 1 km</span>
     <span class="pj-name" aria-hidden="true">{p.name}</span>
     <span class="pj-pulse" aria-hidden="true"></span>
-    {p.image && <span class="pj-rim" aria-hidden="true"></span>}
-    {p.image && <img class="pj-shot" src={p.image} alt={`Vista de ${p.name}`} width="1600" height="1000" decoding="async" />}
+    {p.video && <span class="pj-rim" aria-hidden="true"></span>}
+    {p.video && (
+      <span class="pj-shot" aria-hidden="true">
+        <img src={`/videos/${p.slug}.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+        <video data-src={`/videos/${p.slug}-preview.mp4`} width="720" height="450" muted loop playsinline preload="none" tabindex="-1"></video>
+      </span>
+    )}
     {p.award && <span class="pj-award">{p.award}</span>}
   </figure>
   <div class="pj-body">
@@ -79,3 +86,31 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
   </div>
 </article>
 
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.pj--card.has-shot').forEach((card) => {
+    const video = card.querySelector<HTMLVideoElement>('.pj-shot video');
+    if (!video) return;
+    let timer = 0;
+    const play = () => {
+      clearTimeout(timer);
+      if (calm.matches) return;
+      if (!video.src) video.src = video.dataset.src!;
+      video.play().then(() => video.classList.add('is-on')).catch(() => {});
+    };
+    // Espera a que el círculo termine de cerrarse antes de volver al inicio.
+    const stop = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        video.pause();
+        video.classList.remove('is-on');
+        if (video.src) video.currentTime = 0;
+      }, 700);
+    };
+    card.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && play());
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focus', () => card.matches(':focus-visible') && play());
+    card.addEventListener('blur', stop);
+  });
+</script>

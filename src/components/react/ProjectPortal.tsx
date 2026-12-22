@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { emitPortal } from '../../lib/sceneEvents';
 import { getLenis } from '../../lib/motion';
 
+const portalVideo = () => document.querySelector<HTMLVideoElement>('#portal video');
+
 type Open = { index: number; name: string; html: string } | null;
 
 /**
@@ -33,13 +35,20 @@ export default function ProjectPortal() {
         if (!n.style.getPropertyValue('--brand')) n.removeAttribute('style');
       });
       clone.querySelectorAll('[data-portal-hint]').forEach((n) => n.remove());
-      // Sin captura, la portada del modal sería un recuadro negro: se quita y el
-      // premio, si lo hay, pasa a la línea de contexto.
-      if (!card.classList.contains('has-shot')) {
-        const award = clone.querySelector('.pj-award');
-        if (award) clone.querySelector('.pj-top')?.prepend(award);
-        clone.querySelector('.pj-img')?.remove();
-      }
+      // El premio pasa a la línea de contexto para no tapar el video.
+      const award = clone.querySelector('.pj-award');
+      if (award) clone.querySelector('.pj-top')?.prepend(award);
+      // La portada de la tarjeta se cambia por el video completo; sin video
+      // sería un recuadro negro y se quita.
+      const figure = clone.querySelector('.pj-img');
+      const slug = card.dataset.video;
+      if (figure && slug) {
+        const video = document.createElement('video');
+        const attrs = { src: `/videos/${slug}.mp4`, poster: `/videos/${slug}.webp`, width: '1600', height: '1000', preload: 'metadata', 'aria-label': `Video de ${name}` };
+        Object.entries(attrs).forEach(([k, v]) => video.setAttribute(k, v));
+        ['controls', 'muted', 'loop', 'playsinline'].forEach((k) => video.setAttribute(k, ''));
+        figure.replaceChildren(video);
+      } else figure?.remove();
       document.documentElement.classList.add('portal-open');
       getLenis()?.stop();
       emitPortal({
@@ -79,6 +88,8 @@ export default function ProjectPortal() {
   useEffect(() => {
     if (!visible) return;
     closeRef.current?.focus();
+    // Arranca sin sonido; los controles del navegador dejan activarlo o pausar.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) portalVideo()?.play().catch(() => {});
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -87,6 +98,7 @@ export default function ProjectPortal() {
   const close = () => {
     if (!open) return;
     clearTimeout(timer.current);
+    portalVideo()?.pause();
     setVisible(false);
     emitPortal({ phase: 'close', index: open.index, name: open.name, x: 0, y: 0 });
     const back = Math.round((window.__portalDelay ?? 600) * 0.8);

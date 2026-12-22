@@ -14,7 +14,7 @@ const featured = projects.filter((p) => p.featured).slice(0, 6);
         <p class="idx" data-reveal>01 · Corteza · 1 km</p>
         <h2 data-reveal>Proyectos destacados</h2>
       </div>
-      <p class="fp-lede" data-reveal>Software en producción, para la universidad y de fines de semana de hackatón. Pasa el cursor por una tarjeta para ver el proyecto por dentro.</p>
+      <p class="fp-lede" data-reveal>Software en producción, para la universidad y de fines de semana de hackatón. Pasa el cursor por una tarjeta para ver el proyecto en movimiento; al abrirla está el video completo.</p>
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
