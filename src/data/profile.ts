@@ -447,17 +447,17 @@ export const projects: Project[] = [
     video: true,
     name: 'FinSegur',
     hook: 'Una base financiera repartida en tres nodos',
-    summary: 'Tres nodos PostgreSQL replicados con SymmetricDS, acceso restringido por IP y una API que separa escrituras y lecturas.',
+    summary: 'Tres nodos PostgreSQL con replicación configurada en SymmetricDS, una red Docker privada y una API que separa escrituras y lecturas.',
     context: 'Bases de Datos Distribuidas',
     year: '2025',
     cats: ['fullstack'],
     paragraphs: [
-      'Una base de datos financiera (sucursales, clientes, cuentas, movimientos y auditorías) repartida en tres nodos que se mantienen sincronizados, para que las lecturas no carguen al nodo que escribe y un nodo transaccional pueda operar a la par del principal.',
-      'Todo el entorno se levanta con un solo comando y se puede comprobar: lo que se inserta en un nodo aparece en los demás, la réplica rechaza escrituras y desde fuera no hay forma de conectarse a ninguna base.',
+      'Una base de datos financiera (sucursales, clientes, cuentas, movimientos y auditorías) repartida en tres nodos, diseñada para que las lecturas no carguen al nodo que escribe y un nodo transaccional pueda operar a la par del principal.',
+      'Los contenedores se levantan con Docker Compose, y el único puerto publicado es el de la API: los de las tres bases se quedan dentro de la red privada.',
     ],
     build: [
-      'Tres nodos PostgreSQL con replicación lógica: un maestro, un nodo transaccional que se sincroniza con él en ambos sentidos y una réplica de solo lectura. SymmetricDS orquesta la replicación tabla por tabla: los clientes solo bajan del maestro, cuentas y movimientos van y vuelven con el nodo transaccional, y las auditorías suben al maestro y de ahí a la réplica.',
-      'La seguridad está en varias capas: una red Docker privada con IPs fijas, puertos de PostgreSQL sin publicar, un <code>pg_hba.conf</code> por nodo que solo acepta las IPs que le corresponden, y usuarios con privilegios mínimos, uno para escribir y otro que solo puede leer.',
+      'Tres nodos PostgreSQL: un maestro, un nodo transaccional que intercambia cambios con él en ambos sentidos y una réplica para consultas. La replicación se define en SymmetricDS con triggers y rutas por tabla: los clientes solo bajan del maestro, cuentas y movimientos van y vuelven con el nodo transaccional, y las auditorías suben al maestro y de ahí a la réplica.',
+      'La seguridad está en varias capas: una red Docker privada con IPs fijas, puertos de PostgreSQL sin publicar y dos usuarios separados para la API, uno para escribir y otro que solo puede leer.',
       'La API en Node.js y Express es el único puerto abierto. Tiene dos conexiones: los movimientos se escriben en el maestro y las consultas de clientes y auditorías se leen de la réplica, y cada petición registra qué nodo la atendió. Las claves usan UUID para no chocar entre nodos.',
     ],
     diagram: {
@@ -468,10 +468,10 @@ export const projects: Project[] = [
         { label: 'API', via: 'escribe en master · lee de readonly', nodes: [
           { name: 'Express', logo: 'Express', note: 'dos conexiones: escritura y lectura' },
         ] },
-        { label: 'Nodos', via: 'replicación lógica', both: true, nodes: [
+        { label: 'Nodos', via: 'replicación por triggers', both: true, nodes: [
           { name: 'pg-master', logo: 'PostgreSQL', note: 'escritura y origen de la réplica' },
-          { name: 'pg-trans', logo: 'PostgreSQL', note: 'sincroniza en ambos sentidos con master' },
-          { name: 'pg-readonly', logo: 'PostgreSQL', note: 'solo lectura, rechaza escrituras' },
+          { name: 'pg-trans', logo: 'PostgreSQL', note: 'rutas en ambos sentidos con master' },
+          { name: 'pg-readonly', logo: 'PostgreSQL', note: 'atiende las consultas de la API' },
         ] },
         { label: 'Réplica', nodes: [
           { name: 'SymmetricDS', note: 'canales, triggers y routers por tabla' },
