@@ -518,7 +518,6 @@ export type ExperienceItem = {
 
 // Primero lo que sigue activo (`current`), luego lo terminado. El detalle de cada hackatón está en eventos.ts
 export const experiencia = {
-  lede: 'Automatizo el registro de producción de una empresa pesquera, desarrollo la plataforma del comité de ética de la ULEAM y he creado desde un sitio inmobiliario hasta una bandeja de mensajes con IA.',
   items: [
     {
       period: 'Ago 2026 – hoy',

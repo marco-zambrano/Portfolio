@@ -199,7 +199,7 @@ html.tp-in:not(.tp-open) .hero .wrap *{animation-play-state:paused}
 .pj--card:hover .pj-rim,.pj--card:focus-visible .pj-rim{clip-path:circle(calc(150% + 10px) at 80% 30%)}
 .pj--card:hover .pj-shot,.pj--card:focus-visible .pj-shot{clip-path:circle(150% at 80% 30%)}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
-.fp-lede{margin:0;max-width:40ch;color:var(--mute);font-size:16px;line-height:1.55}
+.fp-lede{margin:0;max-width:56ch;color:var(--mute);font-size:16px;line-height:1.55}
 .fp-more{display:flex;justify-content:flex-end;margin:28px 0 0}
 /* Al pasar, el enlace se escribe como un comando de la Sala de máquinas:
    "cd " se teclea letra a letra, aparece el cursor y la línea de suelo se
