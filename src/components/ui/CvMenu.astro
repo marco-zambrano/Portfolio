@@ -1,0 +1,25 @@
+---
+import { profile } from '../../data/profile';
+import Icon from './Icon.astro';
+/** Menú único para elegir el idioma del CV. Lo abre cualquier botón con popovertarget="cv-menu". */
+---
+<div id="cv-menu" class="cv-menu" popover role="group" aria-label="Idioma del CV">
+  {profile.cv.map((c) => <a href={c.href} download hreflang={c.lang}><span lang={c.lang}>{c.label}</span><Icon name="download" /></a>)}
+</div>
+
+<script>
+  // Va en la capa superior (fuera de la barra, que mezcla colores con el fondo), así que se coloca junto al botón que lo abrió.
+  const menu = document.getElementById('cv-menu')!;
+  let from: HTMLElement | null = null;
+  document.querySelectorAll<HTMLElement>('[popovertarget="cv-menu"]').forEach((b) => b.addEventListener('click', () => (from = b)));
+  menu.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState !== 'open' || !from) return;
+    const b = from.getBoundingClientRect();
+    const { offsetWidth: w, offsetHeight: h } = menu;
+    const below = b.bottom + 8 + h <= innerHeight - 8;
+    menu.style.left = `${Math.max(8, Math.min(b.left + b.width / 2 - w / 2, innerWidth - w - 8))}px`;
+    menu.style.top = `${below ? b.bottom + 8 : b.top - h - 8}px`;
+  });
+  menu.addEventListener('click', (e) => (e.target as Element).closest('a') && menu.hidePopover());
+  addEventListener('scroll', () => menu.matches(':popover-open') && menu.hidePopover(), { passive: true });
+</script>

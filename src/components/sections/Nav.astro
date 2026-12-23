@@ -1,5 +1,6 @@
 ---
 import { nav, profile } from '../../data/profile';
+import CvMenu from '../ui/CvMenu.astro';
 import Icon from '../ui/Icon.astro';
 
 /**
@@ -22,7 +23,7 @@ const { home = false, current } = Astro.props;
     </ul>
   </div>
   <div class="nav-quick">
-    {profile.cv && <a class="nav-cv" href={profile.cv} download>CV <Icon name="download" /></a>}
+    <button class="nav-cv" type="button" popovertarget="cv-menu" aria-label="Descargar CV">CV <Icon name="download" /></button>
     <a class="nav-ic" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
     {profile.linkedin && <a class="nav-ic" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
     {profile.instagram && <a class="nav-ic" href={profile.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>}
@@ -37,6 +38,7 @@ const { home = false, current } = Astro.props;
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
   </div>
 </nav>
+<CvMenu />
 <div id="mnav" class="mnav" hidden>
   <div>
     <p class="mnav-k">Páginas</p>

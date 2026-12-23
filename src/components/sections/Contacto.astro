@@ -12,7 +12,7 @@ import Icon from '../ui/Icon.astro';
       {profile.linkedin && <a class="btn" href={profile.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" />LinkedIn</a>}
       {profile.instagram && <a class="btn" href={profile.instagram} target="_blank" rel="noopener"><Icon name="instagram" />Instagram</a>}
       {profile.whatsapp && <a class="btn" href={profile.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>}
-      {profile.cv && <a class="btn" href={profile.cv} download><Icon name="download" />Descargar CV</a>}
+      <button class="btn" type="button" popovertarget="cv-menu"><Icon name="download" />Descargar CV</button>
     </div>
     <p class="mailrow" data-reveal><a href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a></p>
   </div>

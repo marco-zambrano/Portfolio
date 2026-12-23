@@ -18,6 +18,8 @@ type Base = {
   venue?: string;
   /** Página oficial del evento. */
   site?: string;
+  /** Programa oficial del que forma parte el evento. */
+  official?: { label: string; href: string };
   fotos: Foto[];
 };
 
@@ -29,6 +31,8 @@ export type Hackaton = Base & {
 };
 
 export type Evento = Base & { kind: 'Meetup' | 'Conferencia' };
+
+const buildWeek = { label: 'OpenAI Build Week oficial', href: 'https://openai.com/build-week/' };
 
 export const hackatones: Hackaton[] = [
   {
@@ -67,7 +71,8 @@ export const hackatones: Hackaton[] = [
   {
     id: 'buildathon-manta',
     name: 'OpenAI Build Week, Manta',
-    org: 'Codex Community, The Builders y Club de IA ULEAM',
+    org: 'OpenAI Codex Community, The Builders y Club de IA ULEAM',
+    official: buildWeek,
     when: '15 jul 2026',
     date: '2026-07-15',
     city: 'Manta',
@@ -84,7 +89,8 @@ export const hackatones: Hackaton[] = [
   {
     id: 'buildathon-portoviejo',
     name: 'OpenAI Build Week, Portoviejo',
-    org: 'Codex Community, The Builders y Club de IA ULEAM',
+    org: 'OpenAI Codex Community, The Builders y Club de IA ULEAM',
+    official: buildWeek,
     when: '21 jul 2026',
     date: '2026-07-21',
     city: 'Portoviejo',

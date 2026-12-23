@@ -70,7 +70,7 @@ const ROOT = dir({
     Object.fromEntries(skillsAll.map((g) => [`${g.id}.txt`, file([g.title, g.lede, '', g.items.join(' · ')].join('\n'))])),
   ),
   'contacto.txt': file([`correo     ${profile.email}`, ...socials.map(([n, u]) => `${n.padEnd(10)} ${u}`)].join('\n')),
-  ...(profile.cv ? { 'cv.pdf': file('', profile.cv) } : {}),
+  ...Object.fromEntries(profile.cv.map((c) => [`cv-${c.lang}.pdf`, file('', c.href)])),
   '.secreto': file('Bien visto: los archivos que empiezan con punto no salen en un ls normal.\nComo premio, un reto: escribe gato y gánale a la máquina. (Spoiler: no se puede.)'),
 });
 
@@ -147,10 +147,10 @@ const COMMANDS: [string, string][] = [
   ['cd', 'cambia de carpeta: cd proyectos, cd ..'],
   ['cat', 'lee un archivo: cat sobre-mi.txt'],
   ['tree', 'todo el árbol de carpetas'],
-  ['open', 'abre el enlace de un archivo: open cv.pdf'],
+  ['open', 'abre el enlace de un archivo: open cv-es.pdf'],
   ['socials', 'dónde encontrarme'],
   ['email', 'copia mi correo'],
-  ['cv', 'descarga mi CV'],
+  ['cv', 'descarga mi CV, en español o inglés'],
   ['neofetch', 'la ficha del sistema'],
   ['gato', 'tres en raya contra la máquina'],
   ['clear', 'limpia la pantalla'],
@@ -389,11 +389,14 @@ export default function Shell() {
           copyEmail();
           return;
         case 'cv':
-          if (!profile.cv) return print(<span className="sh-dim">el CV todavía no está publicado.</span>);
           return print(
-            <a className="sh-link" href={profile.cv} download>
-              descargar {profile.cv.slice(1)}
-            </a>,
+            <span className="sh-ls sh-col">
+              {profile.cv.map((c) => (
+                <a key={c.lang} className="sh-link" href={c.href} download>
+                  {c.label}
+                </a>
+              ))}
+            </span>,
           );
         case 'whoami':
           return print('visitante. El dueño de esta máquina es Marco Zambrano');

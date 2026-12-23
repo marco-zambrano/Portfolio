@@ -40,6 +40,7 @@ const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º
             <div class="ev-links">
               {e.p && <a class="ev-link" href={`/proyectos#${e.p.slug}`}>Ver {e.p.name}</a>}
               {e.site && <a class="ev-link" href={e.site} target="_blank" rel="noopener">Página del evento<span class="sr">: {e.name}</span></a>}
+              {e.official && <a class="ev-link" href={e.official.href} target="_blank" rel="noopener">{e.official.label}</a>}
             </div>
           </div>
         </li>

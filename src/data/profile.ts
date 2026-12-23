@@ -16,7 +16,11 @@ export const profile = {
   instagram: 'https://www.instagram.com/marcoadzm/' as string | null,
   /** WhatsApp de Ecuador (0984973460) en formato internacional, sin el 0 inicial. */
   whatsapp: 'https://wa.me/593984973460' as string | null,
-  cv: '/CV_Marco-Zambrano.pdf' as string | null,
+  /** CV por idioma, en public/. El original editable en Word está en cv/. */
+  cv: [
+    { lang: 'es', label: 'Español', href: '/CV_Marco-Zambrano.pdf' },
+    { lang: 'en', label: 'English', href: '/CV_Marco-Zambrano_EN.pdf' },
+  ],
 };
 
 /** Navegación: páginas propias. */
@@ -570,7 +574,7 @@ export const experiencia = {
       link: { href: 'https://iauleam.club/', label: 'iauleam.club' },
     },
     {
-      period: '2026',
+      period: 'Feb – mar 2026',
       org: 'RQB-593 Inmobiliaria',
       role: 'Desarrollador full stack · freelance',
       kind: 'Cliente',
@@ -597,7 +601,7 @@ export const experiencia = {
       link: { href: '/eventos#hackaton', label: 'Ver las hackatones' },
     },
     {
-      period: 'Mar – ago 2025',
+      period: 'Abr – sep 2025',
       org: 'Club Entre Panas',
       role: 'Desarrollador full stack · freelance',
       kind: 'Cliente',
