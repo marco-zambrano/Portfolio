@@ -6,13 +6,12 @@ import { eventos } from '../data/eventos';
 import { projects } from '../data/profile';
 
 const items = eventos.map((e) => ({ ...e, p: projects.find((p) => p.slug === e.project) }));
+const idDe = (kind: string) => (kind === 'Hackatón' ? 'hackaton' : 'encuentro');
 const filtros = [
-  { id: 'hackaton', kind: 'Hackatón', label: 'Hackatones' },
-  { id: 'meetup', kind: 'Meetup', label: 'Meetups' },
-  { id: 'conferencia', kind: 'Conferencia', label: 'Conferencias' },
-].map((f) => ({ ...f, n: eventos.filter((e) => e.kind === f.kind).length }));
+  { id: 'hackaton', label: 'Hackatones' },
+  { id: 'encuentro', label: 'Encuentros' },
+].map((f) => ({ ...f, n: eventos.filter((e) => idDe(e.kind) === f.id).length }));
 const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º': 'Top 3' };
-const idDe = (kind: string) => filtros.find((f) => f.kind === kind)!.id;
 ---
 <Page title="Hackatones y eventos · Marco Zambrano" description="Hackatones, conferencias y meetups de tecnología a los que fue Marco Zambrano en Ecuador, con fecha, ciudad y fotos." current="/eventos">
   <header class="page-head">
