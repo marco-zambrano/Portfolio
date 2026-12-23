@@ -21,17 +21,20 @@ const {
 } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="es" data-concept={CONCEPT.id}>
+<html lang="es" data-concept={CONCEPT.id} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#e8e0d0" />
+    <meta name="theme-color" content="#1b1612" />
     <script is:inline>
-      // Antes del primer cuadro: el claro es el predeterminado y el oscuro solo entra si se eligió
+      // Antes del primer cuadro: el oscuro es el predeterminado y el claro solo entra si se eligió
       try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('theme') === 'light') {
+          delete document.documentElement.dataset.theme;
+          document.querySelector('meta[name=theme-color]').content = '#e8e0d0';
+        }
       } catch (e) {}
     </script>
     <link rel="icon" type="image/svg+xml" href={favicon} />

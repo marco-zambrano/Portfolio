@@ -7,7 +7,7 @@ export const profile = {
   firstName: 'Marco',
   lastName: 'Zambrano',
   initials: 'MZ',
-  status: 'Ecuador · remoto · tiempo completo, medio tiempo o freelance',
+  status: 'Ecuador',
   intro:
     'Desarrollador FullStack, DevOps y agentes de IA. Construyo productos completos: desde el píxel que ves hasta la infraestructura y los agentes que los mantienen vivos.',
   email: 'marcoadrianzambra@gmail.com',

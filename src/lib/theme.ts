@@ -1,7 +1,7 @@
 /**
- * Tema de la página. El claro es el predeterminado; el oscuro solo se usa si
- * la persona lo elige, y se recuerda entre páginas y visitas. El atributo
- * <html data-theme> se pone antes del primer cuadro (script en Layout.astro).
+ * Tema de la página. El oscuro es el predeterminado y viene en el HTML; el
+ * claro solo se usa si la persona lo elige, y se recuerda entre páginas y
+ * visitas (se aplica antes del primer cuadro, con el script de Layout.astro).
  */
 export type Theme = 'light' | 'dark';
 
@@ -16,6 +16,7 @@ export const getTheme = (): Theme => (document.documentElement.dataset.theme ===
 export function applyTheme(theme: Theme) {
   if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = theme === 'dark' ? '#1b1612' : '#e8e0d0';
   window.dispatchEvent(new Event('theme:change'));
 }
 
@@ -29,8 +30,8 @@ export function saveTheme(theme: Theme) {
 
 export const savedTheme = (): Theme => {
   try {
-    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return getTheme();
   }
 };

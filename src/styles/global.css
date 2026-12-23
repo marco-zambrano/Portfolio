@@ -247,6 +247,9 @@ html.tp-in:not(.tp-open) .hero .wrap *{animation-play-state:paused}
 .about-lead{font:700 clamp(23px,2.3vw,30px)/1.18 var(--f-d);letter-spacing:-.025em;margin:0 0 20px;max-width:24ch}
 .about-line{color:var(--mute);max-width:54ch;font-size:16px;margin:0}
 .about-line b{color:var(--ink);font-weight:600}
+/* en oscuro va todo en negrita para que se lea sobre las líneas; en claro, sin negritas */
+#sobre-mi .about-line b{font-weight:inherit;color:inherit}
+[data-theme=dark] #sobre-mi .about-line{font-weight:600;color:var(--ink)}
 .ab-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:40px 0 0}
 .ab-facts div{border-top:1px solid var(--ink);padding-top:12px}
 .ab-facts dt{font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
