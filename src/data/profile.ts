@@ -641,7 +641,7 @@ export const sobreMi = {
   /** Foto en public/ (retrato 4:5). Sin ella se muestran las iniciales. */
   photo: undefined as string | undefined,
   location: {
-    title: 'Ingeniero de IA y full stack',
+    title: 'Ingeniero de software · full\u00a0stack\u00a0e\u00a0IA',
     city: 'Manta, EC',
     zone: 'Ecuador (GMT−5)',
     coords: '0.97° S, 80.71° O',
