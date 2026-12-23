@@ -24,8 +24,7 @@ export const nav = {
   pages: [
     { href: '/proyectos', label: 'Proyectos' },
     { href: '/experiencia', label: 'Experiencia' },
-    { href: '/competencias', label: 'Competencias' },
-    { href: '/eventos', label: 'Eventos' },
+    { href: '/eventos', label: 'Hackatones y eventos' },
   ],
 };
 
@@ -148,12 +147,12 @@ export const projects: Project[] = [
     hook: 'Un equipo de agentes que analiza el mercado',
     summary: 'Un supervisor reparte cada pregunta entre seis agentes especialistas y responde en streaming, con sus fuentes.',
     context: 'Hackatón TAWS · ESPOL',
-    award: '3.er lugar',
+    award: '3.º',
     year: '2026',
     cats: ['ia', 'fullstack', 'hackaton'],
     featured: true,
     paragraphs: [
-      'Asistente de análisis de mercado hecho en la hackatón TAWS de la ESPOL, donde quedó en tercer lugar. Le preguntas por un activo, una noticia o un escenario y no responde un solo modelo: responde un equipo, y cada afirmación llega con la fuente que la respalda.',
+      'Asistente de análisis de mercado hecho en la hackatón TAWS de la ESPOL, donde quedó 3.º. Le preguntas por un activo, una noticia o un escenario y no responde un solo modelo: responde un equipo, y cada afirmación llega con la fuente que la respalda.',
       'Además del chat tiene un radar de señales, simulación de escenarios, watchlists, notas y briefings que se exportan en PDF, y se puede usar por voz o desde un bot de Telegram.',
     ],
     build: [
@@ -239,6 +238,45 @@ export const projects: Project[] = [
     },
     stack: ['Python', 'OpenCV', 'MediaPipe', 'Pygame', 'SQLite'],
     links: { repo: GH + 'DinoGame-ComputerVision' },
+  },
+  {
+    slug: 'microcred',
+    video: true,
+    name: 'MicroCred',
+    hook: 'Certificados que cualquiera puede verificar',
+    summary: 'Certificados con hash criptográfico y firma digital, inspirados en blockchain, que cualquiera valida con un código o un QR.',
+    context: 'Hackatón Supabase × Cursor',
+    award: '2.º',
+    year: '2025',
+    cats: ['fullstack', 'hackaton'],
+    paragraphs: [
+      'Un certificado en PDF se falsifica fácil. MicroCred emite microcredenciales de cursos y talleres que se pueden comprobar: cualquier persona, sin cuenta, entra a una página pública con el código o el QR y ve si el certificado es válido, fue revocado o no existe.',
+      'Estudiantes, profesores y administradores tienen cada uno su panel: el estudiante se inscribe a cursos y reúne sus certificados, el profesor aprueba inscripciones y emite certificados, y el administrador ve métricas y puede revocar un certificado dejando el motivo.',
+    ],
+    build: [
+      'La idea sale de blockchain: en lugar de confiar en el documento, se confía en la criptografía. Al emitir, el contenido del certificado se resume en un hash y ese hash se firma digitalmente; si alguien cambia una sola letra, el hash ya no coincide y la firma deja de ser válida. Cada certificado queda sellado sin necesitar una cadena de bloques.',
+      'La emisión y la verificación no corren en el navegador: son dos Supabase Edge Functions. La de emisión calcula el hash y la firma; la de verificación lo busca por código, código legible o enlace del QR, recalcula y compara, y devuelve si es válido, fue revocado o no existe.',
+      'Los datos viven en Supabase Postgres (perfiles, cursos, inscripciones y certificados) y la sesión en Supabase Auth. En el frontend, un contexto global expone usuario, perfil y rol, y cada ruta está protegida según sea estudiante, profesor o administrador. Las consultas van con React Query y los formularios se validan con react-hook-form y Zod.',
+      'La interfaz es React 19 con TypeScript, Vite, Tailwind CSS 4 y componentes Radix al estilo shadcn/ui, desplegada en Vercel.',
+    ],
+    diagram: {
+      lanes: [
+        { label: 'Cliente', via: 'supabase-js · React Query', nodes: [
+          { name: 'React 19 + Vite', logo: 'React', note: 'paneles de estudiante, profesor y admin' },
+          { name: 'Verificación pública', note: 'por código o QR, sin cuenta' },
+        ] },
+        { label: 'Edge', via: 'SQL', nodes: [
+          { name: 'Certificate-Issuance', logo: 'Supabase', note: 'hash del contenido y firma digital' },
+          { name: 'Verify-Certificate', logo: 'Supabase', note: 'recalcula el hash y comprueba la firma' },
+        ] },
+        { label: 'Datos', nodes: [
+          { name: 'Supabase Auth', logo: 'Supabase', note: 'sesión y rol' },
+          { name: 'PostgreSQL', logo: 'PostgreSQL', note: 'perfiles, cursos, inscripciones, certificados' },
+        ] },
+      ],
+    },
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'React Query', 'Zod', 'Vercel'],
+    links: { repo: GH + 'Microcred--Supabase-hackathon' },
   },
   {
     slug: 'dqn',
@@ -404,45 +442,6 @@ export const projects: Project[] = [
     links: { repo: GH + 'Pulso--buildathon-OpenAI', demo: 'https://buildathon-openai-frontend.vercel.app' },
   },
   {
-    slug: 'microcred',
-    video: true,
-    name: 'MicroCred',
-    hook: 'Certificados que cualquiera puede verificar',
-    summary: 'Certificados con hash criptográfico y firma digital, inspirados en blockchain, que cualquiera valida con un código o un QR.',
-    context: 'Hackatón Supabase × Cursor',
-    award: '2.º lugar',
-    year: '2026',
-    cats: ['fullstack', 'hackaton'],
-    paragraphs: [
-      'Un certificado en PDF se falsifica fácil. MicroCred emite microcredenciales de cursos y talleres que se pueden comprobar: cualquier persona, sin cuenta, entra a una página pública con el código o el QR y ve si el certificado es válido, fue revocado o no existe.',
-      'Estudiantes, profesores y administradores tienen cada uno su panel: el estudiante se inscribe a cursos y reúne sus certificados, el profesor aprueba inscripciones y emite certificados, y el administrador ve métricas y puede revocar un certificado dejando el motivo.',
-    ],
-    build: [
-      'La idea sale de blockchain: en lugar de confiar en el documento, se confía en la criptografía. Al emitir, el contenido del certificado se resume en un hash y ese hash se firma digitalmente; si alguien cambia una sola letra, el hash ya no coincide y la firma deja de ser válida. Cada certificado queda sellado sin necesitar una cadena de bloques.',
-      'La emisión y la verificación no corren en el navegador: son dos Supabase Edge Functions. La de emisión calcula el hash y la firma; la de verificación lo busca por código, código legible o enlace del QR, recalcula y compara, y devuelve si es válido, fue revocado o no existe.',
-      'Los datos viven en Supabase Postgres (perfiles, cursos, inscripciones y certificados) y la sesión en Supabase Auth. En el frontend, un contexto global expone usuario, perfil y rol, y cada ruta está protegida según sea estudiante, profesor o administrador. Las consultas van con React Query y los formularios se validan con react-hook-form y Zod.',
-      'La interfaz es React 19 con TypeScript, Vite, Tailwind CSS 4 y componentes Radix al estilo shadcn/ui, desplegada en Vercel.',
-    ],
-    diagram: {
-      lanes: [
-        { label: 'Cliente', via: 'supabase-js · React Query', nodes: [
-          { name: 'React 19 + Vite', logo: 'React', note: 'paneles de estudiante, profesor y admin' },
-          { name: 'Verificación pública', note: 'por código o QR, sin cuenta' },
-        ] },
-        { label: 'Edge', via: 'SQL', nodes: [
-          { name: 'Certificate-Issuance', logo: 'Supabase', note: 'hash del contenido y firma digital' },
-          { name: 'Verify-Certificate', logo: 'Supabase', note: 'recalcula el hash y comprueba la firma' },
-        ] },
-        { label: 'Datos', nodes: [
-          { name: 'Supabase Auth', logo: 'Supabase', note: 'sesión y rol' },
-          { name: 'PostgreSQL', logo: 'PostgreSQL', note: 'perfiles, cursos, inscripciones, certificados' },
-        ] },
-      ],
-    },
-    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'React Query', 'Zod', 'Vercel'],
-    links: { repo: GH + 'Microcred--Supabase-hackathon' },
-  },
-  {
     slug: 'finsegur',
     video: true,
     name: 'FinSegur',
@@ -509,7 +508,7 @@ export type ExperienceItem = {
   role: string;
   /** Tipo de experiencia: cliente, institucional, comunidad… */
   kind: string;
-  place: string;
+  place?: string;
   summary: string;
   points: string[];
   stack: string[];
@@ -517,153 +516,102 @@ export type ExperienceItem = {
   pending?: string;
 };
 
-// Datos de ejemplo armados con lo que se sabe de cada proyecto: fechas y detalles por confirmar
+// Primero lo que sigue activo (`current`), luego lo terminado. El detalle de cada hackatón está en eventos.ts
 export const experiencia = {
-  lede: 'Software en producción para clientes reales, una universidad y fines de semana de hackatón.',
+  lede: 'Automatizo el registro de producción de una empresa pesquera, desarrollo la plataforma del comité de ética de la ULEAM y he creado desde un sitio inmobiliario hasta una bandeja de mensajes con IA.',
   items: [
     {
-      period: '2025 – hoy',
+      period: 'Ago 2026 – hoy',
+      current: true,
+      org: 'Manabita de Comercio',
+      role: 'Desarrollador · sistemas internos y automatización',
+      kind: 'Empresa · industria pesquera',
+      summary: 'Trabajo en conjunto con el equipo de desarrollo en los sistemas internos de la empresa, una productora de harina y aceite de pescado. Mi trabajo une el desarrollo de software con la operación diaria: código, automatización y datos de producción.',
+      points: [
+        'Automatización del SIAP, el sistema donde se registra la producción: herramientas propias que calculan los rendimientos de harina y aceite, completan los formularios y preparan las reservas de materia prima.',
+        'Gestión de los datos de producción.',
+      ],
+      stack: [],
+    },
+    {
+      period: 'Jun 2026 – hoy',
+      current: true,
+      org: 'CEISH · ULEAM',
+      role: 'Desarrollador full stack + DevOps',
+      kind: 'Comité de Ética de Investigación en Seres Humanos',
+      summary: 'Desarrollo para la ULEAM la plataforma con la que el comité recibe, estratifica y evalúa investigaciones.',
+      points: [
+        'Flujos por rol para investigadores, evaluadores, representantes y administradores.',
+        'Anexos oficiales generados automáticamente.',
+      ],
+      stack: ['React', 'NestJS', 'PostgreSQL', 'Docker'],
+      link: { href: GH + 'CEISH-PLATFORM', label: 'Ver el código' },
+    },
+    {
+      period: '2023 – hoy',
+      current: true,
+      org: 'Ingeniería de Software',
+      role: 'Universidad Laica Eloy Alfaro de Manabí · ULEAM',
+      kind: 'Formación',
+      place: 'Manta',
+      summary: 'Formación en todo el ciclo del software: análisis, arquitectura, desarrollo, pruebas y despliegue.',
+      points: [],
+      stack: [],
+    },
+    {
+      period: '2024 – hoy',
       current: true,
       org: 'Club de IA · ULEAM',
-      role: 'Desarrollador, grupo de desarrolladores',
-      kind: 'Comunidad',
+      role: 'Desarrollador, grupo de proyectos y desarrollo',
+      kind: 'Comunidad universitaria',
       place: 'Manta',
-      summary: 'Construimos agentes y automatizaciones para proyectos del club y de la universidad, y compartimos lo aprendido en talleres.',
-      points: ['Prototipos de agentes LLM con tool use y RAG para casos de la universidad.', 'Talleres internos sobre agentes, MCP y automatización.'],
-      stack: ['OpenAI API', 'LangChain', 'MCP', 'Python'],
-      pending: 'fechas reales y proyectos concretos del club.',
+      summary: 'El club reúne a estudiantes de la ULEAM que aprenden inteligencia artificial, machine learning y programación construyendo. Formo parte de la sección de desarrollo de proyectos de IA.',
+      points: [],
+      stack: [],
+      link: { href: 'https://iauleam.club/', label: 'iauleam.club' },
     },
     {
       period: '2026',
-      org: 'CEISH · ULEAM',
-      role: 'Desarrollador full stack + DevOps',
-      kind: 'Institucional',
-      place: 'Manta',
-      summary: 'Plataforma con la que el Comité de Ética de Investigación en Seres Humanos recibe, estratifica y evalúa investigaciones.',
-      points: [
-        'Flujos por rol para investigadores, evaluadores, representantes y administradores.',
-        'Anexos oficiales en DOCX generados automáticamente.',
-        'Despliegue reproducible con Docker Compose: API, frontend, PostgreSQL y MinIO.',
-      ],
-      stack: ['React', 'NestJS', 'PostgreSQL', 'Docker'],
-      pending: 'fechas reales y tu rol exacto en el equipo.',
-    },
-    {
-      period: '2025 – 2026',
       org: 'RQB-593 Inmobiliaria',
-      role: 'Desarrollador frontend · freelance',
+      role: 'Desarrollador full stack · freelance',
       kind: 'Cliente',
       place: 'Remoto',
-      summary: 'Sitio de bienes raíces para terrenos, casas y departamentos, con un panel donde el cliente gestiona todo el contenido.',
+      summary: 'Sitio para un agente de bienes raíces que compra y vende terrenos, casas y departamentos, con un panel donde gestiona todo el contenido.',
       points: ['Catálogo con filtros, fichas en detalle y SEO con datos estructurados.', 'Panel de administración con Supabase Auth, carga de fotos y métricas.'],
       stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase'],
       link: { href: 'https://rqb-593.com', label: 'rqb-593.com' },
-      pending: 'fechas reales.',
     },
     {
-      period: '2025',
+      period: 'Nov 2025 – jul 2026',
+      org: 'Hackatones',
+      role: 'Desarrollador en equipo',
+      kind: 'Competencias',
+      place: 'Manta · Portoviejo · Guayaquil',
+      summary: 'De la idea a la demo, a contrarreloj: cada proyecto funcionaba al momento de presentarlo.',
+      points: [
+        'Agentic Scale by TAWS, en la ESPOL (3.º): Midas, un equipo de agentes que analiza el mercado.',
+        'OpenAI Build Week en Manta: HidroVista, tablero de hidroeléctricas con pronósticos.',
+        'OpenAI Build Week en Portoviejo: Pulso, reportes ciudadanos con foto, mapa y voz.',
+        'Supabase × Cursor (2.º): MicroCred, certificados que cualquiera puede verificar.',
+      ],
+      stack: [],
+      link: { href: '/eventos#hackaton', label: 'Ver las hackatones' },
+    },
+    {
+      period: 'Mar – ago 2025',
       org: 'Club Entre Panas',
       role: 'Desarrollador full stack · freelance',
       kind: 'Cliente',
       place: 'Remoto',
-      summary: 'Plataforma de atención al cliente que reúne en una sola bandeja las conversaciones de Facebook, WhatsApp e Instagram.',
-      points: ['Integré las APIs de Meta para responder los tres canales desde una sola interfaz.', 'Automaticé las respuestas con IA y bajó la atención manual del equipo.'],
-      stack: ['Meta', 'WhatsApp', 'IA conversacional'],
-      pending: 'fechas, stack exacto y cuántos mensajes o clientes atiende.',
-    },
-    {
-      period: '2025 – 2026',
-      org: 'Hackatones',
-      role: 'Desarrollador en equipo',
-      kind: 'Competencias',
-      place: 'Ecuador · en línea',
-      summary: 'Un producto que funciona al final del fin de semana, con equipos distintos cada vez.',
+      summary: 'Bandeja única para una tienda de accesorios: los mensajes de WhatsApp, Facebook e Instagram llegaban a un mismo lugar y una IA con contexto del negocio los contestaba.',
       points: [
-        '2.º lugar en la hackatón de Supabase con Cursor: MicroCred, certificados verificables.',
-        '3.er lugar en la hackatón TAWS de la ESPOL: asistente de análisis de mercado con agentes.',
-        'Buildathon de OpenAI con Codex: HidroVista, tablero de hidroeléctricas con pronósticos.',
+        'Integración con las APIs de Meta para atender los tres canales desde una sola interfaz.',
+        'Un bot independiente por conversación, que se enciende o se apaga según quién deba responder.',
+        'Buscador de contactos y respuestas rápidas para el equipo.',
       ],
-      stack: ['Supabase', 'Cursor', 'LangGraph', 'OpenAI API'],
-      pending: 'fechas de cada evento.',
+      stack: [],
     },
   ] as ExperienceItem[],
-};
-
-/* ------------------------------------------------ competencias y eventos */
-
-export type Competencia = {
-  /** Resultado: "2.º", "3.º" o "Finalista", "Participante"… */
-  result: string;
-  podium?: boolean;
-  event: string;
-  org: string;
-  when: string;
-  place: string;
-  project: string;
-  summary: string;
-  stack: string[];
-  link?: string;
-  pending?: string;
-};
-
-export type Evento = {
-  name: string;
-  kind: string;
-  when: string;
-  place: string;
-  note: string;
-  placeholder?: boolean;
-};
-
-export const eventos = {
-  ledeCompetencias: 'Hackatones en los que competí con un equipo: qué construimos en pocas horas y cómo nos fue.',
-  ledeEventos: 'Conferencias, meetups y talleres de la comunidad a los que voy a aprender.',
-  competencias: [
-    {
-      result: '2.º',
-      podium: true,
-      event: 'Hackatón Supabase × Cursor',
-      org: 'Supabase y Cursor',
-      when: '2026',
-      place: 'En línea',
-      project: 'MicroCred',
-      summary: 'Certificados académicos con hash y firma digital que cualquiera verifica con un código o un QR.',
-      stack: ['React', 'TypeScript', 'Supabase', 'Cursor'],
-      link: GH + 'Microcred--Supabase-hackathon',
-      pending: 'fecha exacta y tu rol en el equipo.',
-    },
-    {
-      result: '3.º',
-      podium: true,
-      event: 'Hackatón TAWS',
-      org: 'ESPOL',
-      when: '2026',
-      place: 'Guayaquil',
-      project: 'Midas',
-      summary: 'Un supervisor y seis agentes especialistas que analizan el mercado y responden en un chat con streaming, sobre una arquitectura hexagonal.',
-      stack: ['FastAPI', 'LangGraph', 'Python', 'Angular', 'Supabase'],
-      link: GH + 'Midas-backend--TAWS-hackathon',
-      pending: 'fecha exacta y tu rol en el equipo.',
-    },
-    {
-      result: 'Builder',
-      event: 'Buildathon de OpenAI',
-      org: 'OpenAI · Codex',
-      when: '2026',
-      place: 'Ecuador',
-      project: 'HidroVista',
-      summary: 'Tablero de hidroeléctricas de Ecuador con pronósticos de caudal que muestran su incertidumbre.',
-      stack: ['OpenAI API', 'React', 'Vite', 'Supabase'],
-      link: GH + 'HidroVista--buildathon-openai',
-      pending: 'fecha, ciudad y resultado.',
-    },
-  ] as Competencia[],
-  // Pendiente: eventos reales a los que asististe
-  asistidos: [
-    { name: 'Nombre del evento', kind: 'Conferencia', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
-    { name: 'Nombre del evento', kind: 'Meetup', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
-    { name: 'Nombre del evento', kind: 'Taller', when: 'Fecha', place: 'Ciudad', note: 'Qué viste o aprendiste, en una línea.', placeholder: true },
-  ] as Evento[],
 };
 
 /* ----------------------------------------------------------------- sobre mí */
@@ -682,18 +630,16 @@ export const sobreMi = {
   short:
     'Empecé a los <b>13 años</b> haciendo alerts en la consola del navegador. Hoy construyo productos completos: la <b>interfaz</b>, las <b>APIs</b> que la sostienen y <b>agentes de IA</b> que usan herramientas reales. He trabajado como freelance con clientes reales, y me adapto rápido a una industria que cambia cada mes.',
   facts: [
-    { k: 'Formación', v: 'Ingeniería de Software', d: 'ULEAM · Manta' },
+    { k: 'Formación', v: 'Ingeniería de Software', d: 'ULEAM, Manta' },
     {
       k: 'Comunidad',
       v: '<a href="https://iauleam.club/" target="_blank" rel="noopener">Club de IA ULEAM</a> y <a href="https://thbuild.ai" target="_blank" rel="noopener">The Builders</a>',
       d: 'Comunidad universitaria y comunidad local de Manta',
     },
-    { k: 'Freelance', v: 'Proyectos con clientes', d: 'Productos reales, entregados y en uso' },
+    { k: 'Freelance', v: 'Proyectos con clientes', d: 'Productos reales, entregados a clientes' },
   ],
   /** Foto en public/ (retrato 4:5). Sin ella se muestran las iniciales. */
   photo: undefined as string | undefined,
-  /** Comunidades y eventos a los que va. */
-  events: ['AWS Community Day', 'DevFest · Google for Developers', 'Grok meetups', 'Supabase meetups', 'Codex meetups'],
   location: {
     title: 'Ingeniero de IA y full stack',
     city: 'Manta, EC',

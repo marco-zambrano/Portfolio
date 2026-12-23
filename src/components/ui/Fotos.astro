@@ -1,0 +1,18 @@
+---
+import type { Foto } from '../../data/eventos';
+
+/** Dos fotos de un evento. Cada una abre el visor (Visor.astro), donde se recorren todas las del evento. */
+interface Props {
+  fotos: Foto[];
+  /** Fotos visibles al abrir la página: no deben esperar al scroll. */
+  eager?: boolean;
+}
+const { fotos, eager = false } = Astro.props;
+---
+<div class="fx" data-fotos>
+  {fotos.map((f, i) => (
+    <button type="button" class="fx-b" hidden={i > 1} data-src={f.src} data-alt={f.alt} aria-label={`Ampliar foto: ${f.alt}`}>
+      {i < 2 && <img src={f.src} alt="" width={f.w} height={f.h} style={f.pos && `object-position:${f.pos}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : undefined} decoding="async" />}
+    </button>
+  ))}
+</div>

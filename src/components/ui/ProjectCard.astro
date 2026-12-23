@@ -25,6 +25,7 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
 ---
 <article
   class={`pj pj--card${p.video ? ' has-shot' : ''}`}
+  id={p.slug}
   data-portal={String(i)}
   data-video={p.video ? p.slug : undefined}
   data-cats={p.cats.join(' ')}

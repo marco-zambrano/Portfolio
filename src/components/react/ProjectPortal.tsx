@@ -29,6 +29,7 @@ export default function ProjectPortal() {
       const index = Number(card.dataset.portal) || 0;
       const name = card.querySelector('h3')?.textContent ?? '';
       const clone = card.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('id');
       // Fuera los estilos que dejan las animaciones de la tarjeta; se quedan los
       // que llevan el color de una marca (--brand), que son parte del contenido.
       clone.querySelectorAll<SVGElement | HTMLElement>('[style]').forEach((n) => {

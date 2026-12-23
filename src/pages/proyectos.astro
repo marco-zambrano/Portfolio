@@ -8,8 +8,7 @@ const count = (id: string) => projects.filter((p) => p.cats.includes(id as never
 ---
 <Page title="Proyectos · Marco Zambrano" description="Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones." current="/proyectos" portal>
   <header class="page-head">
-    <a class="back" href="/#muestras">← Inicio</a>
-    <p class="idx">Proyectos · {projects.length}</p>
+    <p class="idx miga"><a href="/"><span aria-hidden="true">←</span> Inicio</a><i aria-hidden="true">/</i>Proyectos · {projects.length}</p>
     <h1>Todo lo que he construido</h1>
     <p class="lede">Plataformas institucionales, sitios para clientes y prototipos de hackatón. Abre cualquiera para ver qué problema resuelve y cómo está hecho.</p>
   </header>

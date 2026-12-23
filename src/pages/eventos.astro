@@ -1,32 +1,66 @@
 ---
 import Page from '../layouts/Page.astro';
-import { eventos } from '../data/profile';
+import Fotos from '../components/ui/Fotos.astro';
+import Visor from '../components/ui/Visor.astro';
+import { eventos } from '../data/eventos';
+import { projects } from '../data/profile';
+
+const items = eventos.map((e) => ({ ...e, p: projects.find((p) => p.slug === e.project) }));
+const filtros = [
+  { id: 'hackaton', kind: 'Hackatón', label: 'Hackatones' },
+  { id: 'meetup', kind: 'Meetup', label: 'Meetups' },
+  { id: 'conferencia', kind: 'Conferencia', label: 'Conferencias' },
+].map((f) => ({ ...f, n: eventos.filter((e) => e.kind === f.kind).length }));
+const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º': 'Top 3' };
+const idDe = (kind: string) => filtros.find((f) => f.kind === kind)!.id;
 ---
-<Page title="Eventos · Marco Zambrano" description="Conferencias, meetups y talleres de programación a los que asistió Marco Zambrano." current="/eventos">
+<Page title="Hackatones y eventos · Marco Zambrano" description="Hackatones, conferencias y meetups de tecnología a los que fue Marco Zambrano en Ecuador, con fecha, ciudad y fotos." current="/eventos">
   <header class="page-head">
-    <a class="back" href="/">← Inicio</a>
-    <p class="idx">Más · Eventos</p>
-    <h1>Eventos</h1>
-    <p class="lede">{eventos.ledeEventos}</p>
+    <p class="idx miga"><a href="/"><span aria-hidden="true">←</span> Inicio</a><i aria-hidden="true">/</i>Eventos · {eventos.length}</p>
+    <h1>Hackatones y&nbsp;eventos</h1>
   </header>
 
-  <section class="ev-sec" aria-label="Eventos a los que asistí">
-    <ol class="ev-list">
-      {eventos.asistidos.map((e) => (
-        <li class={e.placeholder ? 'empty' : undefined} data-reveal>
-          <span class="ev-when">{e.when}</span>
-          <span class="ev-name"><strong>{e.name}</strong><span>{e.note}</span></span>
-          <span class="ev-kind">{e.kind}</span>
-          <span class="ev-place">{e.place}</span>
-        </li>
-      ))}
-    </ol>
-    <p class="ph"><b>Pendiente:</b> los eventos a los que fuiste: nombre, fecha, ciudad y qué aprendiste.</p>
-  </section>
+  <div class="filters" role="group" aria-label="Filtrar eventos">
+    <button type="button" data-filter="all" aria-pressed="true">Todos <span>{eventos.length}</span></button>
+    {filtros.map((f) => <button type="button" data-filter={f.id} aria-pressed="false">{f.label} <span>{f.n}</span></button>)}
+  </div>
 
-  <aside class="page-end">
-    <p>¿Organizas un evento o un meetup?</p>
-    <a class="btn" href="/competencias">Hackatones en las que competí</a>
-    <a class="btn primary" href="/#contacto">Escríbeme <span aria-hidden="true">→</span></a>
-  </aside>
+  <ol class="evs">
+    {items.map((e, i) => {
+      // En los pares la foto grande va a la derecha
+      const [a, b, ...resto] = e.fotos;
+      return (
+        <li data-kind={idDe(e.kind)}>
+          <Fotos fotos={i % 2 ? [b, a, ...resto] : e.fotos} eager={i < 2} />
+          <span class="ev-n" aria-hidden="true"></span>
+          <div class="ev-txt">
+            <h2>{e.name}</h2>
+            <p class="ev-when"><time datetime={e.date}>{e.when}</time>, {e.city}</p>
+            <p><b>{e.kind}.</b> {e.org}</p>
+            {e.place && <p><b>Posicionamiento:</b> {puesto[e.place]}</p>}
+            <div class="ev-links">
+              {e.p && <a class="ev-link" href={`/proyectos#${e.p.slug}`}>Ver {e.p.name}</a>}
+              {e.site && <a class="ev-link" href={e.site} target="_blank" rel="noopener">Página del evento<span class="sr">: {e.name}</span></a>}
+            </div>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+
+  <Visor />
 </Page>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = document.querySelectorAll<HTMLElement>('.evs > li');
+  const filtrar = (f: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+    items.forEach((it) => (it.hidden = f !== 'all' && it.dataset.kind !== f));
+    window.dispatchEvent(new Event('resize'));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filter!)));
+  // Experiencia enlaza a /eventos#hackaton: abre la página ya filtrada
+  const inicial = location.hash.slice(1);
+  if (buttons.some((b) => b.dataset.filter === inicial)) filtrar(inicial);
+</script>

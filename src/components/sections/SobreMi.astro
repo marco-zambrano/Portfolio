@@ -38,10 +38,12 @@ const ticks = ['0 m', '10', '20', '30', '35 km'];
           <div><dt>{f.k}</dt><dd><strong set:html={f.v} /><span>{f.d}</span></dd></div>
         ))}
       </dl>
-      <div class="ab-ev" data-reveal>
-        <p>Me encuentras en eventos de</p>
-        <ul>{sobreMi.events.map((e) => <li>{e}</li>)}</ul>
-      </div>
+      <p class="fp-more" data-reveal>
+        <a class="fp-all" href="/experiencia">
+          <span>Ver mi experiencia</span>
+          <code><i class="fp-cd" aria-hidden="true">cd </i>/experiencia<i class="fp-caret" aria-hidden="true"></i></code>
+        </a>
+      </p>
     </div>
   </div>
 </section>

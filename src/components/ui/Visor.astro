@@ -1,0 +1,55 @@
+---
+/** Visor de fotos: un <dialog> por página. Escape cierra y las flechas del teclado cambian de foto. */
+---
+<dialog class="vz" aria-label="Foto ampliada" data-lenis-prevent>
+  <figure>
+    <img alt="" />
+    <figcaption aria-live="polite"></figcaption>
+  </figure>
+  <div class="vz-bar">
+    <button type="button" data-go="-1">Anterior</button>
+    <span class="vz-n"></span>
+    <button type="button" data-go="1">Siguiente</button>
+    <button type="button" data-close>Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.vz')!;
+  const img = dlg.querySelector('img')!;
+  const cap = dlg.querySelector('figcaption')!;
+  const num = dlg.querySelector('.vz-n')!;
+  let group: HTMLElement[] = [];
+  let at = 0;
+
+  const show = (i: number) => {
+    at = (i + group.length) % group.length;
+    const { src = '', alt = '' } = group[at].dataset;
+    img.src = src;
+    img.alt = alt;
+    cap.textContent = alt;
+    num.textContent = `${at + 1} de ${group.length}`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-fotos]').forEach((box) => {
+    const btns = [...box.querySelectorAll<HTMLElement>('.fx-b')];
+    btns.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        group = btns;
+        show(i);
+        dlg.showModal();
+      }),
+    );
+  });
+
+  dlg.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const go = t.closest<HTMLElement>('[data-go]');
+    if (go) show(at + Number(go.dataset.go));
+    else if (t === dlg || t.closest('[data-close]')) dlg.close();
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(at + 1);
+    if (e.key === 'ArrowLeft') show(at - 1);
+  });
+</script>

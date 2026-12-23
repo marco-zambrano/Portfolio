@@ -32,7 +32,7 @@ export default function SmoothScroll() {
       const target = id === '#top' ? 0 : el.getBoundingClientRect().top + lenis.scroll - 72;
       // La escena se entera del viaje para mostrar el descenso (o el ascenso) acelerado
       emitTravel({ to: id.slice(1), duration: 2.2, from: lenis.scroll, target });
-      lenis.scrollTo(el, { duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      lenis.scrollTo(el, { offset: -parseFloat(getComputedStyle(el).scrollMarginTop) || 0, duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
       if (id !== '#top') {
         el.setAttribute('tabindex', '-1');
         el.focus({ preventScroll: true });
