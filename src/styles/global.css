@@ -224,6 +224,11 @@ html.tp-in:not(.tp-open) .hero .wrap *{animation-play-state:paused}
 .pj-top{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 11.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pj h3{font-size:clamp(19px,1.7vw,23px)}
 .pj-foot{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+/* El pie va al fondo: en una misma fila, la línea queda a la misma altura aunque un resumen sea más largo */
+.pj--card,.pj--card>.pj-body{display:flex;flex-direction:column}
+.pj--card>.pj-body{flex:1}
+.pj--card .pj-sum{margin-bottom:16px}
+.pj--card .pj-foot{margin-top:auto}
 .pj-go{margin-left:auto;font:600 13px var(--f-m);white-space:nowrap;transition:color .3s}
 .pj:hover .pj-go{color:var(--acc)}
 .pj-sum{margin:8px 0 0;color:var(--mute);font-size:14.5px;line-height:1.5;min-height:4.5em}
