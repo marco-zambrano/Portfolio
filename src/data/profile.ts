@@ -78,7 +78,7 @@ export type Project = {
   /**
    * Tiene video promocional 16:10 en public/videos/: <slug>.mp4 (completo, con
    * música), <slug>-preview.mp4 (ligero y mudo, para la tarjeta) y <slug>.webp
-   * (la portada). Hay tres imágenes sueltas más en <slug>-1.webp a <slug>-3.webp.
+   * (la portada).
    */
   video?: boolean;
   /** Qué es y qué resuelve. HTML confiable (contenido propio): se renderiza con set:html. */
