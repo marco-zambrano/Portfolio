@@ -7,16 +7,19 @@ export const eventosEn: Record<string, { name?: string; org?: string; when: stri
     name: 'Supabase × Cursor Hackathon',
     org: 'Supabase and Cursor',
     when: 'Nov 6 and 7, 2025',
-    alts: ['Audience seated in front of a screen with the Cursor Ambassadors logo', 'Two laptops with code on a table, at night', 'Cursor screen with a notice for a 20 dollar credit'],
+    alts: [
+      'Audience seated in front of a screen with the Cursor Ambassadors logo',
+      'Two laptops with code on a table, at night',
+    ],
   },
   taws: {
     org: 'ESPOL’s TAWS Club and Startup Grind, at Ecuador Tech Week',
     when: 'Jul 11 to 18, 2026',
     alts: [
-      'Marco and two teammates working in a room at ESPOL',
       'Agentic Scale participant badge with the name Marco',
-      'Agentic Scale banner at the event entrance',
+      'ESPOL banner in the venue lobby',
       'Talk in the auditorium about how to structure a pitch',
+      'List of twelve Agentic Scale teams on the auditorium screen',
     ],
   },
   'buildathon-manta': {
@@ -25,9 +28,7 @@ export const eventosEn: Record<string, { name?: string; org?: string; when: stri
     when: 'Jul 15, 2026',
     alts: [
       'Two laptops with code on the auditorium seats, facing the stage',
-      'Talk with the Codex Updates slide on the screen',
-      'PUCE Manabí sign at the campus entrance',
-      'Registration table with the ULEAM AI Club flag',
+      'Codex Updates slide on the auditorium screen',
     ],
   },
   'buildathon-portoviejo': {
@@ -36,29 +37,26 @@ export const eventosEn: Record<string, { name?: string; org?: string; when: stri
     when: 'Jul 21, 2026',
     alts: [
       'Group photo of the participants at the end of the buildathon',
+      'Audience in the auditorium during a buildathon talk',
       'Laptop with code, an energy drink and the event lunch',
-      'Hallway on the PUCE campus in Portoviejo',
-      'Two open laptops during the opening talk',
     ],
   },
   'cursor-manta': {
     org: 'Cursor and The Builders',
     when: 'Jul 2, 2026',
     alts: [
-      'Speaker next to the Cursor banner, facing the audience',
       'Cursor and OpenAI stickers on the table, next to a coffee',
-      'Full room during the Cursor presentation',
-      'The speaker points at the screen during the demo',
+      'Laptop with stickers in front of the audience and the Cursor banner',
+      'Schedule of upcoming events on the meetup screen',
     ],
   },
   'clerk-manta': {
     org: 'Clerk and The Builders',
     when: 'Jul 10, 2026',
     alts: [
-      'Attendees with laptops watching the Clerk demo',
-      'Talk on the Clerk Manta Meetup stage',
+      'Attendee in front of a screen with the Clerk presentation',
       'Long table full of laptops during the workshop',
-      'Clerk Manta Meetup banner next to the stage',
+      'Rolled-up Clerk T-shirts on the table',
     ],
   },
   'aws-community-day': {
@@ -66,8 +64,9 @@ export const eventosEn: Record<string, { name?: string; org?: string; when: stri
     alts: [
       'Marco with the event bag in front of the AWS Community Day backdrop',
       'AWS BuilderCards board and cards on the table',
+      'Marco behind the giant AWS Community Day Ecuador letters',
+      'Marco’s attendee badge on top of the event bag',
       'Giant AWS Community Day Ecuador letters in the courtyard',
-      'Slide about AWS services for building agents',
     ],
   },
   'devfest-quito': {
@@ -75,8 +74,17 @@ export const eventosEn: Record<string, { name?: string; org?: string; when: stri
     alts: [
       'Marco next to the Google Developer Groups logo on the DevFest stage',
       'DevFest Quito 2026 cup in front of the stage',
-      'Marco with a service robot on campus',
-      'DevFest cup and wristband in the USFQ gardens',
+      'Audience in a classroom during a DevFest talk',
+      'GDG Quito wristband for DevFest 2026',
+    ],
+  },
+  'astra-meetup': {
+    org: 'OpenAI Codex Community, The Builders and ULEAM AI Club',
+    when: 'Sep 30, 2026',
+    alts: [
+      'Marco next to the welcome banner with the OpenAI logo',
+      'Speaker with a microphone facing the audience, under a screen',
+      'Attendees at the venue during the gathering',
     ],
   },
 };

@@ -1,7 +1,7 @@
 /**
  * Hackatones (en el orden en que se muestran) y eventos. Las fechas salen de los metadatos
  * de las fotos y de los commits; los datos de cada evento, de su página oficial.
- * Las fotos viven en public/eventos/ y ya no llevan metadatos (GPS incluido).
+ * Las fotos viven en public/eventos/<id del evento>/, numeradas en el orden en que se muestran, y ya no llevan metadatos (GPS incluido).
  * Los textos en inglés están en eventos.en.ts.
  */
 import { overlay, type Lang } from '../lib/i18n';
@@ -48,9 +48,8 @@ export const hackatones: Hackaton[] = [
     place: '2.º',
     project: 'microcred',
     fotos: [
-      foto('supabase-1', 'Público sentado frente a una pantalla con el logo de Cursor Ambassadors', '66% 70%', 1080, 1037),
-      foto('supabase-3', 'Dos laptops con código sobre una mesa, de noche', '85% 50%', 1100, 802),
-      foto('supabase-2', 'Pantalla de Cursor con el aviso de un crédito de 20 dólares', '50% 40%', 1100, 583),
+      foto('supabase-cursor/1', 'Público sentado frente a una pantalla con el logo de Cursor Ambassadors', '66% 70%', 1080, 1037),
+      foto('supabase-cursor/2', 'Dos laptops con código sobre una mesa, de noche', '85% 50%', 1100, 802),
     ],
   },
   {
@@ -65,10 +64,10 @@ export const hackatones: Hackaton[] = [
     place: '3.º',
     project: 'midas',
     fotos: [
-      foto('taws-1', 'Marco y dos compañeros de equipo trabajando en una sala de la ESPOL', '40% 55%'),
-      foto('taws-3', 'Credencial de participante de Agentic Scale con el nombre Marco', '50% 55%'),
-      foto('taws-2', 'Lona de Agentic Scale en la entrada del evento'),
-      foto('taws-4', 'Charla sobre cómo estructurar un pitch en el auditorio'),
+      foto('taws/1', 'Credencial de participante de Agentic Scale con el nombre Marco', '50% 55%'),
+      foto('taws/2', 'Banner de la ESPOL en el vestíbulo de la sede', '60% 50%'),
+      foto('taws/3', 'Charla sobre cómo estructurar un pitch en el auditorio'),
+      foto('taws/4', 'Lista de doce equipos de Agentic Scale en la pantalla del auditorio'),
     ],
   },
   {
@@ -83,10 +82,8 @@ export const hackatones: Hackaton[] = [
     site: 'https://luma.com/buildathon.manta',
     project: 'hidrovista',
     fotos: [
-      foto('manta-1', 'Dos laptops con código en las butacas del auditorio, frente al escenario', '60% 75%'),
-      foto('manta-4', 'Charla con la diapositiva Codex Updates en la pantalla'),
-      foto('manta-2', 'Letrero de la PUCE Manabí en la entrada del campus'),
-      foto('manta-3', 'Mesa de registro con la bandera del Club de IA de la ULEAM', undefined, 1100, 825),
+      foto('buildathon-manta/1', 'Dos laptops con código en las butacas del auditorio, frente al escenario', '60% 75%'),
+      foto('buildathon-manta/2', 'Diapositiva Codex Updates en la pantalla del auditorio', '55% 50%'),
     ],
   },
   {
@@ -101,10 +98,9 @@ export const hackatones: Hackaton[] = [
     site: 'https://luma.com/buildathon.porto',
     project: 'pulso',
     fotos: [
-      foto('portoviejo-1', 'Foto grupal de los participantes al cierre del buildathon', '52% 60%', 1100, 1036),
-      foto('portoviejo-2', 'Laptop con código, una bebida energética y el almuerzo del evento'),
-      foto('portoviejo-3', 'Pasillo del campus de la PUCE en Portoviejo'),
-      foto('portoviejo-4', 'Dos laptops abiertas durante la charla de apertura'),
+      foto('buildathon-portoviejo/1', 'Foto grupal de los participantes al cierre del buildathon', '52% 60%', 1100, 1036),
+      foto('buildathon-portoviejo/2', 'Público en el auditorio durante una charla del buildathon', '60% 50%'),
+      foto('buildathon-portoviejo/3', 'Laptop con código, una bebida energética y el almuerzo del evento'),
     ],
   },
 ];
@@ -119,10 +115,9 @@ export const asistidos: Evento[] = [
     date: '2026-07-02',
     city: 'Manta',
     fotos: [
-      foto('cursor-1', 'Ponente junto al banner de Cursor, frente al público', '50% 62%'),
-      foto('cursor-2', 'Stickers de Cursor y OpenAI sobre la mesa, junto a un café', '50% 60%'),
-      foto('cursor-3', 'Sala llena durante la presentación de Cursor'),
-      foto('cursor-4', 'El ponente señala la pantalla durante la demostración'),
+      foto('cursor-manta/1', 'Stickers de Cursor y OpenAI sobre la mesa, junto a un café', '50% 60%'),
+      foto('cursor-manta/2', 'Laptop con stickers frente al público y el banner de Cursor', undefined, 619, 1100),
+      foto('cursor-manta/3', 'Agenda de los próximos eventos en la pantalla del meetup'),
     ],
   },
   {
@@ -134,10 +129,9 @@ export const asistidos: Evento[] = [
     date: '2026-07-10',
     city: 'Manta',
     fotos: [
-      foto('clerk-1', 'Asistentes con laptops frente a la demostración de Clerk', undefined, 1100, 825),
-      foto('clerk-3', 'Charla en el escenario del Clerk Manta Meetup'),
-      foto('clerk-2', 'Mesa larga llena de laptops durante el taller'),
-      foto('clerk-4', 'Banner del Clerk Manta Meetup junto al escenario'),
+      foto('clerk-manta/1', 'Asistente frente a una pantalla con la presentación de Clerk', '50% 35%'),
+      foto('clerk-manta/2', 'Mesa larga llena de laptops durante el taller'),
+      foto('clerk-manta/3', 'Camisetas de Clerk enrolladas sobre la mesa'),
     ],
   },
   {
@@ -151,10 +145,11 @@ export const asistidos: Evento[] = [
     venue: 'Universidad Politécnica Salesiana',
     site: 'https://day.awscommunity.ec/',
     fotos: [
-      foto('aws-1', 'Marco con la bolsa del evento frente al fondo de AWS Community Day', '50% 100%'),
-      foto('aws-4', 'Tablero y cartas de AWS BuilderCards sobre la mesa', '45% 50%'),
-      foto('aws-2', 'Letras gigantes de AWS Community Day Ecuador en el patio'),
-      foto('aws-3', 'Diapositiva sobre servicios de AWS para construir agentes'),
+      foto('aws-community-day/1', 'Marco con la bolsa del evento frente al fondo de AWS Community Day', '50% 100%'),
+      foto('aws-community-day/2', 'Tablero y cartas de AWS BuilderCards sobre la mesa', '45% 50%'),
+      foto('aws-community-day/3', 'Marco detrás de las letras gigantes de AWS Community Day Ecuador', '70% 50%', 1100, 825),
+      foto('aws-community-day/4', 'Credencial de asistente de Marco sobre la bolsa del evento'),
+      foto('aws-community-day/5', 'Letras gigantes de AWS Community Day Ecuador en el patio'),
     ],
   },
   {
@@ -168,16 +163,31 @@ export const asistidos: Evento[] = [
     venue: 'Universidad San Francisco de Quito',
     site: 'https://gdg.community.dev/events/details/google-gdg-quito-presents-devfest-2026-innovating-together/',
     fotos: [
-      foto('devfest-1', 'Marco junto al logo de Google Developer Groups en el escenario del DevFest', '70% 62%'),
-      foto('devfest-2', 'Vaso del DevFest Quito 2026 frente al escenario'),
-      foto('devfest-3', 'Marco con un robot de atención en el campus'),
-      foto('devfest-4', 'Vaso y pulsera del DevFest en los jardines de la USFQ'),
+      foto('devfest-quito/1', 'Marco junto al logo de Google Developer Groups en el escenario del DevFest', '70% 62%'),
+      foto('devfest-quito/2', 'Vaso del DevFest Quito 2026 frente al escenario'),
+      foto('devfest-quito/3', 'Público en un aula durante una charla del DevFest'),
+      foto('devfest-quito/4', 'Pulsera de GDG Quito para el DevFest 2026'),
+    ],
+  },
+  {
+    id: 'astra-meetup',
+    name: 'Astra Commons: Manta',
+    kind: 'Meetup',
+    org: 'OpenAI Codex Community, The Builders y Club de IA ULEAM',
+    when: '30 sep 2026',
+    date: '2026-09-30',
+    city: 'Manta',
+    site: 'https://luma.com/emb3r6m0',
+    fotos: [
+      foto('astra-meetup/1', 'Marco junto al banner de bienvenida con el logo de OpenAI', '50% 45%'),
+      foto('astra-meetup/2', 'Ponente con micrófono frente al público, bajo una pantalla', '40% 50%'),
+      foto('astra-meetup/3', 'Asistentes en el local durante el encuentro'),
     ],
   },
 ];
 
 /** Lo que muestra /eventos, en este orden. */
-const orden = ['supabase-cursor', 'devfest-quito', 'aws-community-day', 'taws', 'buildathon-manta', 'clerk-manta', 'buildathon-portoviejo', 'cursor-manta'];
+const orden = ['supabase-cursor', 'devfest-quito', 'aws-community-day', 'taws', 'astra-meetup', 'buildathon-manta', 'clerk-manta', 'buildathon-portoviejo', 'cursor-manta'];
 const es = [
   ...hackatones.map((h) => ({ ...h, kind: 'Hackatón' as const })),
   ...asistidos.map((e) => ({ ...e, place: undefined, project: undefined })),

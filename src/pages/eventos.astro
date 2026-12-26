@@ -36,7 +36,7 @@ const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º
       const [a, b, ...resto] = e.fotos;
       return (
         <li data-kind={idDe(e.kind)}>
-          <Fotos fotos={i % 2 ? [b, a, ...resto] : e.fotos} eager={i < 2} />
+          <Fotos name={e.name} fotos={i % 2 && b ? [b, a, ...resto] : e.fotos} eager={i < 2} />
           <span class="ev-n" aria-hidden="true"></span>
           <div class="ev-txt">
             <h2>{e.name}</h2>

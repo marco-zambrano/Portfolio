@@ -1,60 +1,109 @@
 ---
 import { asLang, tr } from '../../lib/i18n';
 
-/** Visor de fotos: un <dialog> por página. Escape cierra y las flechas del teclado cambian de foto. */
+/** Visor de fotos a pantalla completa: una foto grande y las miniaturas del evento. Escape cierra; las flechas y el deslizar cambian de foto. */
 const t = tr(asLang(Astro.currentLocale));
 ---
-<dialog class="vz" aria-label={t('Foto ampliada', 'Enlarged photo')} data-lenis-prevent>
+<dialog class="vz" aria-labelledby="vz-t" data-lenis-prevent>
+  <header class="vz-head">
+    <h2 id="vz-t"></h2>
+    <button type="button" class="vz-x" data-close>{t('Cerrar', 'Close')}</button>
+  </header>
   <figure>
-    <img alt="" />
-    <figcaption aria-live="polite"></figcaption>
+    <div class="vz-stage">
+      <button type="button" class="vz-go vz-prev" data-go="-1" aria-label={t('Foto anterior', 'Previous photo')}><span aria-hidden="true">←</span></button>
+      <img alt="" />
+      <button type="button" class="vz-go vz-next" data-go="1" aria-label={t('Foto siguiente', 'Next photo')}><span aria-hidden="true">→</span></button>
+    </div>
   </figure>
-  <div class="vz-bar">
-    <button type="button" data-go="-1">{t('Anterior', 'Previous')}</button>
-    <span class="vz-n"></span>
-    <button type="button" data-go="1">{t('Siguiente', 'Next')}</button>
-    <button type="button" data-close>{t('Cerrar', 'Close')}</button>
-  </div>
+  <div class="vz-thumbs" role="group" aria-label={t('Fotos del evento', 'Event photos')}></div>
 </dialog>
 
 <script>
-  import { pageLang, tr } from '../../lib/i18n';
-
   const dlg = document.querySelector<HTMLDialogElement>('.vz')!;
-  const img = dlg.querySelector('img')!;
-  const cap = dlg.querySelector('figcaption')!;
-  const num = dlg.querySelector('.vz-n')!;
+  const title = dlg.querySelector('h2')!;
+  const stage = dlg.querySelector<HTMLElement>('.vz-stage')!;
+  const img = stage.querySelector('img')!;
+  const strip = dlg.querySelector<HTMLElement>('.vz-thumbs')!;
   let group: HTMLElement[] = [];
+  let thumbs: HTMLButtonElement[] = [];
   let at = 0;
+
+  const animate = (frames: Keyframe[], duration: number) => {
+    img.getAnimations().forEach((a) => a.cancel());
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) img.animate(frames, { duration, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  };
 
   const show = (i: number) => {
     at = (i + group.length) % group.length;
-    const { src = '', alt = '' } = group[at].dataset;
+    const { src = '', alt = '', w = '', h = '' } = group[at].dataset;
+    img.width = Number(w);
+    img.height = Number(h);
     img.src = src;
     img.alt = alt;
-    cap.textContent = alt;
-    num.textContent = `${at + 1} ${tr(pageLang())('de', 'of')} ${group.length}`;
+    thumbs.forEach((b, n) => b.setAttribute('aria-current', String(n === at)));
+  };
+  const go = (i: number) => {
+    if (group.length < 2) return;
+    show(i);
+    animate([{ opacity: 0 }, { opacity: 1 }], 220);
+  };
+
+  const thumb = (b: HTMLElement, i: number) => {
+    const { src = '', alt = '', pos = '' } = b.dataset;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.setAttribute('aria-label', alt);
+    const pic = new Image(56, 72);
+    pic.src = src;
+    pic.alt = '';
+    pic.style.objectPosition = pos;
+    el.append(pic);
+    el.addEventListener('click', () => i !== at && go(i));
+    return el;
+  };
+
+  const open = (btns: HTMLElement[], i: number, name: string) => {
+    group = btns;
+    title.textContent = name;
+    thumbs = btns.map(thumb);
+    strip.replaceChildren(...thumbs);
+    dlg.classList.toggle('vz-one', btns.length < 2);
+    show(i);
+    const from = btns[i].getBoundingClientRect();
+    dlg.showModal();
+    // La foto crece desde el lugar que ocupaba en la página
+    const to = img.getBoundingClientRect();
+    const x = from.x + from.width / 2 - to.x - to.width / 2;
+    const y = from.y + from.height / 2 - to.y - to.height / 2;
+    animate([{ transform: `translate(${x}px,${y}px) scale(${from.height / to.height})` }, { transform: 'none' }], 380);
   };
 
   document.querySelectorAll<HTMLElement>('[data-fotos]').forEach((box) => {
     const btns = [...box.querySelectorAll<HTMLElement>('.fx-b')];
-    btns.forEach((b, i) =>
-      b.addEventListener('click', () => {
-        group = btns;
-        show(i);
-        dlg.showModal();
-      }),
-    );
+    btns.forEach((b, i) => b.addEventListener('click', () => open(btns, i, box.dataset.fotos!)));
   });
 
   dlg.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    const go = t.closest<HTMLElement>('[data-go]');
-    if (go) show(at + Number(go.dataset.go));
-    else if (t === dlg || t.closest('[data-close]')) dlg.close();
+    const step = t.closest<HTMLElement>('[data-go]');
+    if (step) go(at + Number(step.dataset.go));
+    else if (t === stage || t === stage.parentElement || t.closest('[data-close]')) dlg.close();
   });
   dlg.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') show(at + 1);
-    if (e.key === 'ArrowLeft') show(at - 1);
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step || group.length < 2) return;
+    e.preventDefault();
+    go(at + step);
+    thumbs[at].focus();
+  });
+
+  let startX: number | null = null;
+  stage.addEventListener('pointerdown', (e) => (startX = e.pointerType === 'touch' && e.isPrimary ? e.clientX : null));
+  stage.addEventListener('pointercancel', () => (startX = null));
+  stage.addEventListener('pointerup', (e) => {
+    const dx = startX === null ? 0 : e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
   });
 </script>

@@ -2,18 +2,20 @@
 import type { Foto } from '../../data/eventos';
 import { asLang, tr } from '../../lib/i18n';
 
-/** Dos fotos de un evento. Cada una abre el visor (Visor.astro), donde se recorren todas las del evento. */
+/** Hasta dos fotos de un evento. Cada una abre el visor (Visor.astro), donde se recorren todas las del evento. */
 interface Props {
   fotos: Foto[];
+  /** Nombre del evento, para el título del visor. */
+  name: string;
   /** Fotos visibles al abrir la página: no deben esperar al scroll. */
   eager?: boolean;
 }
-const { fotos, eager = false } = Astro.props;
+const { fotos, name, eager = false } = Astro.props;
 const ampliar = tr(asLang(Astro.currentLocale))('Ampliar foto', 'Enlarge photo');
 ---
-<div class="fx" data-fotos>
+<div class="fx" data-fotos={name}>
   {fotos.map((f, i) => (
-    <button type="button" class="fx-b" hidden={i > 1} data-src={f.src} data-alt={f.alt} aria-label={`${ampliar}: ${f.alt}`}>
+    <button type="button" class="fx-b" hidden={i > 1} data-src={f.src} data-alt={f.alt} data-w={f.w} data-h={f.h} data-pos={f.pos} aria-label={`${ampliar}: ${f.alt}`}>
       {i < 2 && <img src={f.src} alt="" width={f.w} height={f.h} style={f.pos && `object-position:${f.pos}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : undefined} decoding="async" />}
     </button>
   ))}
