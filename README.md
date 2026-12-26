@@ -4,10 +4,6 @@ Portafolio de una sola página construido con **Astro** e islas de **React**. La
 
 **Superficie** → **Proyectos** → **Experiencia** → **Stack** → **Agentes** → **Sobre mí** → **Núcleo** (contacto)
 
-## Vista previa
-
-![Hero con mapa topográfico y cámara 3D](screenshots/hero.png)
-
 ## Stack
 
 | Capa | Herramientas |
