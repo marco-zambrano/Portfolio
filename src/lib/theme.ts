@@ -1,6 +1,6 @@
 /**
- * Tema de la página. El oscuro es el predeterminado y viene en el HTML; el
- * claro solo se usa si la persona lo elige, y se recuerda entre páginas y
+ * Tema de la página. El claro es el predeterminado y viene en el HTML; el
+ * oscuro solo se usa si la persona lo elige, y se recuerda entre páginas y
  * visitas (se aplica antes del primer cuadro, con el script de Layout.astro).
  */
 export type Theme = 'light' | 'dark';
@@ -30,7 +30,7 @@ export function saveTheme(theme: Theme) {
 
 export const savedTheme = (): Theme => {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
     return getTheme();
   }
