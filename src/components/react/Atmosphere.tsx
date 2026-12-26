@@ -57,7 +57,7 @@ export default function Atmosphere() {
         }
       }
       const d = depth.at(scroll);
-      emitDepth({ depth: d.km, name: d.layer.name, tempC: d.tempC, gpa: d.gpa, index: d.index, t: d.t });
+      emitDepth({ depth: d.km, tempC: d.tempC, gpa: d.gpa, index: d.index, t: d.t });
     };
     raf = requestAnimationFrame(loop);
 

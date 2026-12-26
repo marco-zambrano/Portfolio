@@ -1,27 +1,32 @@
 ---
-import { nucleo } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import Shell from '../react/Shell';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { nucleo } = content(lang);
 ---
-<section id="agente" data-name="Sala de máquinas">
+<section id="agente" data-name={t('Sala de máquinas', 'Engine room')}>
   <div class="wrap">
     <header class="sec-head">
-      <p class="idx" data-reveal>04 · Núcleo externo · 2.890 km</p>
-      <h2 data-reveal>Sala de máquinas</h2>
+      <p class="idx" data-reveal>04 · {t('Núcleo externo · 2.890 km', 'Outer core · 2,890 km')}</p>
+      <h2 data-reveal>{t('Sala de máquinas', 'Engine room')}</h2>
     </header>
     <div class="agent">
       <aside class="ag-side" data-reveal>
-        <p class="idx">Pruébala</p>
-        <p class="ag-k">Recorre el portafolio como si fuera un servidor</p>
+        <p class="idx">{t('Pruébala', 'Try it')}</p>
+        <p class="ag-k">{t('Recorre el portafolio como si fuera un servidor', 'Browse the portfolio as if it were a server')}</p>
         <ul class="ag-try">
           {nucleo.tryCmds.map(([c, d]) => <li><code>{c}</code><span>{d}</span></li>)}
         </ul>
       </aside>
       <div class="ag-term" data-reveal>
-        <Shell client:visible />
-        <p class="note">Una terminal de juguete: corre en tu navegador y lee los mismos datos de este portafolio.</p>
+        <Shell client:visible lang={lang} />
+        <p class="note">{t('Una terminal de juguete: corre en tu navegador y lee los mismos datos de este portafolio.', 'A toy terminal: it runs in your browser and reads the same data as this portfolio.')}</p>
       </div>
       <aside class="ag-side" data-reveal>
-        <p class="idx">Bajo el capó</p>
+        <p class="idx">{t('Bajo el capó', 'Under the hood')}</p>
         <p class="ag-k">{nucleo.why.title}</p>
         {nucleo.why.lines.map((l) => <p class="ag-p">{l}</p>)}
       </aside>

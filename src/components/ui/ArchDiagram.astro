@@ -1,5 +1,6 @@
 ---
 import type { Diagram } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import Logo from './Logo.astro';
 
 /**
@@ -56,7 +57,7 @@ const groups: { from: number; to: number; framed: boolean }[] = f
     return out;
   };
   return (
-    <figure class="dg" aria-label="Diagrama de arquitectura">
+    <figure class="dg" aria-label={tr(asLang(Astro.currentLocale))('Diagrama de arquitectura', 'Architecture diagram')}>
       {groups.map((g) => (
         <Fragment>
           {g.framed ? (

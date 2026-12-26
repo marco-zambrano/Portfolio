@@ -2,19 +2,25 @@
 import Page from '../layouts/Page.astro';
 import ProjectCard from '../components/ui/ProjectCard.astro';
 import TopoDefs from '../components/ui/TopoDefs.astro';
-import { projectCats, projects } from '../data/profile';
+import { content } from '../data/profile';
+import { asLang, PAGES, tr } from '../lib/i18n';
 
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { projectCats, projects } = content(lang);
+const inicio = PAGES.inicio[lang];
+const titulo = PAGES.proyectos[lang].label;
 const count = (id: string) => projects.filter((p) => p.cats.includes(id as never)).length;
 ---
-<Page title="Proyectos · Marco Zambrano" description="Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones." current="/proyectos" portal>
+<Page title={`${titulo} · Marco Zambrano`} description={t('Todos los proyectos de Marco Zambrano: plataformas, agentes de IA, tableros de datos y hackatones.', 'Every project by Marco Zambrano: platforms, AI agents, data dashboards and hackathons.')} portal>
   <header class="page-head">
-    <p class="idx miga"><a href="/"><span aria-hidden="true">←</span> Inicio</a><i aria-hidden="true">/</i>Proyectos · {projects.length}</p>
-    <h1>Todo lo que he construido</h1>
-    <p class="lede">Todos mis proyectos en un solo lugar. Abre cualquier tarjeta para ver qué hace el proyecto, cómo está hecho y cómo funciona.</p>
+    <p class="idx miga"><a href={inicio.href}><span aria-hidden="true">←</span> {inicio.label}</a><i aria-hidden="true">/</i>{titulo} · {projects.length}</p>
+    <h1>{t('Todo lo que he construido', 'Everything I have built')}</h1>
+    <p class="lede">{t('Todos mis proyectos en un solo lugar. Abre cualquier tarjeta para ver qué hace el proyecto, cómo está hecho y cómo funciona.', 'All my projects in one place. Open any card to see what the project does, how it is made and how it works.')}</p>
   </header>
 
-  <div class="filters" role="group" aria-label="Filtrar proyectos">
-    <button type="button" data-filter="all" aria-pressed="true">Todos <span>{projects.length}</span></button>
+  <div class="filters" role="group" aria-label={t('Filtrar proyectos', 'Filter projects')}>
+    <button type="button" data-filter="all" aria-pressed="true">{t('Todos', 'All')} <span>{projects.length}</span></button>
     {projectCats.map((c) => <button type="button" data-filter={c.id} aria-pressed="false">{c.label} <span>{count(c.id)}</span></button>)}
   </div>
 
@@ -24,8 +30,8 @@ const count = (id: string) => projects.filter((p) => p.cats.includes(id as never
   </div>
 
   <aside class="page-end">
-    <p>¿Tienes algo parecido en mente?</p>
-    <a class="btn primary" href="/#contacto">Hablemos <span aria-hidden="true">→</span></a>
+    <p>{t('¿Tienes algo parecido en mente?', 'Have something similar in mind?')}</p>
+    <a class="btn primary" href={`${inicio.href}#contacto`}>{t('Hablemos', 'Let’s talk')} <span aria-hidden="true">→</span></a>
   </aside>
 </Page>
 

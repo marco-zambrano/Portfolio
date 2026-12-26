@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { emitPortal } from '../../lib/sceneEvents';
+import { tr, type Lang } from '../../lib/i18n';
 import { getLenis } from '../../lib/motion';
 
 const portalVideo = () => document.querySelector<HTMLVideoElement>('#portal video');
@@ -12,7 +13,8 @@ type Open = { index: number; name: string; html: string } | null;
  * pasado `window.__portalDelay`, aparece el panel con el contenido. Al
  * cerrar, la escena deshace su animación y el scroll vuelve a funcionar.
  */
-export default function ProjectPortal() {
+export default function ProjectPortal({ lang }: { lang: Lang }) {
+  const t = tr(lang);
   const [open, setOpen] = useState<Open>(null);
   const [visible, setVisible] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -45,7 +47,7 @@ export default function ProjectPortal() {
       const slug = card.dataset.video;
       if (figure && slug) {
         const video = document.createElement('video');
-        const attrs = { src: `/videos/${slug}.mp4`, poster: `/videos/${slug}.webp`, width: '1600', height: '1000', preload: 'metadata', 'aria-label': `Video de ${name}` };
+        const attrs = { src: `/videos/${slug}.mp4`, poster: `/videos/${slug}.webp`, width: '1600', height: '1000', preload: 'metadata', 'aria-label': t(`Video de ${name}`, `${name} video`) };
         Object.entries(attrs).forEach(([k, v]) => video.setAttribute(k, v));
         ['controls', 'muted', 'loop', 'playsinline'].forEach((k) => video.setAttribute(k, ''));
         figure.replaceChildren(video);
@@ -84,7 +86,7 @@ export default function ProjectPortal() {
       document.removeEventListener('keydown', onKey);
       clearTimeout(timer.current);
     };
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (!visible) return;
@@ -116,8 +118,8 @@ export default function ProjectPortal() {
   return (
     <div id="portal" className={visible ? 'show' : undefined} role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="portal-panel" data-lenis-prevent>
-        <button ref={closeRef} className="portal-close" type="button" onClick={close} aria-label="Cerrar y volver">
-          ← Volver
+        <button ref={closeRef} className="portal-close" type="button" onClick={close} aria-label={t('Cerrar y volver', 'Close and go back')}>
+          ← {t('Volver', 'Back')}
         </button>
         <div className="portal-body" dangerouslySetInnerHTML={{ __html: open.html }} />
       </div>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LAYERS } from '../../lib/geology';
+import { LOCALE, pageLang } from '../../lib/i18n';
 import type { Theme } from '../../lib/theme';
 import { canvasTexture } from '../kit';
 import { LINE_GLSL, MAX_B, type LineUniforms } from './lines';
@@ -57,9 +58,10 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
   scene.add(plane);
 
   // Nombre de cada capa, junto a su frontera
-  const fmt = new Intl.NumberFormat('es-EC');
-  const labels = LAYERS.slice(1, -1).map((l) => {
-    /** El rótulo se dibuja una vez por tema: tinta sobre claro y hueso sobre oscuro. */
+  /** El rótulo se dibuja una vez por tema: tinta sobre claro y hueso sobre oscuro. */
+  const draw = (l: (typeof LAYERS)[number]) => {
+    const lang = pageLang();
+    const fmt = new Intl.NumberFormat(LOCALE[lang]);
     const label = (km: string, name: string) =>
       canvasTexture(1024, 128, (g, w, h) => {
         g.font = '600 46px "JetBrains Mono", monospace';
@@ -69,9 +71,12 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
         g.fillStyle = km;
         g.fillText(depth, w - 4, h / 2 - 2);
         g.fillStyle = name;
-        g.fillText(l.name.toUpperCase(), w - 4 - g.measureText(depth + '   ').width, h / 2 - 2);
+        g.fillText(l.name[lang].toUpperCase(), w - 4 - g.measureText(depth + '   ').width, h / 2 - 2);
       });
-    const maps = { light: label('#b63c0c', '#1b1612'), dark: label('#ff8a4c', '#efe7da') };
+    return { light: label('#b63c0c', '#1b1612'), dark: label('#ff8a4c', '#efe7da') };
+  };
+  const labels = LAYERS.slice(1, -1).map((l) => {
+    const maps = draw(l);
     const mat = new THREE.SpriteMaterial({
       map: maps.light,
       transparent: true,
@@ -81,7 +86,7 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
     sp.center.set(1, 0);
     sp.scale.set(24, 3, 1);
     scene.add(sp);
-    return { sp, maps };
+    return { l, sp, maps };
   });
 
   return {
@@ -93,6 +98,14 @@ export function createStrata(scene: THREE.Scene, path: Path, u: LineUniforms) {
         at(k + 1, p);
         sp.position.copy(p).addScaledVector(right, -8).addScaledVector(OUT_DIR, -PLANE_BACK * 0.5);
         sp.position.y += 0.9;
+      });
+    },
+    /** Rótulos en el idioma actual. Hay que llamar a paint después. */
+    relabel() {
+      labels.forEach((it) => {
+        it.maps.light.dispose();
+        it.maps.dark.dispose();
+        it.maps = draw(it.l);
       });
     },
     /** Rótulos con los colores del tema que se va a dibujar. */

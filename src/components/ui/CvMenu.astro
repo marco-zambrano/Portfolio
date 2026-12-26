@@ -1,9 +1,14 @@
 ---
-import { profile } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import Icon from './Icon.astro';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { profile } = content(lang);
 /** Menú único para elegir el idioma del CV. Lo abre cualquier botón con popovertarget="cv-menu". */
 ---
-<div id="cv-menu" class="cv-menu" popover role="group" aria-label="Idioma del CV">
+<div id="cv-menu" class="cv-menu" popover role="group" aria-label={t('Idioma del CV', 'CV language')}>
   {profile.cv.map((c) => <a href={c.href} download hreflang={c.lang}><span lang={c.lang}>{c.label}</span><Icon name="download" /></a>)}
 </div>
 

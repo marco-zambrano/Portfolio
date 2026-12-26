@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import StackLogos from './StackLogos.astro';
 import SkillChip from './SkillChip.astro';
 import ArchDiagram from './ArchDiagram.astro';
@@ -19,6 +20,7 @@ interface Props {
   i: number;
 }
 const { p, i } = Astro.props;
+const t = tr(asLang(Astro.currentLocale));
 
 /** Giro de las curvas de nivel por tarjeta, para que no se repitan. */
 const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate(300 90) rotate(40)', 'translate(200 200) rotate(90)', 'translate(90 80) rotate(160)', 'translate(260 170) rotate(-60)'];
@@ -32,7 +34,7 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
   data-reveal
   tabindex="0"
   role="button"
-  aria-label={`Abrir el caso de ${p.name}`}
+  aria-label={t(`Abrir el caso de ${p.name}`, `Open the ${p.name} case`)}
 >
   <figure class="pj-img">
     <svg class="pj-topo" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#topos" transform={TOPO[i % TOPO.length]} /></svg>
@@ -56,17 +58,17 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
     <p class="pj-sum">{p.summary}</p>
     <div class="pj-foot">
       <StackLogos items={p.stack} max={4} />
-      <span class="pj-go">Ver caso <span aria-hidden="true">↗</span></span>
+      <span class="pj-go">{t('Ver caso', 'View case')} <span aria-hidden="true">↗</span></span>
     </div>
   </div>
   <div class="work-detail">
     {p.paragraphs.map((html) => <p set:html={html} />)}
-    <h4 class="pd-h">Cómo está construido</h4>
+    <h4 class="pd-h">{t('Cómo está construido', 'How it is built')}</h4>
     <ArchDiagram d={p.diagram} />
     {p.build.map((html) => <p set:html={html} />)}
     {p.sources && (
       <div class="pd-sources">
-        <p class="pd-sources-k">{p.sources.length} repositorios, un solo proyecto</p>
+        <p class="pd-sources-k">{p.sources.length} {t('repositorios, un solo proyecto', 'repositories, one project')}</p>
         {p.sources.map((s) => (
           <a class="pd-src" href={s.url} target="_blank" rel="noopener">
             <strong>{s.label} <span aria-hidden="true">↗</span></strong>
@@ -79,11 +81,11 @@ const TOPO = ['translate(288 145)', 'translate(120 170) rotate(-30)', 'translate
     <div class="pd-stack">{p.stack.map((n) => <SkillChip name={n} />)}</div>
     {p.links && (
       <p class="pd-links">
-        {p.links.demo && <a class="btn primary" href={p.links.demo} target="_blank" rel="noopener">Ver el sitio ↗</a>}
-        {p.links.repo && <a class="btn" href={p.links.repo} target="_blank" rel="noopener">Ver el código ↗</a>}
+        {p.links.demo && <a class="btn primary" href={p.links.demo} target="_blank" rel="noopener">{t('Ver el sitio', 'Visit the site')} ↗</a>}
+        {p.links.repo && <a class="btn" href={p.links.repo} target="_blank" rel="noopener">{t('Ver el código', 'View the code')} ↗</a>}
       </p>
     )}
-    {p.pending && <p class="ph"><b>Pendiente:</b> {p.pending}</p>}
+    {p.pending && <p class="ph"><b>{t('Pendiente:', 'Pending:')}</b> {p.pending}</p>}
   </div>
 </article>
 

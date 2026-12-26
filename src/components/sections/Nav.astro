@@ -1,56 +1,71 @@
 ---
-import { nav, profile } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, pageAt, PAGES, tr } from '../../lib/i18n';
 import CvMenu from '../ui/CvMenu.astro';
 import Icon from '../ui/Icon.astro';
 
 /**
  * Barra superior: las páginas (proyectos, experiencia, eventos)
  * con ↗, porque cambian de página. En móvil, un menú. El botón del sol y la
- * luna cambia el tema (lib/themeSwitch.ts).
+ * luna cambia el tema (lib/themeSwitch.ts). ES / EN pone esta misma página en
+ * el otro idioma (lib/langSwitch.ts); donde no cabe en la barra, está en el menú.
  */
-interface Props {
-  /** En la portada las secciones se enlazan con #ancla (scroll suave). */
-  home?: boolean;
-  current?: string;
-}
-const { home = false, current } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { nav, profile } = content(lang);
+const here = pageAt(Astro.url.pathname) ?? 'inicio';
+/** En la portada las secciones se enlazan con #ancla (scroll suave). */
+const home = here === 'inicio';
+const current = PAGES[here][lang].href;
+const other = lang === 'es' ? 'en' : 'es';
+const otherHref = PAGES[here][other].href;
 ---
-<nav class="nav" aria-label="Principal">
-  <a class="logo" href={home ? '#top' : '/'} aria-label={`${profile.firstName} ${profile.lastName}, inicio`}>{profile.initials}</a>
+<nav class="nav" aria-label={t('Principal', 'Main')}>
+  <a class="logo" href={home ? '#top' : PAGES.inicio[lang].href} aria-label={`${profile.firstName} ${profile.lastName}, ${t('inicio', 'home')}`}>{profile.initials}</a>
   <div class="nav-links">
-    <ul class="nav-pages" aria-label="Páginas">
+    <ul class="nav-pages" aria-label={t('Páginas', 'Pages')}>
       {nav.pages.map((p) => <li><a href={p.href} aria-current={current === p.href ? 'page' : undefined}><span class="nav-t">{p.label}</span><span class="nav-ar" aria-hidden="true">↗</span></a></li>)}
     </ul>
   </div>
   <div class="nav-quick">
-    <button class="nav-cv" type="button" popovertarget="cv-menu" aria-label="Descargar CV">CV <Icon name="download" /></button>
+    <a class="nav-lang" href={otherHref} hreflang={other} data-lang-switch title={t('View in English', 'Ver en español')} aria-label={t('ES / EN, cambiar a inglés', 'ES / EN, switch to Spanish')}>
+      <span lang="es">ES</span><i aria-hidden="true">/</i><span lang="en">EN</span>
+    </a>
+    <button class="nav-cv" type="button" popovertarget="cv-menu" aria-label={t('Descargar CV', 'Download CV')}>CV <Icon name="download" /></button>
     <a class="nav-ic" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
     {profile.linkedin && <a class="nav-ic" href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
     {profile.instagram && <a class="nav-ic" href={profile.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>}
     {profile.whatsapp && <a class="nav-ic" href={profile.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>}
-    <button class="nav-ic nav-theme" type="button" aria-label="Tema oscuro" aria-pressed="true">
+    <button class="nav-ic nav-theme" type="button" aria-label={t('Tema oscuro', 'Dark theme')} aria-pressed="true">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <mask id="moon"><rect width="24" height="24" fill="#fff" /><circle class="th-bite" cx="17" cy="7" r="7.5" fill="#000" /></mask>
         <circle class="th-core" cx="12" cy="12" r="8.5" mask="url(#moon)" />
         <path class="th-rays" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7" />
       </svg>
     </button>
-    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">Menú</button>
+    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mnav">{t('Menú', 'Menu')}</button>
   </div>
 </nav>
 <CvMenu />
 <div id="mnav" class="mnav" hidden>
   <div>
-    <p class="mnav-k">Páginas</p>
+    <p class="mnav-k">{t('Páginas', 'Pages')}</p>
     <ul>
-      {home ? null : <li><a href="/">Inicio</a></li>}
+      {home ? null : <li><a href={PAGES.inicio[lang].href}>{PAGES.inicio[lang].label}</a></li>}
       {nav.pages.map((p) => <li><a href={p.href}>{p.label} <span aria-hidden="true">↗</span></a></li>)}
     </ul>
+    <p class="mnav-k">{t('Idioma', 'Language')}</p>
+    <p class="mnav-lang">
+      <a href={PAGES[here].es.href} lang="es" hreflang="es" aria-current={lang === 'es' ? 'true' : undefined} data-lang-switch>Español</a>
+      <a href={PAGES[here].en.href} lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined} data-lang-switch>English</a>
+    </p>
   </div>
   <p class="mnav-mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
 </div>
 
 <script>
+  import { pageLang, tr } from '../../lib/i18n';
+  import { switchLang } from '../../lib/langSwitch';
   import { getTheme } from '../../lib/theme';
   import { switchTheme, syncTheme } from '../../lib/themeSwitch';
 
@@ -66,14 +81,24 @@ const { home = false, current } = Astro.props;
     switchTheme(r.left + r.width / 2, r.top + r.height / 2);
   });
 
+  // Cambio de idioma: solo cambian los textos, sin viaje entre páginas
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (a.hreflang !== pageLang()) switchLang(a.href);
+    }),
+  );
+
   // Menú móvil
   const btn = document.querySelector<HTMLButtonElement>('.nav-menu');
   const menu = document.getElementById('mnav');
   if (btn && menu) {
     const set = (open: boolean) => {
+      const t = tr(pageLang());
       menu.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Cerrar' : 'Menú';
+      btn.textContent = open ? t('Cerrar', 'Close') : t('Menú', 'Menu');
       document.documentElement.classList.toggle('menu-open', open);
     };
     btn.addEventListener('click', () => set(menu.hasAttribute('hidden')));

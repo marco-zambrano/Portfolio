@@ -13,12 +13,16 @@ import Atmosphere from '../components/react/Atmosphere';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
 import ProjectPortal from '../components/react/ProjectPortal';
+import { asLang, tr } from '../lib/i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
 ---
 <Layout>
-  <a class="skip" href="#muestras">Saltar al contenido</a>
+  <a class="skip" href="#muestras">{t('Saltar al contenido', 'Skip to content')}</a>
   <Scene3D client:only="react" />
-  <Nav home />
-  <DepthGauge client:load />
+  <Nav />
+  <DepthGauge client:load lang={lang} />
   <Atmosphere client:load />
   <main>
     <Hero />
@@ -32,5 +36,5 @@ import ProjectPortal from '../components/react/ProjectPortal';
   <!-- Islas de React -->
   <SmoothScroll client:load />
   <ScrollAnimations client:load />
-  <ProjectPortal client:load />
+  <ProjectPortal client:load lang={lang} />
 </Layout>

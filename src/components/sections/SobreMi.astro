@@ -1,15 +1,19 @@
 ---
-import { profile, sobreMi } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, PAGES, tr } from '../../lib/i18n';
 import Icon from '../ui/Icon.astro';
 
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { profile, sobreMi } = content(lang);
 const loc = sobreMi.location;
 const ticks = ['0 m', '10', '20', '30', '35 km'];
 ---
-<section id="sobre-mi" data-name="Sobre mí">
+<section id="sobre-mi" data-name={t('Sobre mí', 'About me')}>
   <div class="wrap about">
     <figure class="ab-fig" data-reveal>
       <div class="ab-shot">
-        <div class="ab-ruler" aria-hidden="true">{ticks.map((t) => <span>{t}</span>)}</div>
+        <div class="ab-ruler" aria-hidden="true">{ticks.map((km) => <span>{km}</span>)}</div>
         <div class="ab-frame">
           {sobreMi.photo ? (
             <img src={sobreMi.photo} alt={`${profile.firstName} ${profile.lastName}`} width="800" height="1000" loading="lazy" decoding="async" />
@@ -28,8 +32,8 @@ const ticks = ['0 m', '10', '20', '30', '35 km'];
     </figure>
     <div class="ab-text">
       <header class="sec-head">
-        <p class="idx" data-reveal>02 · Manto superior · 35 km</p>
-        <h2 data-reveal>Sobre mí</h2>
+        <p class="idx" data-reveal>02 · {t('Manto superior', 'Upper mantle')} · 35 km</p>
+        <h2 data-reveal>{t('Sobre mí', 'About me')}</h2>
       </header>
       <p class="about-lead" data-reveal>{sobreMi.lead}</p>
       <p class="about-line" data-reveal set:html={sobreMi.short} />
@@ -39,9 +43,9 @@ const ticks = ['0 m', '10', '20', '30', '35 km'];
         ))}
       </dl>
       <p class="fp-more" data-reveal>
-        <a class="fp-all" href="/experiencia">
-          <span>Ver mi experiencia</span>
-          <code><i class="fp-cd" aria-hidden="true">cd </i>/experiencia<i class="fp-caret" aria-hidden="true"></i></code>
+        <a class="fp-all" href={PAGES.experiencia[lang].href}>
+          <span>{t('Ver mi experiencia', 'See my experience')}</span>
+          <code><i class="fp-cd" aria-hidden="true">cd </i>{t('/experiencia', '/experience')}<i class="fp-caret" aria-hidden="true"></i></code>
         </a>
       </p>
     </div>

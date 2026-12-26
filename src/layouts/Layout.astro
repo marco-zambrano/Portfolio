@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Transport from '../components/ui/Transport.astro';
+import { asLang, tr } from '../lib/i18n';
 import { CONCEPT } from '../scene/concept';
 
 interface Props {
@@ -15,13 +16,15 @@ const favicon =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1612"/><circle cx="32" cy="32" r="11" fill="#ff5a1f"/><circle cx="32" cy="32" r="18" fill="none" stroke="#efe7da" stroke-width="2.5" opacity=".55"/></svg>',
   );
 
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
 const {
-  title = 'Marco Zambrano · Portafolio',
-  description = 'Marco Zambrano: desarrollador FullStack, DevOps y agentes de IA en Ecuador.',
+  title = t('Marco Zambrano · Portafolio', 'Marco Zambrano · Portfolio'),
+  description = t('Marco Zambrano: desarrollador FullStack, DevOps y agentes de IA en Ecuador.', 'Marco Zambrano: FullStack developer, DevOps and AI agents in Ecuador.'),
 } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="es" data-concept={CONCEPT.id} data-theme="dark">
+<html lang={lang} data-concept={CONCEPT.id} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

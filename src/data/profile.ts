@@ -1,9 +1,13 @@
+import { overlay, PAGES, type Lang } from '../lib/i18n';
+import { contactoEn, experienciaEn, nucleoEn, profileEn, projectCatsEn, projectsEn, skillsEn, sobreMiEn } from './profile.en';
+
 /**
- * Contenido del portafolio. Edita aquí textos, stack, proyectos y contacto:
- * las secciones (Astro) y las islas (React) leen todo desde este archivo.
+ * Contenido del portafolio en español. Edita aquí textos, stack, proyectos y
+ * contacto, y su versión en inglés en profile.en.ts. Las secciones (Astro) y
+ * las islas (React) leen todo con content(lang), al final de este archivo.
  */
 
-export const profile = {
+const profile = {
   firstName: 'Marco',
   lastName: 'Zambrano',
   initials: 'MZ',
@@ -23,16 +27,7 @@ export const profile = {
   ],
 };
 
-/** Navegación: páginas propias. */
-export const nav = {
-  pages: [
-    { href: '/proyectos', label: 'Proyectos' },
-    { href: '/experiencia', label: 'Experiencia' },
-    { href: '/eventos', label: 'Hackatones y eventos' },
-  ],
-};
-
-export const nucleo = {
+const nucleo = {
   /** Comandos que sugiere la guía junto a la terminal. */
   tryCmds: [
     ['help', 'todos los comandos'],
@@ -53,7 +48,7 @@ export const nucleo = {
 
 export type ProjectCat = 'ia' | 'fullstack' | 'datos' | 'hackaton';
 
-export const projectCats: { id: ProjectCat; label: string }[] = [
+const projectCats: { id: ProjectCat; label: string }[] = [
   { id: 'ia', label: 'IA y datos' },
   { id: 'fullstack', label: 'Full stack' },
   { id: 'hackaton', label: 'Hackatones' },
@@ -102,7 +97,7 @@ export type Project = {
 
 const GH = 'https://github.com/marco-zambrano/';
 
-export const projects: Project[] = [
+const projects: Project[] = [
   {
     slug: 'ceish',
     video: true,
@@ -493,7 +488,7 @@ export type SkillGroup = { id: string; title: string; lede: string; items: strin
 
 /** Portada: lo más pedido de cada área. */
 /** Habilidades: todo el stack por área, en la portada. */
-export const skillsAll: SkillGroup[] = [
+const skillsAll: SkillGroup[] = [
   { id: 'ia', title: 'IA y LLM', lede: 'Diseño agentes que usan herramientas reales, buscan en tus datos y se pueden evaluar.', items: ['OpenAI API', 'Claude API', 'LangChain', 'LangGraph', 'MCP', 'Ollama', 'n8n', 'RAG', 'Embeddings', 'Tool use', 'Multiagente', 'Evaluaciones'] },
   { id: 'backend', title: 'Backend y APIs', lede: 'Servicios tipados, contratos claros y permisos aplicados en el servidor.', items: ['Node.js', 'NestJS', 'FastAPI', 'Express', 'Go', 'Rust', 'GraphQL', 'Swagger', 'WebSockets', 'Prisma'] },
   { id: 'db', title: 'Datos y almacenamiento', lede: 'Esquemas versionados, migraciones y seguridad por fila.', items: ['PostgreSQL', 'Supabase', 'Redis', 'SQLite', 'MinIO'] },
@@ -521,7 +516,7 @@ export type ExperienceItem = {
 };
 
 // Primero lo que sigue activo (`current`), luego lo terminado. El detalle de cada hackatón está en eventos.ts
-export const experiencia = {
+const experiencia = {
   items: [
     {
       period: 'Ago 2026 – hoy',
@@ -619,7 +614,7 @@ export const experiencia = {
 
 /* ----------------------------------------------------------------- sobre mí */
 
-export const sobreMi = {
+const sobreMi = {
   lead: 'Construyo agentes LLM, automatizo procesos y llevo machine learning y APIs a productos que la gente usa.',
   lines: [
     'Empecé a los <b>13 años</b> en la consola del navegador, con Inspeccionar elemento, lanzando alerts solo para ver qué pasaba. Esa curiosidad por saber cómo funcionan las cosas por dentro no se fue: la convertí en <b>Ingeniería de Software</b> en la ULEAM, en Manta.',
@@ -652,6 +647,26 @@ export const sobreMi = {
   education: { title: 'Ingeniería de Software', place: 'ULEAM, Manta' },
 };
 
-export const contacto = {
+const contacto = {
   lede: 'Busco un equipo donde construir producto de punta a punta: interfaz, infraestructura y agentes. Respondo rápido.',
 };
+
+/* ------------------------------------------------------------------ idiomas */
+
+const es = { profile, nucleo, projectCats, projects, skillsAll, experiencia, sobreMi, contacto };
+const en: typeof es = {
+  profile: overlay(profile, profileEn),
+  nucleo: overlay(nucleo, nucleoEn),
+  projectCats: projectCats.map((c) => ({ ...c, label: projectCatsEn[c.id] })),
+  projects: projects.map((p) => overlay(p, projectsEn[p.slug])),
+  skillsAll: skillsAll.map((g) => overlay(g, skillsEn[g.id])),
+  experiencia: { items: experiencia.items.map((e) => overlay(e, experienciaEn[e.org])) },
+  sobreMi: overlay(sobreMi, sobreMiEn),
+  contacto: overlay(contacto, contactoEn),
+};
+
+/** Todo el contenido en un idioma, más las páginas de la barra. */
+export const content = (lang: Lang) => ({
+  ...(lang === 'en' ? en : es),
+  nav: { pages: [PAGES.proyectos[lang], PAGES.experiencia[lang], PAGES.eventos[lang]] },
+});

@@ -1,7 +1,12 @@
 ---
-import { skillsAll } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import Logo from '../ui/Logo.astro';
 import { brandVars } from '../../data/logos';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { skillsAll } = content(lang);
 
 /**
  * Portada: todo el stack en tres columnas. Los grupos tienen alturas muy
@@ -12,11 +17,11 @@ const COLS = [['ia', 'backend'], ['db', 'devops', 'tools'], ['frontend', 'datos'
 const byId = new Map(skillsAll.map((g) => [g.id, g]));
 const cols = COLS.map((ids) => ids.map((id) => byId.get(id)!));
 ---
-<section id="habilidades" data-name="Habilidades">
+<section id="habilidades" data-name={t('Habilidades', 'Skills')}>
   <div class="wrap">
     <header class="sec-head">
-      <p class="idx" data-reveal>03 · Manto inferior · 670 km</p>
-      <h2 data-reveal>Habilidades</h2>
+      <p class="idx" data-reveal>03 · {t('Manto inferior', 'Lower mantle')} · 670 km</p>
+      <h2 data-reveal>{t('Habilidades', 'Skills')}</h2>
     </header>
     <div class="skg-home">
       {cols.map((col) => (

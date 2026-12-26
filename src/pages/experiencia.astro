@@ -1,14 +1,19 @@
 ---
 import Page from '../layouts/Page.astro';
 import SkillChip from '../components/ui/SkillChip.astro';
-import { experiencia } from '../data/profile';
+import { content } from '../data/profile';
+import { asLang, PAGES, tr } from '../lib/i18n';
 
-const items = experiencia.items;
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { items } = content(lang).experiencia;
+const inicio = PAGES.inicio[lang];
+const titulo = PAGES.experiencia[lang].label;
 ---
-<Page title="Experiencia · Marco Zambrano" description="Trayectoria de Marco Zambrano: clientes, industria, plataformas institucionales, formación y comunidad de IA." current="/experiencia">
+<Page title={`${titulo} · Marco Zambrano`} description={t('Trayectoria de Marco Zambrano: clientes, industria, plataformas institucionales, formación y comunidad de IA.', 'Marco Zambrano’s career: clients, industry, institutional platforms, education and AI community.')}>
   <header class="page-head">
-    <p class="idx miga"><a href="/"><span aria-hidden="true">←</span> Inicio</a><i aria-hidden="true">/</i>Experiencia</p>
-    <h1>Trayectoria</h1>
+    <p class="idx miga"><a href={inicio.href}><span aria-hidden="true">←</span> {inicio.label}</a><i aria-hidden="true">/</i>{titulo}</p>
+    <h1>{t('Trayectoria', 'Career')}</h1>
   </header>
 
   <div class="tl-wrap">
@@ -30,7 +35,7 @@ const items = experiencia.items;
                 ? <a class="xlink" href={it.link.href}>{it.link.label}</a>
                 : <a class="xlink" href={it.link.href} target="_blank" rel="noopener">{it.link.label} ↗</a>)}
             </div>}
-            {it.pending && <p class="ph"><b>Pendiente:</b> {it.pending}</p>}
+            {it.pending && <p class="ph"><b>{t('Pendiente:', 'Pending:')}</b> {it.pending}</p>}
           </article>
         </li>
       ))}

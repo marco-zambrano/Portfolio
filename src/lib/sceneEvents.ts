@@ -5,7 +5,6 @@
 export type DepthDetail = {
   /** Profundidad en km. */
   depth: number;
-  name: string;
   tempC: number;
   gpa: number;
   /** Capa actual (índice en LAYERS) y progreso dentro de ella. */
@@ -42,6 +41,8 @@ declare global {
     'scene:quake': CustomEvent<QuakeDetail>;
     /** El tema ya cambió en el DOM (<html data-theme>): quien dibuja sus propios colores redibuja en el acto. */
     'theme:change': Event;
+    /** Los textos ya cambiaron de idioma en el DOM (<html lang>): quien dibuja los suyos los redibuja. */
+    'lang:change': Event;
   }
 }
 

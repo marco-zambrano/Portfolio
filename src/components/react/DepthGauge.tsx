@@ -1,24 +1,26 @@
 import { useEffect, useRef } from 'react';
 import type { DepthDetail } from '../../lib/sceneEvents';
 import { LAYERS } from '../../lib/geology';
+import { LOCALE, type Lang } from '../../lib/i18n';
 
 /**
  * Medidor lateral de profundidad: kilómetros reales, temperatura y capa
  * actual, con una marca por capa en el riel. Se actualiza escribiendo directo
  * en el DOM, sin re-renderizar React.
  */
-export default function DepthGauge() {
+export default function DepthGauge({ lang }: { lang: Lang }) {
   const depthRef = useRef<HTMLSpanElement>(null);
   const tempRef = useRef<HTMLSpanElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   const dotRef = useRef<HTMLElement>(null);
+  const lastDetail = useRef<DepthDetail | null>(null);
 
   useEffect(() => {
-    const fmt = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 0 });
+    const fmt = new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 0 });
     let last = '';
     let lastName = '';
-    const onDepth = (e: CustomEvent<DepthDetail>) => {
-      const { depth, name, tempC, index, t } = e.detail;
+    const show = ({ depth, tempC, index, t }: DepthDetail) => {
+      const name = LAYERS[index].name[lang];
       const key = `${Math.round(depth)}|${Math.round(tempC)}`;
       if (key !== last) {
         last = key;
@@ -33,16 +35,19 @@ export default function DepthGauge() {
         nameRef.current!.textContent = name;
       }
     };
+    // Al cambiar de idioma, la misma profundidad con los textos nuevos
+    if (lastDetail.current) show(lastDetail.current);
+    const onDepth = (e: CustomEvent<DepthDetail>) => show((lastDetail.current = e.detail));
     window.addEventListener('scene:depth', onDepth);
     return () => window.removeEventListener('scene:depth', onDepth);
-  }, []);
+  }, [lang]);
 
   return (
     <div className="gauge" aria-hidden="true">
       <div className="read">
         <span ref={depthRef}>0 km</span>
         <span ref={tempRef}>15 °C</span>
-        <span ref={nameRef}>Superficie</span>
+        <span ref={nameRef}>{LAYERS[0].name[lang]}</span>
       </div>
       <div className="rail">
         {LAYERS.map((l, i) => (

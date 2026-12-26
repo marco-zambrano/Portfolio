@@ -39,6 +39,7 @@
 </script>
 
 <script>
+  import { asLang, pageAt, PAGES } from '../../lib/i18n';
   import { ahead, cover, drawRings, easeInOut, inkEdge } from '../../lib/ink';
   import { emitQuake, onSceneReady } from '../../lib/sceneEvents';
   import { getTheme } from '../../lib/theme';
@@ -49,12 +50,6 @@
     }
   }
 
-  const NAMES: Record<string, string> = {
-    '/': 'Inicio',
-    '/proyectos': 'Proyectos',
-    '/experiencia': 'Experiencia',
-    '/eventos': 'Hackatones y eventos',
-  };
   const ACC = '255,90,31';
   const OUT_MS = 520;
   const IN_MS = 560;
@@ -212,7 +207,9 @@ const HOLD_MS = 150;
     }
     const x = cx / innerWidth;
     const y = cy / innerHeight;
-    const label = NAMES[url.pathname.replace(/\/$/, '') || '/'] ?? '';
+    // El nombre del destino, en el idioma del destino
+    const page = pageAt(url.pathname);
+    const label = page ? PAGES[page][asLang(url.pathname.split('/')[1])].label : '';
     sessionStorage.setItem('tp', JSON.stringify({ x, y, label, t: Date.now() }));
     nameEl.textContent = label;
     root.classList.remove('tp-in', 'tp-open');

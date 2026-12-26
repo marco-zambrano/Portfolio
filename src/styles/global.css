@@ -57,8 +57,13 @@ main,footer{position:relative;z-index:1}
 .nav-pages .nav-ar{font-size:11px;opacity:.6}
 .nav-pages a:hover .nav-t,.nav-pages a:focus-visible .nav-t,.nav-pages a[aria-current=page] .nav-t{text-decoration:underline;text-underline-offset:5px}
 .nav-quick{display:flex;align-items:center;gap:4px;margin-left:calc(var(--nav-gap) - 16px)}
-.nav-cv{display:inline-flex;align-items:center;gap:6px;border:1.5px solid currentColor;border-radius:999px;padding:5px 12px;margin-right:6px;font:600 13px var(--f-m);text-decoration:none;background:none;color:inherit;cursor:pointer;transition:background .2s,color .2s}
-.nav-cv:hover{background:#fff;color:#000}
+.nav-cv,.nav-lang{display:inline-flex;align-items:center;gap:6px;border:1.5px solid currentColor;border-radius:999px;padding:5px 12px;margin-right:6px;font:600 13px var(--f-m);text-decoration:none;background:none;color:inherit;cursor:pointer;transition:background .2s,color .2s}
+.nav-cv:hover,.nav-lang:hover{background:#fff;color:#000}
+/* idioma: el activo en negrita y el otro atenuado; ::after agranda la zona de toque */
+.nav-lang{position:relative;gap:5px;font-weight:400}
+.nav-lang::after{content:"";position:absolute;inset:-8px 0}
+.nav-lang>*{opacity:.65}
+html[lang=es] .nav-lang [lang=es],html[lang=en] .nav-lang [lang=en]{opacity:1;font-weight:600}
 /* idioma del CV: popover único, lo coloca CvMenu.astro */
 .cv-menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:168px;border:1.5px solid var(--ink);border-radius:14px;background:var(--sand);color:var(--ink);font:600 15px var(--f-b)}
 .cv-menu a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 12px;border-radius:9px;text-decoration:none}
@@ -86,6 +91,9 @@ main,footer{position:relative;z-index:1}
 .mnav-k{margin:0 0 6px;font:600 11px var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
 .mnav li a{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 clamp(22px,6.4vw,40px)/1.2 var(--f-d);letter-spacing:-.03em;text-decoration:none;padding:5px 0;border-bottom:1px solid var(--line)}
 .mnav li a span{font-size:.55em;opacity:.5;flex:none}
+.mnav-lang{display:flex;gap:24px;margin:0;font:600 18px var(--f-b)}
+.mnav-lang a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.mnav-lang a[aria-current]{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:6px}
 .mnav-mail{font:15px var(--f-m);margin:0}
 html.menu-open{overflow:hidden}
 .gauge{position:fixed;right:clamp(10px,2.2vw,30px);top:50%;transform:translateY(-50%);z-index:30;color:#fff;mix-blend-mode:difference;display:flex;align-items:center;gap:12px;font:500 12px var(--f-m);pointer-events:none;opacity:.75}
@@ -608,6 +616,8 @@ html.static #gl{display:none}
   .ab-facts{grid-template-columns:minmax(0,1fr)}
   .pd-sources{grid-template-columns:minmax(0,1fr)}
   .nav-cv{padding:5px 10px}
+  /* La barra ya va llena: el idioma se cambia desde el menú */
+  .nav-lang{display:none}
   .nav{gap:10px}
   .nav-quick{gap:2px}
   .nav-ic{width:34px}

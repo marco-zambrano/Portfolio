@@ -1,5 +1,6 @@
 ---
 import type { Foto } from '../../data/eventos';
+import { asLang, tr } from '../../lib/i18n';
 
 /** Dos fotos de un evento. Cada una abre el visor (Visor.astro), donde se recorren todas las del evento. */
 interface Props {
@@ -8,10 +9,11 @@ interface Props {
   eager?: boolean;
 }
 const { fotos, eager = false } = Astro.props;
+const ampliar = tr(asLang(Astro.currentLocale))('Ampliar foto', 'Enlarge photo');
 ---
 <div class="fx" data-fotos>
   {fotos.map((f, i) => (
-    <button type="button" class="fx-b" hidden={i > 1} data-src={f.src} data-alt={f.alt} aria-label={`Ampliar foto: ${f.alt}`}>
+    <button type="button" class="fx-b" hidden={i > 1} data-src={f.src} data-alt={f.alt} aria-label={`${ampliar}: ${f.alt}`}>
       {i < 2 && <img src={f.src} alt="" width={f.w} height={f.h} style={f.pos && `object-position:${f.pos}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : undefined} decoding="async" />}
     </button>
   ))}

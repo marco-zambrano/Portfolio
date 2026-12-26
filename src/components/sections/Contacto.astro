@@ -1,18 +1,23 @@
 ---
-import { contacto, profile } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, tr } from '../../lib/i18n';
 import Icon from '../ui/Icon.astro';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { contacto, profile } = content(lang);
 ---
-<section id="contacto" data-name="Núcleo">
+<section id="contacto" data-name={t('Núcleo', 'Core')}>
   <div class="wrap">
-    <p class="idx" data-reveal>05 · Centro · 6.371 km</p>
-    <h2 data-reveal>Llegaste al <em>núcleo</em>.<br />Hablemos.</h2>
+    <p class="idx" data-reveal>05 · {t('Centro · 6.371 km', 'Center · 6,371 km')}</p>
+    <h2 data-reveal>{t('Llegaste al', 'You reached the')} <em>{t('núcleo', 'core')}</em>.<br />{t('Hablemos.', 'Let’s talk.')}</h2>
     <p class="lede" data-reveal>{contacto.lede}</p>
     <div class="links" data-reveal>
       <a class="btn" href={profile.github} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
       {profile.linkedin && <a class="btn" href={profile.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" />LinkedIn</a>}
       {profile.instagram && <a class="btn" href={profile.instagram} target="_blank" rel="noopener"><Icon name="instagram" />Instagram</a>}
       {profile.whatsapp && <a class="btn" href={profile.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>}
-      <button class="btn" type="button" popovertarget="cv-menu"><Icon name="download" />Descargar CV</button>
+      <button class="btn" type="button" popovertarget="cv-menu"><Icon name="download" />{t('Descargar CV', 'Download CV')}</button>
     </div>
     <p class="mailrow" data-reveal><a href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a></p>
   </div>

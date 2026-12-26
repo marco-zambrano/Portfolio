@@ -5,6 +5,8 @@ import react from '@astrojs/react';
 // https://astro.build/config
 export default defineConfig({
   integrations: [react()],
+  // Español en la raíz e inglés en /en
+  i18n: { defaultLocale: 'es', locales: ['es', 'en'] },
   // Las hackatones ahora viven en Eventos: los enlaces viejos siguen funcionando
   redirects: { '/competencias': '/eventos' },
   // La página siguiente se descarga al pasar el mouse por su enlace: el viaje no espera a la red

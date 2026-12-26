@@ -3,24 +3,30 @@ import Page from '../layouts/Page.astro';
 import Fotos from '../components/ui/Fotos.astro';
 import Visor from '../components/ui/Visor.astro';
 import { eventos } from '../data/eventos';
-import { projects } from '../data/profile';
+import { content } from '../data/profile';
+import { asLang, PAGES, tr } from '../lib/i18n';
 
-const items = eventos.map((e) => ({ ...e, p: projects.find((p) => p.slug === e.project) }));
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { projects } = content(lang);
+const inicio = PAGES.inicio[lang];
+const items = eventos(lang).map((e) => ({ ...e, p: projects.find((p) => p.slug === e.project) }));
 const idDe = (kind: string) => (kind === 'Hackatón' ? 'hackaton' : 'encuentro');
 const filtros = [
-  { id: 'hackaton', label: 'Hackatones' },
-  { id: 'encuentro', label: 'Encuentros' },
-].map((f) => ({ ...f, n: eventos.filter((e) => idDe(e.kind) === f.id).length }));
+  { id: 'hackaton', label: t('Hackatones', 'Hackathons') },
+  { id: 'encuentro', label: t('Encuentros', 'Gatherings') },
+].map((f) => ({ ...f, n: items.filter((e) => idDe(e.kind) === f.id).length }));
+const tipo = { Hackatón: t('Hackatón', 'Hackathon'), Meetup: 'Meetup', Conferencia: t('Conferencia', 'Conference') };
 const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º': 'Top 3' };
 ---
-<Page title="Hackatones y eventos · Marco Zambrano" description="Hackatones, conferencias y meetups de tecnología a los que fue Marco Zambrano en Ecuador, con fecha, ciudad y fotos." current="/eventos">
+<Page title={`${PAGES.eventos[lang].label} · Marco Zambrano`} description={t('Hackatones, conferencias y meetups de tecnología a los que fue Marco Zambrano en Ecuador, con fecha, ciudad y fotos.', 'Tech hackathons, conferences and meetups Marco Zambrano attended in Ecuador, with date, city and photos.')}>
   <header class="page-head">
-    <p class="idx miga"><a href="/"><span aria-hidden="true">←</span> Inicio</a><i aria-hidden="true">/</i>Eventos · {eventos.length}</p>
-    <h1>Hackatones y&nbsp;eventos</h1>
+    <p class="idx miga"><a href={inicio.href}><span aria-hidden="true">←</span> {inicio.label}</a><i aria-hidden="true">/</i>{t('Eventos', 'Events')} · {items.length}</p>
+    <h1>{t('Hackatones y\u00a0eventos', 'Hackathons and\u00a0events')}</h1>
   </header>
 
-  <div class="filters" role="group" aria-label="Filtrar eventos">
-    <button type="button" data-filter="all" aria-pressed="true">Todos <span>{eventos.length}</span></button>
+  <div class="filters" role="group" aria-label={t('Filtrar eventos', 'Filter events')}>
+    <button type="button" data-filter="all" aria-pressed="true">{t('Todos', 'All')} <span>{items.length}</span></button>
     {filtros.map((f) => <button type="button" data-filter={f.id} aria-pressed="false">{f.label} <span>{f.n}</span></button>)}
   </div>
 
@@ -35,11 +41,11 @@ const puesto: Record<string, string> = { '1.º': 'Top 1', '2.º': 'Top 2', '3.º
           <div class="ev-txt">
             <h2>{e.name}</h2>
             <p class="ev-when"><time datetime={e.date}>{e.when}</time>, {e.city}</p>
-            <p><b>{e.kind}.</b> {e.org}</p>
-            {e.place && <p><b>Posicionamiento:</b> {puesto[e.place]}</p>}
+            <p><b>{tipo[e.kind]}.</b> {e.org}</p>
+            {e.place && <p><b>{t('Posicionamiento:', 'Placement:')}</b> {puesto[e.place]}</p>}
             <div class="ev-links">
-              {e.p && <a class="ev-link" href={`/proyectos#${e.p.slug}`}>Ver {e.p.name}</a>}
-              {e.site && <a class="ev-link" href={e.site} target="_blank" rel="noopener">Página del evento<span class="sr">: {e.name}</span></a>}
+              {e.p && <a class="ev-link" href={`${PAGES.proyectos[lang].href}#${e.p.slug}`}>{t('Ver', 'View')} {e.p.name}</a>}
+              {e.site && <a class="ev-link" href={e.site} target="_blank" rel="noopener">{t('Página del evento', 'Event page')}<span class="sr">: {e.name}</span></a>}
               {e.official && <a class="ev-link" href={e.official.href} target="_blank" rel="noopener">{e.official.label}</a>}
             </div>
           </div>

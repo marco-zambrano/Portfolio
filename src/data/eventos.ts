@@ -2,7 +2,10 @@
  * Hackatones (en el orden en que se muestran) y eventos. Las fechas salen de los metadatos
  * de las fotos y de los commits; los datos de cada evento, de su página oficial.
  * Las fotos viven en public/eventos/ y ya no llevan metadatos (GPS incluido).
+ * Los textos en inglés están en eventos.en.ts.
  */
+import { overlay, type Lang } from '../lib/i18n';
+import { eventosEn } from './eventos.en';
 
 export type Foto = { src: string; alt: string; w: number; h: number; /** Punto que no debe salirse al recortar. */ pos?: string };
 const foto = (src: string, alt: string, pos?: string, w = 825, h = 1100): Foto => ({ src: `/eventos/${src}.webp`, alt, w, h, pos });
@@ -175,7 +178,14 @@ export const asistidos: Evento[] = [
 
 /** Lo que muestra /eventos, en este orden. */
 const orden = ['supabase-cursor', 'devfest-quito', 'aws-community-day', 'taws', 'buildathon-manta', 'clerk-manta', 'buildathon-portoviejo', 'cursor-manta'];
-export const eventos = [
+const es = [
   ...hackatones.map((h) => ({ ...h, kind: 'Hackatón' as const })),
   ...asistidos.map((e) => ({ ...e, place: undefined, project: undefined })),
 ].sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+const en = es.map((e) => {
+  const t = eventosEn[e.id];
+  if (!t) return e;
+  const { alts, official, ...textos } = t;
+  return overlay(e, { ...textos, official: official ? { label: official } : undefined, fotos: alts.map((alt) => ({ alt })) });
+});
+export const eventos = (lang: Lang) => (lang === 'en' ? en : es);

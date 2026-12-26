@@ -1,28 +1,31 @@
 ---
-import { projects } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, PAGES, tr } from '../../lib/i18n';
 import ProjectCard from '../ui/ProjectCard.astro';
 import TopoDefs from '../ui/TopoDefs.astro';
 
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
 /** Portada: seis proyectos destacados en dos filas de tres. */
-const featured = projects.filter((p) => p.featured).slice(0, 6);
+const featured = content(lang).projects.filter((p) => p.featured).slice(0, 6);
 ---
-<section id="muestras" data-name="Proyectos">
+<section id="muestras" data-name={t('Proyectos', 'Projects')}>
   <TopoDefs />
   <div class="wrap">
     <header class="sec-head row">
       <div>
-        <p class="idx" data-reveal>01 · Corteza · 1 km</p>
-        <h2 data-reveal>Proyectos destacados</h2>
+        <p class="idx" data-reveal>01 · {t('Corteza', 'Crust')} · 1 km</p>
+        <h2 data-reveal>{t('Proyectos destacados', 'Featured projects')}</h2>
       </div>
-      <p class="fp-lede" data-reveal>Una selección de lo que he construido. Abre cualquier tarjeta para ver qué hace el proyecto, cómo está hecho y cómo funciona.</p>
+      <p class="fp-lede" data-reveal>{t('Una selección de lo que he construido. Abre cualquier tarjeta para ver qué hace el proyecto, cómo está hecho y cómo funciona.', 'A selection of what I have built. Open any card to see what the project does, how it is made and how it works.')}</p>
     </header>
     <div class="fp-grid">
       {featured.map((p, i) => <ProjectCard p={p} i={i} />)}
     </div>
     <p class="fp-more" data-reveal>
-      <a class="fp-all" href="/proyectos">
-        <span>Ver todos los proyectos</span>
-        <code><i class="fp-cd" aria-hidden="true">cd </i>/proyectos<i class="fp-caret" aria-hidden="true"></i></code>
+      <a class="fp-all" href={PAGES.proyectos[lang].href}>
+        <span>{t('Ver todos los proyectos', 'View all projects')}</span>
+        <code><i class="fp-cd" aria-hidden="true">cd </i>{t('/proyectos', '/projects')}<i class="fp-caret" aria-hidden="true"></i></code>
       </a>
     </p>
   </div>

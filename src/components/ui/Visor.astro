@@ -1,20 +1,25 @@
 ---
+import { asLang, tr } from '../../lib/i18n';
+
 /** Visor de fotos: un <dialog> por página. Escape cierra y las flechas del teclado cambian de foto. */
+const t = tr(asLang(Astro.currentLocale));
 ---
-<dialog class="vz" aria-label="Foto ampliada" data-lenis-prevent>
+<dialog class="vz" aria-label={t('Foto ampliada', 'Enlarged photo')} data-lenis-prevent>
   <figure>
     <img alt="" />
     <figcaption aria-live="polite"></figcaption>
   </figure>
   <div class="vz-bar">
-    <button type="button" data-go="-1">Anterior</button>
+    <button type="button" data-go="-1">{t('Anterior', 'Previous')}</button>
     <span class="vz-n"></span>
-    <button type="button" data-go="1">Siguiente</button>
-    <button type="button" data-close>Cerrar</button>
+    <button type="button" data-go="1">{t('Siguiente', 'Next')}</button>
+    <button type="button" data-close>{t('Cerrar', 'Close')}</button>
   </div>
 </dialog>
 
 <script>
+  import { pageLang, tr } from '../../lib/i18n';
+
   const dlg = document.querySelector<HTMLDialogElement>('.vz')!;
   const img = dlg.querySelector('img')!;
   const cap = dlg.querySelector('figcaption')!;
@@ -28,7 +33,7 @@
     img.src = src;
     img.alt = alt;
     cap.textContent = alt;
-    num.textContent = `${at + 1} de ${group.length}`;
+    num.textContent = `${at + 1} ${tr(pageLang())('de', 'of')} ${group.length}`;
   };
 
   document.querySelectorAll<HTMLElement>('[data-fotos]').forEach((box) => {

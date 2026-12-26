@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { experiencia, profile, projects, skillsAll, sobreMi } from '../../data/profile';
+import { content } from '../../data/profile';
+import { LOCALE, tr, type Lang } from '../../lib/i18n';
 
 /**
  * Una terminal de Linux de juguete, en el navegador. Tiene un sistema de
@@ -25,80 +26,111 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-const socials = [
-  ['github', profile.github],
-  ['linkedin', profile.linkedin],
-  ['instagram', profile.instagram],
-  ['whatsapp', profile.whatsapp],
-].filter((s): s is [string, string] => !!s[1]);
+/** El sistema de archivos y la ayuda en un idioma: también cambian los nombres de carpetas y archivos. */
+function createSystem(lang: Lang) {
+  const t = tr(lang);
+  const { experiencia, profile, projects, skillsAll, sobreMi } = content(lang);
+  const user = t('visitante', 'guest');
+  const row = (k: string, v: string) => `${k.padEnd(10)}${v}`;
 
-const ROOT = dir({
-  'sobre-mi.txt': file([sobreMi.lead, ...sobreMi.lines.map(plain)].join('\n\n')),
-  proyectos: dir(
-    Object.fromEntries(
-      projects.map((p) => [
-        `${p.slug}.md`,
-        file(
-          [
-            `# ${p.name}`,
-            p.hook,
-            '',
-            `contexto  ${p.context}${p.award ? ` · ${p.award}` : ''}`,
-            p.year ? `año       ${p.year}` : null,
-            `stack     ${p.stack.join(', ')}`,
-            '',
-            p.summary,
-            p.links?.repo ? `\nrepo      ${p.links.repo}` : null,
-            p.links?.demo ? `sitio     ${p.links.demo}` : null,
-          ]
-            .filter((l) => l !== null)
-            .join('\n'),
-          p.links?.demo ?? p.links?.repo,
-        ),
-      ]),
+  const socials = [
+    ['github', profile.github],
+    ['linkedin', profile.linkedin],
+    ['instagram', profile.instagram],
+    ['whatsapp', profile.whatsapp],
+  ].filter((s): s is [string, string] => !!s[1]);
+
+  const ROOT = dir({
+    [t('sobre-mi.txt', 'about-me.txt')]: file([sobreMi.lead, ...sobreMi.lines.map(plain)].join('\n\n')),
+    [t('proyectos', 'projects')]: dir(
+      Object.fromEntries(
+        projects.map((p) => [
+          `${p.slug}.md`,
+          file(
+            [
+              `# ${p.name}`,
+              p.hook,
+              '',
+              row(t('contexto', 'context'), `${p.context}${p.award ? ` · ${p.award}` : ''}`),
+              p.year ? row(t('año', 'year'), p.year) : null,
+              row('stack', p.stack.join(', ')),
+              '',
+              p.summary,
+              p.links?.repo ? `\n${row('repo', p.links.repo)}` : null,
+              p.links?.demo ? row(t('sitio', 'site'), p.links.demo) : null,
+            ]
+              .filter((l) => l !== null)
+              .join('\n'),
+            p.links?.demo ?? p.links?.repo,
+          ),
+        ]),
+      ),
     ),
-  ),
-  experiencia: dir(
-    Object.fromEntries(
-      experiencia.items.map((e) => [
-        `${slug(e.org)}.txt`,
-        file([`${e.org}`, `${e.role} · ${e.period}`, '', e.summary, '', ...e.points.map((x) => `· ${x}`)].join('\n')),
-      ]),
+    [t('experiencia', 'experience')]: dir(
+      Object.fromEntries(
+        experiencia.items.map((e) => [
+          `${slug(e.org)}.txt`,
+          file([`${e.org}`, `${e.role} · ${e.period}`, '', e.summary, '', ...e.points.map((x) => `· ${x}`)].join('\n')),
+        ]),
+      ),
     ),
-  ),
-  habilidades: dir(
-    Object.fromEntries(skillsAll.map((g) => [`${g.id}.txt`, file([g.title, g.lede, '', g.items.join(' · ')].join('\n'))])),
-  ),
-  'contacto.txt': file([`correo     ${profile.email}`, ...socials.map(([n, u]) => `${n.padEnd(10)} ${u}`)].join('\n')),
-  ...Object.fromEntries(profile.cv.map((c) => [`cv-${c.lang}.pdf`, file('', c.href)])),
-  '.secreto': file('Bien visto: los archivos que empiezan con punto no salen en un ls normal.\nComo premio, un reto: escribe gato y gánale a la máquina. (Spoiler: no se puede.)'),
-});
+    [t('habilidades', 'skills')]: dir(
+      Object.fromEntries(skillsAll.map((g) => [`${t(g.id, slug(g.title))}.txt`, file([g.title, g.lede, '', g.items.join(' · ')].join('\n'))])),
+    ),
+    [t('contacto.txt', 'contact.txt')]: file([[t('correo', 'email'), profile.email], ...socials].map(([n, u]) => `${n.padEnd(10)} ${u}`).join('\n')),
+    ...Object.fromEntries(profile.cv.map((c) => [`cv-${c.lang}.pdf`, file('', c.href)])),
+    [t('.secreto', '.secret')]: file(
+      t(
+        'Bien visto: los archivos que empiezan con punto no salen en un ls normal.\nComo premio, un reto: escribe gato y gánale a la máquina. (Spoiler: no se puede.)',
+        'Well spotted: files that start with a dot do not show up in a plain ls.\nAs a prize, a challenge: type tictactoe and beat the machine. (Spoiler: you can’t.)',
+      ),
+    ),
+  });
 
-const HOME = ['home', 'visitante'];
+  const HOME = ['home', user];
 
-function resolve(cwd: string[], arg = ''): string[] | null {
-  let parts = arg.startsWith('/') ? [] : arg.startsWith('~') ? [...HOME] : [...cwd];
-  for (const seg of arg.replace(/^~/, '').split('/')) {
-    if (!seg || seg === '.') continue;
-    if (seg === '..') parts.pop();
-    else parts.push(seg);
+  function resolve(cwd: string[], arg = ''): string[] | null {
+    let parts = arg.startsWith('/') ? [] : arg.startsWith('~') ? [...HOME] : [...cwd];
+    for (const seg of arg.replace(/^~/, '').split('/')) {
+      if (!seg || seg === '.') continue;
+      if (seg === '..') parts.pop();
+      else parts.push(seg);
+    }
+    return parts;
   }
-  return parts;
-}
-function nodeAt(path: string[]): Node | null {
-  if (path.length < 2) return path.length === 0 || (path[0] === 'home' && path.length === 1) ? dir({ visitante: ROOT }) : null;
-  if (path[0] !== 'home' || path[1] !== 'visitante') return null;
-  let n: Node = ROOT;
-  for (const seg of path.slice(2)) {
-    if (n.kind !== 'dir' || !n.kids[seg]) return null;
-    n = n.kids[seg];
+  function nodeAt(path: string[]): Node | null {
+    if (path.length < 2) return path.length === 0 || (path[0] === 'home' && path.length === 1) ? dir({ [user]: ROOT }) : null;
+    if (path[0] !== 'home' || path[1] !== user) return null;
+    let n: Node = ROOT;
+    for (const seg of path.slice(2)) {
+      if (n.kind !== 'dir' || !n.kids[seg]) return null;
+      n = n.kids[seg];
+    }
+    return n;
   }
-  return n;
+  const pretty = (path: string[]) => {
+    const s = '/' + path.join('/');
+    const home = `/home/${user}`;
+    return s.startsWith(home) ? '~' + s.slice(home.length) : s;
+  };
+
+  const COMMANDS: [string, string][] = [
+    ['help', t('esta lista', 'this list')],
+    ['ls', t('lista archivos (ls -a muestra los ocultos)', 'lists files (ls -a shows hidden ones)')],
+    ['cd', t('cambia de carpeta: cd proyectos, cd ..', 'changes folder: cd projects, cd ..')],
+    ['cat', t('lee un archivo: cat sobre-mi.txt', 'reads a file: cat about-me.txt')],
+    ['tree', t('todo el árbol de carpetas', 'the whole folder tree')],
+    ['open', t('abre el enlace de un archivo: open cv-es.pdf', 'opens the link in a file: open cv-en.pdf')],
+    ['socials', t('dónde encontrarme', 'where to find me')],
+    ['email', t('copia mi correo', 'copies my email')],
+    ['cv', t('descarga mi CV, en español o inglés', 'downloads my CV, in Spanish or English')],
+    ['neofetch', t('la ficha del sistema', 'the system summary')],
+    [t('gato', 'tictactoe'), t('tres en raya contra la máquina', 'play against the machine')],
+    ['clear', t('limpia la pantalla', 'clears the screen')],
+  ];
+
+  return { profile, projects, sobreMi, user, socials, ROOT, HOME, resolve, nodeAt, pretty, COMMANDS };
 }
-const pretty = (path: string[]) => {
-  const s = '/' + path.join('/');
-  return s.startsWith('/home/visitante') ? '~' + s.slice('/home/visitante'.length) : s;
-};
 
 /* ---------------------------------------------------------------- gato */
 
@@ -141,23 +173,16 @@ function best(b: Cell[]): number {
 type Entry = { id: number; node: ReactNode };
 let uid = 1;
 
-const COMMANDS: [string, string][] = [
-  ['help', 'esta lista'],
-  ['ls', 'lista archivos (ls -a muestra los ocultos)'],
-  ['cd', 'cambia de carpeta: cd proyectos, cd ..'],
-  ['cat', 'lee un archivo: cat sobre-mi.txt'],
-  ['tree', 'todo el árbol de carpetas'],
-  ['open', 'abre el enlace de un archivo: open cv-es.pdf'],
-  ['socials', 'dónde encontrarme'],
-  ['email', 'copia mi correo'],
-  ['cv', 'descarga mi CV, en español o inglés'],
-  ['neofetch', 'la ficha del sistema'],
-  ['gato', 'tres en raya contra la máquina'],
-  ['clear', 'limpia la pantalla'],
-];
 const EXTRA = ['pwd', 'whoami', 'echo', 'date', 'history', 'uname', 'sudo', 'rm', 'exit', 'salir'];
 
-export default function Shell() {
+/** Al cambiar de idioma empieza una terminal nueva: también cambian los nombres de carpetas y comandos. */
+export default function Shell({ lang }: { lang: Lang }) {
+  return <Terminal key={lang} lang={lang} />;
+}
+
+function Terminal({ lang }: { lang: Lang }) {
+  const t = tr(lang);
+  const [{ profile, projects, sobreMi, user, socials, ROOT, HOME, resolve, nodeAt, pretty, COMMANDS }] = useState(() => createSystem(lang));
   const [log, setLog] = useState<Entry[]>([]);
   const [cwd, setCwd] = useState<string[]>([...HOME]);
   const [value, setValue] = useState('');
@@ -186,13 +211,13 @@ export default function Shell() {
 
   const prompt = (path: string[]) => (
     <span className="sh-ps">
-      <b>visitante@mz</b>:<i>{pretty(path)}</i>$
+      <b>{user}@mz</b>:<i>{pretty(path)}</i>$
     </span>
   );
 
   const ls = (path: string[], all: boolean) => {
     const n = nodeAt(path);
-    if (!n) return print(<span className="sh-err">ls: no existe {pretty(path)}</span>);
+    if (!n) return print(<span className="sh-err">ls: {t('no existe', 'not found:')} {pretty(path)}</span>);
     if (n.kind === 'file') return print(path[path.length - 1]);
     const names = Object.keys(n.kids).filter((k) => all || !k.startsWith('.'));
     print(
@@ -235,9 +260,9 @@ export default function Shell() {
     );
     try {
       await navigator.clipboard.writeText(profile.email);
-      print(<span className="sh-ok">copiado al portapapeles.</span>);
+      print(<span className="sh-ok">{t('copiado al portapapeles.', 'copied to clipboard.')}</span>);
     } catch {
-      print(<span className="sh-dim">no pude copiarlo: usa el enlace de arriba.</span>);
+      print(<span className="sh-dim">{t('no pude copiarlo: usa el enlace de arriba.', 'could not copy it: use the link above.')}</span>);
     }
   };
 
@@ -255,15 +280,20 @@ export default function Shell() {
     // Si la partida se canceló mientras tanto, no hay nada que anunciar
     if (boardRef.current !== nb) return;
     const w = winner(nb);
-    const msg = w?.who === 'O' ? 'gana la máquina.' : w ? 'ganaste. Esto no debería pasar.' : 'empate. Es lo mejor que se puede hacer.';
+    const msg =
+      w?.who === 'O'
+        ? t('gana la máquina.', 'the machine wins.')
+        : w
+          ? t('ganaste. Esto no debería pasar.', 'you won. That should not happen.')
+          : t('empate. Es lo mejor que se puede hacer.', 'a draw. That is the best anyone can do.');
     print(
       <span className="sh-pre">
-        <Board b={nb} line={w?.line} still />
+        <Board b={nb} line={w?.line} still lang={lang} />
         <span className={w?.who === 'O' ? 'sh-err' : 'sh-ok'}>{msg}</span>
         {'\n'}
-        <span className="sh-dim">escribe </span>
-        <Run c="gato" />
-        <span className="sh-dim"> para otra ronda.</span>
+        <span className="sh-dim">{t('escribe', 'type')} </span>
+        <Run c={t('gato', 'tictactoe')} />
+        <span className="sh-dim"> {t('para otra ronda.', 'for another round.')}</span>
       </span>,
     );
     setBoard(null);
@@ -311,9 +341,10 @@ export default function Shell() {
       if (boardRef.current) {
         if (/^[1-9]$/.test(line)) return play(Number(line) - 1);
         setBoard(null);
-        if (/^(quit|salir|q)$/.test(line)) return print(<span className="sh-dim">partida cancelada.</span>);
+        const off = <span className="sh-dim">{t('partida cancelada.', 'game cancelled.')}</span>;
+        if (/^(quit|salir|q)$/.test(line)) return print(off);
         // Cualquier otro comando deja la partida y se ejecuta igual
-        if (line !== 'clear') print(<span className="sh-dim">partida cancelada.</span>);
+        if (line !== 'clear') print(off);
       }
 
       const [cmd, ...args] = line.split(/\s+/);
@@ -333,15 +364,15 @@ export default function Shell() {
                 </span>
               ))}
             </span>,
-            <span className="sh-dim">hay más. siempre hay más.</span>,
+            <span className="sh-dim">{t('hay más. siempre hay más.', 'there is more. there is always more.')}</span>,
           );
         case 'ls':
           return ls(resolve(here, rest[0])!, flags.some((f) => f.includes('a')));
         case 'cd': {
           const p = resolve(here, rest[0] ?? '~')!;
           const n = nodeAt(p);
-          if (!n) return print(<span className="sh-err">cd: no existe: {rest[0]}</span>);
-          if (n.kind !== 'dir') return print(<span className="sh-err">cd: no es una carpeta: {rest[0]}</span>);
+          if (!n) return print(<span className="sh-err">cd: {t('no existe', 'not found')}: {rest[0]}</span>);
+          if (n.kind !== 'dir') return print(<span className="sh-err">cd: {t('no es una carpeta', 'not a folder')}: {rest[0]}</span>);
           return setCwd(p);
         }
         case 'pwd':
@@ -349,27 +380,27 @@ export default function Shell() {
         case 'cat':
         case 'less':
         case 'more': {
-          if (!rest[0]) return print(<span className="sh-err">cat: falta el nombre del archivo</span>);
+          if (!rest[0]) return print(<span className="sh-err">cat: {t('falta el nombre del archivo', 'missing file name')}</span>);
           const n = nodeAt(resolve(here, rest[0])!);
-          if (!n) return print(<span className="sh-err">cat: no existe: {rest[0]}</span>);
-          if (n.kind === 'dir') return print(<span className="sh-err">cat: {rest[0]} es una carpeta. Prueba ls {rest[0]}</span>);
+          if (!n) return print(<span className="sh-err">cat: {t('no existe', 'not found')}: {rest[0]}</span>);
+          if (n.kind === 'dir') return print(<span className="sh-err">cat: {rest[0]} {t('es una carpeta. Prueba', 'is a folder. Try')} ls {rest[0]}</span>);
           if (!n.body)
             return print(
               <span className="sh-dim">
-                archivo binario. Prueba <Run c={`open ${rest[0]}`} />
+                {t('archivo binario. Prueba', 'binary file. Try')} <Run c={`open ${rest[0]}`} />
               </span>,
             );
           return print(
             <span className="sh-pre sh-wrap">{n.body}</span>,
-            ...(n.href ? [<span className="sh-dim">tiene enlace: <Run c={`open ${rest[0]}`} /></span>] : []),
+            ...(n.href ? [<span className="sh-dim">{t('tiene enlace:', 'it has a link:')} <Run c={`open ${rest[0]}`} /></span>] : []),
           );
         }
         case 'open':
         case 'xdg-open': {
           const n = rest[0] ? nodeAt(resolve(here, rest[0])!) : null;
-          if (!n || n.kind !== 'file' || !n.href) return print(<span className="sh-err">open: no hay enlace para {rest[0] ?? '(nada)'}</span>);
+          if (!n || n.kind !== 'file' || !n.href) return print(<span className="sh-err">open: {t('no hay enlace para', 'no link for')} {rest[0] ?? t('(nada)', '(nothing)')}</span>);
           window.open(n.href, '_blank', 'noopener');
-          return print(<span className="sh-ok">abriendo {n.href}</span>);
+          return print(<span className="sh-ok">{t('abriendo', 'opening')} {n.href}</span>);
         }
         case 'tree':
           return tree();
@@ -399,22 +430,22 @@ export default function Shell() {
             </span>,
           );
         case 'whoami':
-          return print('visitante. El dueño de esta máquina es Marco Zambrano');
+          return print(t('visitante. El dueño de esta máquina es Marco Zambrano', 'guest. This machine belongs to Marco Zambrano'));
         case 'neofetch':
         case 'fastfetch':
           return print(
             <span className="sh-fetch">
               <span className="sh-pre sh-logo">{'█▀▄▀█ ▀▀█\n█ ▀ █ ▄▀ \n▀   ▀ ▀▀▀'}</span>
               <span className="sh-pre">
-                <b className="sh-acc">visitante@mz</b>
+                <b className="sh-acc">{user}@mz</b>
                 {'\n'}
                 {[
                   ['os', 'Omarchy (Arch Linux + Hyprland)'],
                   ['host', `${profile.firstName} ${profile.lastName}`],
-                  ['ubicación', sobreMi.location.city],
-                  ['estudios', `${sobreMi.education.title}, ${sobreMi.education.place}`],
+                  [t('ubicación', 'location'), sobreMi.location.city],
+                  [t('estudios', 'education'), `${sobreMi.education.title}, ${sobreMi.education.place}`],
                   ['shell', 'msh 1.0'],
-                  ['proyectos', String(projects.length)],
+                  [t('proyectos', 'projects'), String(projects.length)],
                 ]
                   .map(([k, v]) => `${k.padEnd(10)} ${v}`)
                   .join('\n')}
@@ -424,7 +455,7 @@ export default function Shell() {
         case 'gato':
         case 'tictactoe': {
           const b: Cell[] = Array(9).fill(null);
-          print(<span className="sh-dim">eres X y empiezas tú. toca una casilla. salir para dejarlo.</span>);
+          print(<span className="sh-dim">{t('eres X y empiezas tú. toca una casilla. salir para dejarlo.', 'you are X and you go first. pick a square. quit to stop.')}</span>);
           return drawBoard(b);
         }
         case 'clear':
@@ -436,24 +467,24 @@ export default function Shell() {
         case 'echo':
           return print(args.join(' '));
         case 'date':
-          return print(new Date().toLocaleString('es-EC', { dateStyle: 'full', timeStyle: 'short' }));
+          return print(new Date().toLocaleString(LOCALE[lang], { dateStyle: 'full', timeStyle: 'short' }));
         case 'uname':
           return print(flags.length ? 'MZ-Linux mz 6.371.0-nucleo #1 SMP x86_64 GNU/Linux' : 'MZ-Linux');
         case 'sudo':
-          return print(<span className="sh-err">visitante no está en el archivo sudoers. Este incidente será reportado (a nadie).</span>);
+          return print(<span className="sh-err">{t('visitante no está en el archivo sudoers. Este incidente será reportado (a nadie).', 'guest is not in the sudoers file. This incident will be reported (to nobody).')}</span>);
         case 'rm':
         case 'mv':
         case 'touch':
         case 'mkdir':
-          return print(<span className="sh-err">{cmd}: sistema de solo lectura. Aquí solo se mira.</span>);
+          return print(<span className="sh-err">{cmd}: {t('sistema de solo lectura. Aquí solo se mira.', 'read-only file system. Look, don’t touch.')}</span>);
         case 'exit':
         case 'salir':
-          return print(<span className="sh-dim">no hay salida. Solo más profundidad.</span>);
+          return print(<span className="sh-dim">{t('no hay salida. Solo más profundidad.', 'there is no exit. Only more depth.')}</span>);
         default:
           return print(
             <span>
-              <span className="sh-err">{cmd}: comando no encontrado. </span>
-              <span className="sh-dim">Escribe </span>
+              <span className="sh-err">{cmd}: {t('comando no encontrado.', 'command not found.')} </span>
+              <span className="sh-dim">{t('Escribe', 'Type')} </span>
               <Run c="help" />
             </span>,
           );
@@ -472,7 +503,10 @@ export default function Shell() {
   useEffect(() => {
     print(
       <span className="sh-dim">
-        Hola, esta es la terminal de Marco. Escribe un comando y presiona Enter, o usa los botones de abajo.
+        {t(
+          'Hola, esta es la terminal de Marco. Escribe un comando y presiona Enter, o usa los botones de abajo.',
+          'Hi, this is Marco’s terminal. Type a command and press Enter, or use the buttons below.',
+        )}
       </span>,
     );
   }, [print]);
@@ -527,10 +561,10 @@ export default function Shell() {
           <i />
           <i />
         </span>
-        <span>visitante@mz: {pretty(cwd)}</span>
+        <span>{user}@mz: {pretty(cwd)}</span>
         <span className="sh-tag">msh</span>
       </header>
-      <div className="sh-screen" ref={screen} onClick={focus} data-lenis-prevent role="log" aria-live="polite" aria-label="Salida de la terminal">
+      <div className="sh-screen" ref={screen} onClick={focus} data-lenis-prevent role="log" aria-live="polite" aria-label={t('Salida de la terminal', 'Terminal output')}>
         {log.map((l) => (
           <div className="sh-line" key={l.id}>
             {l.node}
@@ -538,8 +572,8 @@ export default function Shell() {
         ))}
         {board && (
           <div className="sh-line">
-            <Board b={board} onPick={busy ? undefined : play} />
-            <span className={`sh-turn${busy ? ' is-busy' : ''}`}>{busy ? 'la máquina piensa' : 'tu turno'}</span>
+            <Board b={board} onPick={busy ? undefined : play} lang={lang} />
+            <span className={`sh-turn${busy ? ' is-busy' : ''}`}>{busy ? t('la máquina piensa', 'the machine is thinking') : t('tu turno', 'your turn')}</span>
           </div>
         )}
         <form
@@ -556,7 +590,7 @@ export default function Shell() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKey}
-            placeholder={board ? 'toca una casilla' : 'escribe un comando'}
+            placeholder={board ? t('toca una casilla', 'pick a square') : t('escribe un comando', 'type a command')}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
@@ -565,7 +599,7 @@ export default function Shell() {
         </form>
       </div>
       <footer className="sh-keys">
-        {['help', 'ls', 'socials', 'email', 'gato'].map((c) => (
+        {['help', 'ls', 'socials', 'email', t('gato', 'tictactoe')].map((c) => (
           <button key={c} type="button" onClick={() => run(c)}>
             {c}
           </button>
@@ -591,9 +625,10 @@ function Mark({ c }: { c: 'X' | 'O' }) {
   );
 }
 
-function Board({ b, line, onPick, still }: { b: Cell[]; line?: number[]; onPick?: (i: number) => void; still?: boolean }) {
+function Board({ b, line, onPick, still, lang }: { b: Cell[]; line?: number[]; onPick?: (i: number) => void; still?: boolean; lang: Lang }) {
+  const t = tr(lang);
   return (
-    <span className={`sh-board${still ? ' is-still' : ''}`} role="group" aria-label="Tablero de tres en raya">
+    <span className={`sh-board${still ? ' is-still' : ''}`} role="group" aria-label={t('Tablero de tres en raya', 'Tic-tac-toe board')}>
       {b.map((c, i) => (
         <button
           key={i}
@@ -601,7 +636,7 @@ function Board({ b, line, onPick, still }: { b: Cell[]; line?: number[]; onPick?
           className={`${c === 'O' ? 'o' : ''} ${line?.includes(i) ? 'w' : ''}`}
           disabled={!onPick || !!c}
           onClick={() => onPick?.(i)}
-          aria-label={c ? `Casilla ${i + 1}: ${c}` : `Casilla ${i + 1}, libre`}
+          aria-label={`${t('Casilla', 'Square')} ${i + 1}${c ? `: ${c}` : t(', libre', ', empty')}`}
         >
           {c ? <Mark c={c} /> : <span className="dot" aria-hidden="true" />}
         </button>

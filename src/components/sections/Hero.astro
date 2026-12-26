@@ -1,8 +1,13 @@
 ---
-import { profile } from '../../data/profile';
+import { content } from '../../data/profile';
+import { asLang, PAGES, tr } from '../../lib/i18n';
 import Icon from '../ui/Icon.astro';
+
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
+const { profile } = content(lang);
 ---
-<header class="hero" id="top" data-name="Superficie">
+<header class="hero" id="top" data-name={t('Superficie', 'Surface')}>
   <div class="wrap" style="width:100%">
     <p class="kicker">{profile.status}</p>
     <h1 aria-label={`${profile.firstName} ${profile.lastName}`}>
@@ -10,10 +15,10 @@ import Icon from '../ui/Icon.astro';
     </h1>
     <p class="lede">{profile.intro}</p>
     <div class="cta">
-      <a class="btn primary" href="/experiencia">Explorar mi experiencia <span aria-hidden="true">→</span></a>
-      <a class="btn" href="#muestras">Ver proyectos <span aria-hidden="true">↓</span></a>
+      <a class="btn primary" href={PAGES.experiencia[lang].href}>{t('Explorar mi experiencia', 'See my experience')} <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#muestras">{t('Ver proyectos', 'View projects')} <span aria-hidden="true">↓</span></a>
     </div>
     <p class="hero-mail"><Icon name="mail" /><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
-    <p class="hint"><i></i>Haz scroll para perforar el stack</p>
+    <p class="hint"><i></i>{t('Haz scroll para perforar el stack', 'Scroll to drill through the stack')}</p>
   </div>
 </header>

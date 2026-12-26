@@ -80,6 +80,11 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
   };
   // En el acto, sin esperar al siguiente cuadro: la página nueva se descubre ya con su fondo
   addEventListener('theme:change', draw);
+  const relabel = () => {
+    strata.relabel();
+    draw();
+  };
+  addEventListener('lang:change', relabel);
 
   const depth = createDepthModel();
   const entry = () => innerHeight * 0.9;
@@ -247,6 +252,7 @@ export function createWorld(canvas: HTMLCanvasElement, { small, getScroll }: Wor
       removeEventListener('scene:quake', onQuake);
       ro.disconnect();
       removeEventListener('theme:change', draw);
+      removeEventListener('lang:change', relabel);
       disposeScene(scene);
       renderer.dispose();
     },

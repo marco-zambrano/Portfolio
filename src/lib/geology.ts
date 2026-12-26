@@ -4,10 +4,12 @@
  * interpola entre el borde superior de una sección y el de la siguiente.
  * Lo usan el medidor, la atmósfera y las escenas de cada concepto.
  */
+import type { Lang } from './i18n';
+
 export interface Layer {
   /** id de la sección (o "top" para la portada). */
   id: string;
-  name: string;
+  name: Record<Lang, string>;
   /** Profundidad real a la que empieza la capa (km). */
   km: number;
   /** Temperatura aproximada al empezar (°C). */
@@ -21,12 +23,12 @@ export interface Layer {
 }
 
 export const LAYERS: Layer[] = [
-  { id: 'top', name: 'Superficie', km: 0, tempC: 15, gpa: 0, rock: '#d8ccb6', glow: '#ff5a1f' },
-  { id: 'muestras', name: 'Corteza', km: 1, tempC: 40, gpa: 0.03, rock: '#b7a588', glow: '#ff7a3a' },
-  { id: 'sobre-mi', name: 'Manto superior', km: 35, tempC: 500, gpa: 1, rock: '#8a5a3c', glow: '#ff6a24' },
-  { id: 'habilidades', name: 'Manto inferior', km: 670, tempC: 1900, gpa: 24, rock: '#5e3424', glow: '#ff5a1f' },
-  { id: 'agente', name: 'Núcleo externo', km: 2890, tempC: 4000, gpa: 136, rock: '#3a1d14', glow: '#ffb070' },
-  { id: 'contacto', name: 'Centro', km: 6371, tempC: 6000, gpa: 360, rock: '#1b0f0a', glow: '#fff1dc' },
+  { id: 'top', name: { es: 'Superficie', en: 'Surface' }, km: 0, tempC: 15, gpa: 0, rock: '#d8ccb6', glow: '#ff5a1f' },
+  { id: 'muestras', name: { es: 'Corteza', en: 'Crust' }, km: 1, tempC: 40, gpa: 0.03, rock: '#b7a588', glow: '#ff7a3a' },
+  { id: 'sobre-mi', name: { es: 'Manto superior', en: 'Upper mantle' }, km: 35, tempC: 500, gpa: 1, rock: '#8a5a3c', glow: '#ff6a24' },
+  { id: 'habilidades', name: { es: 'Manto inferior', en: 'Lower mantle' }, km: 670, tempC: 1900, gpa: 24, rock: '#5e3424', glow: '#ff5a1f' },
+  { id: 'agente', name: { es: 'Núcleo externo', en: 'Outer core' }, km: 2890, tempC: 4000, gpa: 136, rock: '#3a1d14', glow: '#ffb070' },
+  { id: 'contacto', name: { es: 'Centro', en: 'Center' }, km: 6371, tempC: 6000, gpa: 360, rock: '#1b0f0a', glow: '#fff1dc' },
 ];
 
 export const EARTH_KM = 6371;

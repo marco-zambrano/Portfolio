@@ -5,27 +5,28 @@ import TerrainBg from '../components/ui/TerrainBg.astro';
 import SmoothScroll from '../components/react/SmoothScroll';
 import ScrollAnimations from '../components/react/ScrollAnimations';
 import ProjectPortal from '../components/react/ProjectPortal';
+import { asLang, tr } from '../lib/i18n';
 
 /** Páginas interiores (proyectos, experiencia, eventos): sin la escena 3D, con el terreno de la portada de fondo. */
 interface Props {
   title: string;
   description: string;
-  /** Ruta actual, para marcarla en la barra. */
-  current: string;
   /** Activa la vista ampliada de proyectos. */
   portal?: boolean;
 }
-const { title, description, current, portal = false } = Astro.props;
+const { title, description, portal = false } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = tr(lang);
 ---
 <Layout title={title} description={description}>
-  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <a class="skip" href="#contenido">{t('Saltar al contenido', 'Skip to content')}</a>
   <TerrainBg />
-  <Nav current={current} />
+  <Nav />
   <main class="page" id="contenido">
     <slot />
   </main>
   <SmoothScroll client:load />
   <ScrollAnimations client:load />
-  {portal && <ProjectPortal client:load />}
+  {portal && <ProjectPortal client:load lang={lang} />}
   <script is:inline>window.__portalDelay = 80;</script>
 </Layout>
