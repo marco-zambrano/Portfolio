@@ -98,6 +98,33 @@ export const projectsEn: Record<string, ProjectEn> = {
       frame: { label: 'Docker image · AWS App Runner' },
     },
   },
+  rqb: {
+    name: 'RQB-593 Real Estate',
+    hook: 'A catalog the agent runs without help',
+    summary: 'A catalog of houses, land and apartments in Manabí, with a panel where the agent publishes each property with photos, videos and a map.',
+    context: 'Client · freelance',
+    paragraphs: [
+      'RQB-593 buys and sells houses, land and apartments in Manabí, Ecuador. The project is two applications: the site where people search and the panel the agent publishes from, without depending on anyone to update the catalog.',
+      'On the site you filter by type, price, bedrooms, province and canton. Each listing brings together a gallery, videos, measurements, features and its location on the map, and the WhatsApp button opens the chat with the property name already written.',
+    ],
+    build: [
+      'The site and the panel are two Next.js 16 projects with React 19 and TypeScript, each in its own repository, sharing one Supabase database. The site queries the catalog on the server on every visit and leaves out what has been sold, so a change saved in the panel shows up without redeploying.',
+      'In the panel, sign-in runs on Supabase Auth and the form is validated with React Hook Form and Zod. Photos and videos upload in parallel to a private Supabase Storage bucket and are served through signed links; deleting a property deletes its files too. For the location you just paste the Google Maps link: a server route turns it into the map shown on the listing.',
+      'For search engines, the site publishes its details as a real estate agency with schema.org and generates the sitemap from the database. The panel asks not to be indexed. Both use Tailwind CSS and Radix components.',
+    ],
+    sources: [
+      { label: 'Site', note: 'Next.js 16: catalog with filters, listings with gallery, videos and map, WhatsApp contact and SEO.' },
+      { label: 'Panel', note: 'Next.js 16: sign-in with Supabase Auth, creating and editing properties, and photo and video uploads.' },
+    ],
+    diagram: {
+      lanes: [
+        { label: 'People', nodes: [{ name: 'Home seeker', note: 'filters, looks at photos and writes on WhatsApp' }, { name: 'Agent', note: 'publishes, edits and marks what is sold' }] },
+        { label: 'Applications', nodes: [{ name: 'Public site', note: 'catalog read on the server on every visit' }, { name: 'Panel', note: 'Zod forms, Maps link to map' }] },
+        { label: 'Supabase', nodes: [{ note: 'properties, photos and videos' }, { note: 'panel sign-in' }, { note: 'private bucket with signed links' }] },
+      ],
+      frame: { label: 'Two projects · one database' },
+    },
+  },
   dinogame: {
     hook: 'A runner you play with your body',
     summary: 'You jump and duck in front of the camera and the dinosaur does the same: real-time pose detection with MediaPipe and OpenCV.',

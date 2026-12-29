@@ -198,6 +198,58 @@ const projects: Project[] = [
     stack: ['Angular', 'TypeScript', 'ECharts', 'Python', 'FastAPI', 'LangGraph', 'OpenAI API', 'Supabase', 'Docker', 'GitHub Actions'],
   },
   {
+    slug: 'rqb',
+    video: true,
+    name: 'RQB-593 Inmobiliaria',
+    hook: 'Un catálogo que lleva el propio agente',
+    summary: 'Catálogo de casas, terrenos y departamentos en Manabí, con un panel donde el agente publica cada propiedad con fotos, videos y mapa.',
+    context: 'Cliente · freelance',
+    year: '2026',
+    cats: ['fullstack'],
+    featured: true,
+    paragraphs: [
+      'RQB-593 compra y vende casas, terrenos y departamentos en Manabí. El proyecto son dos aplicaciones: el sitio donde la gente busca y el panel desde donde el agente publica, sin depender de nadie para actualizar su catálogo.',
+      'En el sitio se filtra por tipo, precio, habitaciones, provincia y cantón. Cada ficha reúne galería, videos, medidas, características y ubicación en el mapa, y el botón de WhatsApp abre el chat con el nombre de la propiedad ya escrito.',
+    ],
+    build: [
+      'El sitio y el panel son dos proyectos de Next.js 16 con React 19 y TypeScript, cada uno con su repositorio, que comparten la misma base en Supabase. El sitio consulta el catálogo en el servidor en cada visita y deja fuera lo vendido, así que un cambio guardado en el panel aparece sin volver a desplegar.',
+      'En el panel, el acceso va con Supabase Auth y el formulario se valida con React Hook Form y Zod. Las fotos y los videos se suben en paralelo a un bucket privado de Supabase Storage y se sirven con enlaces firmados; al borrar una propiedad se borran también sus archivos. Para la ubicación basta pegar el enlace de Google Maps: una ruta del servidor lo convierte en el mapa que se ve en la ficha.',
+      'Para los buscadores, el sitio publica sus datos como agencia inmobiliaria con schema.org y genera el sitemap desde la base. El panel pide que no lo indexen. Los dos usan Tailwind CSS y componentes Radix.',
+    ],
+    sources: [
+      {
+        label: 'Sitio',
+        url: GH + 'RQB-Inmobiliaria',
+        note: 'Next.js 16: catálogo con filtros, ficha con galería, videos y mapa, contacto por WhatsApp y SEO.',
+      },
+      {
+        label: 'Panel',
+        url: GH + 'RQB-Inmobiliaria-Admin',
+        note: 'Next.js 16: acceso con Supabase Auth, alta y edición de propiedades, y carga de fotos y videos.',
+      },
+    ],
+    diagram: {
+      lanes: [
+        { label: 'Personas', via: 'HTTPS', nodes: [
+          { name: 'Quien busca', note: 'filtra, mira fotos y escribe por WhatsApp' },
+          { name: 'Agente', note: 'publica, edita y marca lo vendido' },
+        ] },
+        { label: 'Aplicaciones', via: 'supabase-js', both: true, nodes: [
+          { name: 'Sitio público', logo: 'Next.js', note: 'catálogo leído en el servidor en cada visita' },
+          { name: 'Panel', logo: 'Next.js', note: 'formularios con Zod, enlace de Maps a mapa' },
+        ] },
+        { label: 'Supabase', nodes: [
+          { name: 'Postgres', logo: 'PostgreSQL', note: 'propiedades, fotos y videos' },
+          { name: 'Auth', logo: 'Supabase', note: 'acceso al panel' },
+          { name: 'Storage', logo: 'Supabase', note: 'bucket privado con enlaces firmados' },
+        ] },
+      ],
+      frame: { from: 1, to: 1, label: 'Dos proyectos · una sola base' },
+    },
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'React', 'PostgreSQL', 'Zod', 'Vercel'],
+    links: { demo: 'https://rqb-593.com' },
+  },
+  {
     slug: 'dinogame',
     video: true,
     name: 'Dino Game',
@@ -366,7 +418,6 @@ const projects: Project[] = [
     context: 'Arquitectura de microservicios',
     year: '2026',
     cats: ['fullstack', 'ia'],
-    featured: true,
     paragraphs: [
       'Una plataforma de cine completa construida como un sistema de microservicios: cartelera, funciones, selección de asientos, reservas, facturación e incidencias, con un panel de administración que muestra en vivo las películas activas, las reservas, los clientes y las salas disponibles.',
       'También la pueden usar agentes de IA: un servidor MCP les da herramientas para buscar películas, validar disponibilidad, crear reservas y generar reportes.',
