@@ -688,7 +688,7 @@ const sobreMi = {
     { k: 'Freelance', v: 'Proyectos con clientes', d: 'Productos reales, entregados a clientes' },
   ],
   /** Foto en public/ (retrato 4:5). Sin ella se muestran las iniciales. */
-  photo: undefined as string | undefined,
+  photo: '/marco-zambrano.webp' as string | undefined,
   location: {
     title: 'Ingeniero de software · full\u00a0stack\u00a0e\u00a0IA',
     city: 'Manta, EC',
