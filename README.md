@@ -2,6 +2,8 @@
 
 Portafolio en español e inglés, hecho con **Astro** e islas de **React**.
 
+![Portada del sitio: el nombre sobre un mapa topográfico con un cráter](.github/portada.webp)
+
 **Sitio:** [marco-zambrano-portfolio.vercel.app](https://marco-zambrano-portfolio.vercel.app)
 
 La portada es un mapa topográfico en 3D con un cráter. Al hacer scroll, la cámara entra al cráter y baja por el pozo hasta el núcleo de la Tierra. Cada sección empieza en una capa, y un medidor lateral muestra la profundidad, la temperatura y el nombre de la capa.
